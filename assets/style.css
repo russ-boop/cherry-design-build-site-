@@ -299,3 +299,6 @@ a.card:hover{border-color:var(--teal)}
 .pj-before figcaption::before{content:"BEFORE";background:#3a3a3a}
 .pj-after figcaption::before{content:"AFTER";background:var(--cherry)}
 .project[hidden]{display:none}
+/* stop long estimate lines pushing the page sideways on phones */
+.figures{overflow:hidden}
+table.price td:first-child{overflow-wrap:anywhere}

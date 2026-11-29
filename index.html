@@ -11,7 +11,9 @@
 <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,125,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/hero.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "HomeAndConstructionBusiness", "@id": "https://cherrydesignandbuild.co.uk/#business", "name": "Cherry Design & Build", "alternateName": "Cherry CPS", "url": "https://cherrydesignandbuild.co.uk/", "telephone": "+447488557750", "email": "russ@cherrycps.com", "foundingDate": "2016", "image": "https://cherrydesignandbuild.co.uk/assets/icon.svg", "address": {"@type": "PostalAddress", "addressLocality": "Bristol", "addressRegion": "Bristol", "addressCountry": "GB"}, "areaServed": [{"@type": "City", "name": "Bristol"}, {"@type": "AdministrativeArea", "name": "South Gloucestershire"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do you cover all of Bristol?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We work across Bristol and South Gloucestershire, including Henleaze, Westbury-on-Trym, Horfield, Bishopston, Lockleaze, Southmead, Brentry, Filton, Fishponds, Knowle and Bedminster."}}, {"@type": "Question", "name": "Is the online price a quote?", "acceptedAnswer": {"@type": "Answer", "text": "No. The calculator gives a budget estimate so you know roughly where you stand. We confirm a fixed written quote after a free site visit and once the design is agreed."}}, {"@type": "Question", "name": "Do you do the drawings or do I need an architect?", "acceptedAnswer": {"@type": "Answer", "text": "We run design and build. We prepare or coordinate the drawings and structural calculations, take them through planning and building regulations, then build the project."}}]}]}</script>
 </head>
 <body data-project="ext">
@@ -23,8 +25,165 @@
   <details class="mnav"><summary aria-label="Menu">Menu</summary><nav aria-label="Mobile"><a href="/">Home</a><a href="/extensions/">Extensions</a><a href="/loft-conversions/">Loft conversions</a><a href="/garden-rooms/">Garden rooms</a><a href="/refurbishments/">Refurbishments</a><a href="/developers/">Developers</a><a href="/projects/">Projects</a><a href="/contact/">Contact</a></nav></details>
 </div></header>
 <main id="main">
-<section class="hero"><div class="hin"><div class="htext">
-  <p class="kicker">Extensions · Lofts · Refurbishments · HMOs · New builds</p><h1>Design and build in Bristol, done properly.</h1><p class="sub">One team from drawings to sign-off, for homeowners and property investors. Design your project, see it drawn live and get a budget price in two minutes.</p>
+<section class="sh" id="build" aria-label="Watch a Bristol house transform as you scroll">
+  <div class="sh-stage">
+    <svg id="scene" preserveAspectRatio="xMidYMid meet" viewBox="100 40 1400 820" role="img" aria-label="Illustration: a tired semi-detached house transforms into a finished rear extension and loft conversion">
+      <defs>
+        <pattern id="brk" width="64" height="26" patternUnits="userSpaceOnUse"><rect width="64" height="26" fill="#86573f"/><rect x="2" y="2" width="28" height="9" fill="#91624a" opacity=".6"/><rect x="36" y="15" width="26" height="9" fill="#7a4c37" opacity=".7"/><path d="M0 12.5H64M0 25.5H64M16 0v12.5M48 0v12.5M0 13v13M32 13v13" stroke="#5b3a2c" stroke-width="1.6"/></pattern>
+        <pattern id="tile" width="40" height="18" patternUnits="userSpaceOnUse"><rect width="40" height="18" fill="#3a3e44"/><path d="M0 17.5H40M20 0v9M0 9v9M40 9v9M0 9h40" stroke="#25282c" stroke-width="1.5"/></pattern>
+        <pattern id="slab" width="120" height="62" patternUnits="userSpaceOnUse"><rect width="120" height="62" fill="#c4c2bc"/><path d="M0 .5H120M.5 0v62M60 31v31M0 31h120" stroke="#9f9d97" stroke-width="2"/></pattern>
+        <pattern id="lawn" width="160" height="10" patternUnits="userSpaceOnUse"><rect width="80" height="10" fill="#3f7d3b"/><rect x="80" width="80" height="10" fill="#4a8c43"/></pattern>
+        <pattern id="slats" width="20" height="22" patternUnits="userSpaceOnUse"><rect width="20" height="22" fill="#1b1e21"/><rect y="2" width="20" height="16" fill="#2e3338"/></pattern>
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="rgba(160,210,255,.12)"/></pattern>
+        <linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c5458"/><stop offset=".75" stop-color="#8e9496"/><stop offset="1" stop-color="#a7aaa6"/></linearGradient>
+        <linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d7fbf"/><stop offset=".7" stop-color="#a7cbe6"/><stop offset="1" stop-color="#e5eef2"/></linearGradient>
+        <linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121633"/><stop offset=".45" stop-color="#3b2a52"/><stop offset=".78" stop-color="#d9622b"/><stop offset="1" stop-color="#ffc061"/></linearGradient>
+        <linearGradient id="grime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2318" stop-opacity=".55"/><stop offset=".6" stop-color="#2b2a1c" stop-opacity=".25"/><stop offset="1" stop-color="#222" stop-opacity=".55"/></linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc3d6"/><stop offset=".45" stop-color="#46667a"/><stop offset=".5" stop-color="#c9e2ee"/><stop offset=".56" stop-color="#3b5466"/><stop offset="1" stop-color="#22323d"/></linearGradient>
+        <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient>
+        <radialGradient id="spill" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#ffb45c" stop-opacity=".75"/><stop offset="1" stop-color="#ffb45c" stop-opacity="0"/></radialGradient>
+        <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a"/><stop offset=".35" stop-color="#ff9443" stop-opacity=".7"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bulb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2cc"/><stop offset=".3" stop-color="#ffc56b" stop-opacity=".8"/><stop offset="1" stop-color="#ffb45c" stop-opacity="0"/></radialGradient>
+        <linearGradient id="wipeG" x1="0" x2="1"><stop offset="0" stop-color="#7fe3d8" stop-opacity="0"/><stop offset=".5" stop-color="#e9fffc"/><stop offset="1" stop-color="#7fe3d8" stop-opacity="0"/></linearGradient>
+        <clipPath id="cA" clipPathUnits="userSpaceOnUse"><rect id="rA" x="-3000" y="-4000" width="0" height="9000"/></clipPath>
+        <clipPath id="cB" clipPathUnits="userSpaceOnUse"><rect id="rB" x="-3000" y="-4000" width="9000" height="9000"/></clipPath>
+      </defs>
+
+      <g id="cam">
+        <!-- SKIES -->
+        <g clip-path="url(#cB)">
+          <rect x="-3000" y="-4000" width="7600" height="4710" fill="url(#skyB)"/>
+          <g fill="#6a7174" opacity=".8"><ellipse cx="300" cy="170" rx="260" ry="46"/><ellipse cx="520" cy="140" rx="200" ry="40"/><ellipse cx="1250" cy="200" rx="300" ry="50"/><ellipse cx="1480" cy="160" rx="200" ry="36"/></g>
+        </g>
+        <g clip-path="url(#cA)">
+          <rect x="-3000" y="-4000" width="7600" height="4710" fill="url(#skyA)"/>
+          <g fill="#fff" opacity=".7"><ellipse cx="260" cy="190" rx="150" ry="26"/><ellipse cx="1350" cy="150" rx="190" ry="28"/></g>
+          <g id="dusk" opacity="0"><rect x="-3000" y="-4000" width="7600" height="4710" fill="url(#skyD)"/><circle cx="240" cy="640" r="340" fill="url(#sun)"/></g>
+        </g>
+
+        <!-- HOUSE (shared) -->
+        <g id="house">
+          <rect x="1150" y="262" width="1400" height="440" fill="url(#brk)"/>
+          <rect x="1150" y="262" width="1400" height="440" fill="#000" opacity=".22"/>
+          <polygon points="430,264 590,112 2550,112 2550,264" fill="url(#tile)"/>
+          <polygon points="430,264 590,112 640,112 490,264" fill="#2b2e33"/>
+          <rect x="1128" y="40" width="48" height="74" fill="url(#brk)"/><rect x="1120" y="34" width="64" height="10" fill="#4a4c4f"/><rect x="1134" y="18" width="14" height="18" fill="#9a5b3f"/><rect x="1156" y="20" width="14" height="16" fill="#9a5b3f"/>
+          <rect x="450" y="262" width="700" height="440" fill="url(#brk)"/>
+          <rect x="450" y="262" width="700" height="12" fill="#000" opacity=".25"/>
+          <rect x="1148" y="262" width="4" height="440" fill="#4a3022"/>
+          <g fill="#e8e6df"><rect x="532" y="312" width="136" height="156"/><rect x="752" y="312" width="136" height="156"/><rect x="1262" y="312" width="136" height="156"/><rect x="1482" y="312" width="136" height="156"/><rect x="1262" y="532" width="136" height="120"/></g>
+          <g fill="url(#glass)"><rect x="542" y="322" width="54" height="136"/><rect x="604" y="322" width="54" height="136"/><rect x="762" y="322" width="54" height="136"/><rect x="824" y="322" width="54" height="136"/><rect x="1272" y="322" width="116" height="136"/><rect x="1492" y="322" width="116" height="136"/><rect x="1272" y="542" width="116" height="100"/></g>
+          <g fill="#cfcac0"><rect x="526" y="468" width="148" height="10"/><rect x="746" y="468" width="148" height="10"/><rect x="1256" y="468" width="148" height="10"/><rect x="1476" y="468" width="148" height="10"/></g>
+          <rect x="1150" y="702" width="1400" height="3000" fill="#3b3f2e"/>
+        </g>
+
+        <!-- BEFORE -->
+        <g clip-path="url(#cB)">
+          <rect x="430" y="100" width="720" height="602" fill="url(#grime)"/>
+          <g stroke="#1f241a" stroke-width="5" opacity=".35"><path d="M560 478v80M610 478v60M780 478v90M860 478v50M1000 280v140M470 280v200"/></g>
+          <g fill="#58703a" opacity=".85"><ellipse cx="700" cy="160" rx="60" ry="14"/><ellipse cx="900" cy="230" rx="80" ry="16"/><ellipse cx="520" cy="236" rx="40" ry="10"/><ellipse cx="1050" cy="140" rx="50" ry="12"/></g>
+          <rect x="-3000" y="700" width="4150" height="3000" fill="#4d4a36"/>
+          <g fill="#5c6a39"><ellipse cx="200" cy="760" rx="180" ry="30"/><ellipse cx="760" cy="820" rx="260" ry="40"/><ellipse cx="1050" cy="740" rx="120" ry="20"/><ellipse cx="-200" cy="800" rx="260" ry="40"/></g>
+          <g fill="#3e3424" opacity=".7"><ellipse cx="560" cy="780" rx="140" ry="22"/><ellipse cx="320" cy="860" rx="110" ry="18"/></g>
+          <!-- old conservatory -->
+          <rect x="480" y="640" width="330" height="62" fill="url(#brk)"/>
+          <rect x="483" y="530" width="324" height="112" fill="#9aa59a" opacity=".45" stroke="#b8b6a8" stroke-width="7"/>
+          <path d="M565 530v112M645 530v112M725 530v112" stroke="#b8b6a8" stroke-width="6"/>
+          <polygon points="470,534 820,534 820,518 470,470" fill="#a7ab9c" opacity=".8" stroke="#8e8d80" stroke-width="4"/>
+          <ellipse cx="640" cy="512" rx="90" ry="8" fill="#5d6e3a" opacity=".8"/>
+          <path d="M600 546l20 30-14 22 26 30" stroke="#e8eee8" stroke-width="2" fill="none"/>
+          <rect x="880" y="540" width="140" height="112" fill="#384147" stroke="#c9c4b4" stroke-width="8"/>
+          <rect x="1050" y="540" width="70" height="162" fill="#6a4a33" stroke="#4a3322" stroke-width="5"/>
+          <!-- broken fence -->
+          <g fill="#6b5a45" stroke="#4c3f30" stroke-width="3"><rect x="-500" y="580" width="180" height="122"/><rect x="-300" y="590" width="180" height="112"/><rect x="250" y="586" width="180" height="116"/><rect x="40" y="586" width="180" height="116" transform="rotate(14 130 700)"/></g>
+          <rect x="400" y="616" width="52" height="86" rx="6" fill="#2c4a33"/><rect x="396" y="610" width="60" height="12" rx="4" fill="#253d2b"/>
+          <g fill="#8a8a86"><ellipse cx="980" cy="712" rx="70" ry="16"/><rect x="940" y="690" width="24" height="16" transform="rotate(-12 950 698)"/><rect x="990" y="688" width="30" height="14"/></g>
+          <g id="weeds" stroke="#6f803d" stroke-width="4" stroke-linecap="round" fill="none"></g>
+        </g>
+
+        <!-- AFTER -->
+        <g clip-path="url(#cA)">
+          <rect x="-3000" y="760" width="4150" height="3000" fill="url(#lawn)"/>
+          <rect x="-3000" y="700" width="4150" height="62" fill="url(#slab)"/>
+          <rect x="-3000" y="556" width="3440" height="146" fill="url(#slats)"/>
+          <!-- loft dormer -->
+          <rect x="690" y="140" width="350" height="124" fill="#2a2e33"/>
+          <rect x="682" y="132" width="366" height="12" fill="#1a1c1f"/>
+          <rect x="730" y="168" width="270" height="76" fill="url(#glass)" stroke="#15181a" stroke-width="6"/>
+          <path d="M865 168v76" stroke="#15181a" stroke-width="5"/>
+          <!-- extension -->
+          <rect x="450" y="474" width="700" height="228" fill="#ebe8e1"/>
+          <rect x="450" y="474" width="700" height="228" fill="#000" opacity=".04"/>
+          <rect x="440" y="456" width="720" height="22" fill="#24282c"/>
+          <polygon points="618,456 660,414 840,414 882,456" fill="url(#glass)" stroke="#1d2125" stroke-width="5"/>
+          <path d="M700 414v42M750 414v42M800 414v42" stroke="#1d2125" stroke-width="3"/>
+          <rect x="512" y="500" width="476" height="202" fill="#1c2024"/>
+          <g fill="url(#glass)"><rect x="522" y="510" width="84" height="186"/><rect x="614" y="510" width="84" height="186"/><rect x="706" y="510" width="84" height="186"/><rect x="798" y="510" width="84" height="186"/><rect x="890" y="510" width="88" height="186"/></g>
+          <rect x="1020" y="512" width="100" height="150" fill="#1c2024"/><rect x="1028" y="520" width="84" height="134" fill="url(#glass)"/>
+          <!-- garden kit -->
+          <g fill="#2a2e33"><rect x="200" y="640" width="160" height="62"/><rect x="1180" y="652" width="140" height="50"/></g>
+          <g fill="#4e8a46"><ellipse cx="240" cy="636" rx="40" ry="26"/><ellipse cx="310" cy="630" rx="46" ry="30"/><ellipse cx="1220" cy="648" rx="34" ry="22"/><ellipse cx="1280" cy="644" rx="38" ry="26"/></g>
+          <g fill="#202326"><rect x="430" y="736" width="10" height="34"/><rect x="1060" y="736" width="10" height="34"/><rect x="-60" y="736" width="10" height="34"/></g>
+        </g>
+
+        <!-- DUSK SHADE + GLOWS -->
+        <rect id="shade" x="-3000" y="-4000" width="7600" height="9000" fill="#0a0d1f" opacity="0"/>
+        <g id="glow" opacity="0" clip-path="url(#cA)">
+          <g fill="url(#warm)"><rect x="522" y="510" width="84" height="186"/><rect x="614" y="510" width="84" height="186"/><rect x="706" y="510" width="84" height="186"/><rect x="798" y="510" width="84" height="186"/><rect x="890" y="510" width="88" height="186"/><rect x="1028" y="520" width="84" height="134"/><rect x="730" y="168" width="270" height="76"/><rect x="762" y="322" width="116" height="136" opacity=".7"/></g>
+          <polygon points="618,456 660,414 840,414 882,456" fill="#ffd38a"/>
+          <g stroke="#3a2a1a" stroke-width="2"><path d="M600 510v40M750 510v52M900 510v40"/></g>
+          <g fill="url(#bulb)"><circle cx="600" cy="556" r="26"/><circle cx="750" cy="568" r="30"/><circle cx="900" cy="556" r="26"/><circle cx="435" cy="736" r="40"/><circle cx="1065" cy="736" r="40"/><circle cx="-55" cy="736" r="40"/></g>
+          <ellipse cx="750" cy="702" rx="420" ry="120" fill="url(#spill)"/>
+          <path d="M522 696h456" stroke="#15181a" stroke-width="3"/><path d="M614 510v186M706 510v186M798 510v186M890 510v186" stroke="#15181a" stroke-width="8"/>
+        </g>
+
+        <!-- WIPE LINE -->
+        <g id="wipe" opacity="0"><rect id="wipeR" x="-30" y="-4000" width="60" height="9000" fill="url(#wipeG)"/><rect id="wipeC" x="-2" y="-4000" width="4" height="9000" fill="#fff"/></g>
+
+        <!-- BLUEPRINT -->
+        <g id="bp" opacity="0">
+          <rect x="-3000" y="-4000" width="7600" height="9000" fill="#0b2a4a" opacity=".94"/>
+          <rect x="-3000" y="-4000" width="7600" height="9000" fill="url(#grid)"/>
+          <g fill="none" stroke="#d6ecff" stroke-width="3" stroke-linejoin="round">
+            <path class="sh-dr" pathLength="1" d="M430 264 590 112H1150M450 264V702H1150V264"/>
+            <path class="sh-dr" pathLength="1" d="M690 264V140H1040V264M730 168H1000V244H730Z"/>
+            <path class="sh-dr" pathLength="1" d="M440 456H1160V478H440ZM450 478V702H1150V478"/>
+            <path class="sh-dr" pathLength="1" d="M512 500H988V702H512ZM606 500V702M698 500V702M790 500V702M882 500V702"/>
+            <path class="sh-dr" pathLength="1" d="M618 456 660 414H840L882 456"/>
+            <path class="sh-dr" pathLength="1" d="M532 312H668V468H532ZM752 312H888V468H752Z"/>
+          </g>
+          <g stroke="#7fe3d8" stroke-width="2" fill="none"><path class="sh-dr" pathLength="1" d="M450 760H1150M450 748v24M1150 748v24"/><path class="sh-dr" pathLength="1" d="M1210 456V702M1198 456h24M1198 702h24"/><path class="sh-dr" pathLength="1" d="M690 96H1040M690 84v24M1040 84v24"/></g>
+          <g fill="#d6ecff" font-family="Archivo,sans-serif" font-size="22" font-weight="600" text-anchor="middle">
+            <text x="800" y="796">Rear extension · 6.0 m wide · 3.0 m deep</text>
+            <text x="1300" y="586" text-anchor="start">2.7 m</text>
+            <text x="865" y="78">Rear box dormer</text>
+            <text x="750" y="400">Roof lantern</text>
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <div class="sh-vig"></div>
+    <div class="sh-swirl" id="shSwirl"></div>
+    <div class="sh-intro" id="shIntro"><h1>Extensions, lofts and refurbishments across Bristol, designed, engineered and built by one team.</h1></div>
+    <div class="sh-cap" data-a=".00" data-b=".12"><span class="sh-wide sh-chrome">Bring it</span><span class="sh-wide sh-out">tired.</span><p>Damp lean-to, dead garden, no space. We've seen worse.</p></div>
+    <div class="sh-cap" data-a=".14" data-b=".37"><span class="sh-wide sh-chrome">Scroll to</span><span class="sh-wide sh-out">build.</span><p>Rear extension, loft dormer, new garden. One team from drawing to sign-off.</p></div>
+    <div class="sh-cap" data-a=".40" data-b=".55"><span class="sh-wide sh-chrome">Look</span><span class="sh-wide sh-out">closer.</span><p>Slim aluminium bi-folds, a roof lantern, clean render and straight lines.</p></div>
+    <div class="sh-cap" data-a=".58" data-b=".73"><span class="sh-wide sh-chrome">Drawn.</span><span class="sh-wide sh-out">Signed off.</span><p>Concept, planning drawings, structural engineering and building regs, handled in-house.</p></div>
+    <div class="sh-cap sh-last" data-a=".78" data-b="1.1"><span class="sh-wide sh-chrome">Keys back.</span><span class="sh-wide sh-out">Jaw drops.</span></div>
+    <aside class="sh-book" id="shBook" aria-label="Price your project">
+      <h2>Price your project in two minutes</h2>
+      <p>Design it, see it drawn live and get a budget price. Free site visit after.</p>
+      <div class="sh-chips"><a href="#calc">Rear extension</a><a href="#calc">Wrap-around</a><a href="/loft-conversions/">Loft conversion</a><a href="/garden-rooms/">Garden room</a></div>
+      <a class="btn" href="#calc">Price my project →</a>
+    </aside>
+    <div class="sh-hint" id="shHint"><i></i>Scroll</div>
+    <a class="sh-skip" href="#calc">Skip to the price calculator ↓</a>
+    <div class="sh-bar" id="shBar"></div>
+  </div>
+</section>
+<section class="hero hero-after"><div class="hin"><div class="htext">
+  <p class="kicker">Extensions · Lofts · Refurbishments · HMOs · New builds</p><h2 class="h1like">Design and build in Bristol, done properly.</h2><p class="sub">One team from drawings to sign-off, for homeowners and property investors. Design your project, see it drawn live and get a budget price in two minutes.</p>
   <div class="ctas"><a class="btn" href="#calc">Price my extension or loft</a><a class="btn ghost" href="/developers/">I'm a developer or landlord</a></div>
   <ul class="trust"><li><b>Since 2016</b><span>Building in Bristol</span></li><li><b>SMSTS</b><span>Managed sites</span></li><li><b>Design &amp; build</b><span>One point of contact</span></li></ul>
 </div><div class="hart"><img src="/assets/icon.svg" alt="Cherry Design &amp; Build logo" width="420" height="440"></div></div></section>
@@ -278,5 +437,6 @@
 </div><p class="legal">© 2026 Cherry Design &amp; Build · Bristol · Estimates are a guide and exclude VAT; prices are confirmed in writing after a site visit.</p></footer>
 <script src="/assets/app.js" defer></script>
 <script src="/assets/reviews.js" defer></script>
+<script src="/assets/hero.js" defer></script>
 </body>
 </html>
