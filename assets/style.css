@@ -568,3 +568,25 @@ p.center .btn{width:auto;padding:12px 28px}
 .refcard .btn{width:auto;flex:none;margin:0;padding:12px 28px}
 @media (max-width:760px){.refcard{flex-direction:column;align-items:stretch;padding:24px}.refcard .btn{width:100%}.badge2{padding:22px 10px}.seal{width:78px;height:78px}.seal b{font-size:19px}}
 .badge2:last-child .seal b{font-size:17px}
+
+/* ===== JM-style: fixed video behind the whole page ===== */
+body.home{background:#050505}
+.bgfix{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bgfix .bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1}
+.bgfix .veil{position:absolute;inset:0;background:#050505;opacity:.55;transition:opacity .25s linear}
+.home main,.home .foot,.home .top{position:relative;z-index:1}
+.home .top{position:sticky}
+.home .stage,.home .stage.has-video{height:100svh}
+.home .stick{position:relative;height:100svh;background:none}
+.home .stick .veil{display:none}
+.home .herox{opacity:calc(1 - var(--hp,0)*1.2);transform:translateY(calc(var(--hp,0)*-60px));text-shadow:0 2px 30px rgba(0,0,0,.45)}
+.home .scrollcue{opacity:calc(1 - var(--hp,0)*3)}
+/* sections float over the video */
+.home .band,.home .band.alt,.home .proof,.home .cta,.home .foot{background:transparent;border-color:rgba(255,255,255,.06)}
+.home .proof .in{background:none}
+.home .chip,.home .tile,.home .ptile,.home .rcard,.home .badge2,.home .refcard,.home .panel,.home .gate{background:rgba(10,10,10,.5);backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%)}
+.home .panel{background:rgba(12,12,12,.82)}
+.home .band h2,.home .eyebrow,.home .small{text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.home .ba{box-shadow:0 40px 120px -30px rgba(0,0,0,.9)}
+.home .legal{background:transparent}
+@media (max-width:760px){.home .tiles{background:rgba(10,10,10,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:0 14px;border:1px solid rgba(255,255,255,.08)}.home .tile{background:transparent;backdrop-filter:none}.home .tile:last-child{border-bottom:0}}
