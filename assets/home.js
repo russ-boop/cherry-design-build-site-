@@ -38,3 +38,10 @@
     setTimeout(() => wrap.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }));
 })();
+/* phone: quick-action bar appears after the hero */
+(() => {
+  const bar = document.getElementById("mbar"), stage = document.getElementById("stage");
+  if (!bar || !stage) return;
+  const upd = () => bar.classList.toggle("on", scrollY > stage.offsetHeight * 0.55);
+  addEventListener("scroll", upd, { passive: true }); upd();
+})();

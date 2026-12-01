@@ -455,3 +455,59 @@ p.center .btn{width:auto;padding:12px 28px}
 /* calculator 'drop-down' header */
 .calcband h2.center::after{content:"Free · rough price in 30 seconds";display:block;margin-top:10px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
 .ptile b::after{content:" ▾";color:var(--teal);font-size:.75em}
+
+/* readability over the video */
+.veil,.has-video .veil{background:radial-gradient(60% 45% at 50% 50%,rgba(0,0,0,.55),transparent 75%),linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.3) 45%,rgba(0,0,0,.8))}
+.herox .tag span{color:#d6d4ce}
+
+/* quick-action bar (phones) */
+.mbar{display:none}
+@media (max-width:760px){
+  .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:55;gap:8px;padding:6px;border-radius:999px;background:rgba(14,14,14,.7);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);transform:translateY(120%);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+  .mbar.on{transform:none}
+  .mbar a{flex:1;display:grid;place-items:center;min-height:46px;border-radius:999px;color:#E2E1DC;text-decoration:none;font-weight:600;font-size:15px}
+  .mbar a.go{flex:1.6;background:rgba(0,115,106,.25);border:1px solid rgba(26,154,142,.7);color:#fff}
+  .toast{bottom:76px}
+  body.home{padding-bottom:0}
+}
+
+/* ===== Phone polish ===== */
+@media (max-width:760px){
+  .top .in{padding:10px 16px;gap:10px}
+  .top .mark{height:24px}
+  .wm{font-size:15px}
+  .mnav summary{min-height:38px;padding:0 16px;font-size:14px;font-weight:600}
+  .mnav nav{position:fixed;left:12px;right:12px;top:62px;min-width:0;padding:10px;border-radius:20px;background:rgba(14,14,14,.86);border-color:rgba(255,255,255,.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+  .mnav nav a{padding:14px 16px;font-size:17px;font-weight:500;border-bottom:1px solid rgba(255,255,255,.05)}
+  .mnav nav a:last-child{border-bottom:0;color:var(--teal)}
+  .herox{padding:0 22px;width:100%}
+  .herox h1{font-size:clamp(34px,11vw,48px);line-height:1.02}
+  .herox .tag{font-size:15px;margin-top:14px}
+  .herox .ctas{flex-direction:column;align-items:stretch;gap:10px;margin-top:28px;max-width:340px;margin-left:auto;margin-right:auto}
+  .herox .ctas .btn{width:100%;min-height:52px;font-size:16px}
+  .scrollcue{bottom:18px}
+  .caps{bottom:16vh}
+  .caps a{font-size:14px;padding:10px 18px;max-width:calc(100vw - 40px)}
+  .proof .in{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:14px 16px;scrollbar-width:none}
+  .proof .in::-webkit-scrollbar{display:none}
+  .chip{flex:none;font-size:13px;padding:8px 14px}
+  .band{padding:56px 0}
+  .band .in,.cta .in{padding:0 18px}
+  .band h2,.band h2.center,.cta h2{font-size:28px;margin-bottom:20px}
+  .tiles{grid-template-columns:1fr;gap:0;border-top:1px solid rgba(255,255,255,.08)}
+  .tile{border:0;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0;background:transparent;padding:18px 4px;font-size:18px}
+  .tile:hover{transform:none;background:transparent}
+  .pick{grid-template-columns:1fr 1fr;gap:10px}
+  .ptile{padding:22px 12px;border-radius:18px}
+  .ptile b{font-size:17px}
+  .ptile span{font-size:12px}
+  .calcwrap .wrap{padding:16px 12px 32px}
+  .panel{padding:18px;border-radius:18px}
+  .rtrack{grid-auto-columns:84vw;margin:0 -18px 20px;padding:8px 18px 16px;scroll-padding:0 18px;scrollbar-width:none}
+  .rtrack::-webkit-scrollbar{display:none}
+  .rcard{padding:22px}
+  p.center .btn{width:100%}
+  .cta .ctas{flex-direction:column;align-items:stretch;max-width:340px;margin-left:auto;margin-right:auto}
+  .foot .fin{padding:40px 18px 96px}
+  .legal{padding-bottom:96px}
+}
