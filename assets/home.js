@@ -2,24 +2,35 @@
    with the light gently dimming and lifting as you go down. */
 (() => {
   const v = document.getElementById("bgv"), veil = document.getElementById("veil"), caps = document.getElementById("caps");
-  v.src = innerWidth < 760 ? "/assets/video/falcondale-m.mp4" : "/assets/video/falcondale.mp4";
+  v.src = innerWidth < 760 ? "/assets/video/build-m.mp4" : "/assets/video/build.mp4";
   document.body.classList.add("has-video");
   if (caps) caps.remove();
-  let ticking = false;
+  /* The film plays on its own, on a loop. Scrolling moves it forwards or backwards;
+     when you stop scrolling it carries on playing from there. */
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const play = () => { if (!reduce) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
+  v.addEventListener("loadeddata", play); play();
+  let last = scrollY, idle = 0, ticking = false;
   const tick = () => {
     ticking = false;
     const max = document.documentElement.scrollHeight - innerHeight;
     const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    if (v.duration) { const t = p * (v.duration - 0.05); if (Math.abs(v.currentTime - t) > 0.02) { try { v.currentTime = t; } catch (e) {} } }
-    // hero stays bright; below it the room dims and lifts twice as you scroll
+    const d = scrollY - last; last = scrollY;
+    if (v.duration && d) {
+      v.pause();
+      const secsPerPx = v.duration / Math.max(innerHeight * 3, 1); // three screens of scrolling = the whole film
+      let t = (v.currentTime + d * secsPerPx) % v.duration; if (t < 0) t += v.duration;
+      try { v.currentTime = t; } catch (e) {}
+      clearTimeout(idle); idle = setTimeout(play, 350);
+    }
+    // hero stays bright; below it the light dims and lifts as you scroll
     const hero = Math.min(1, scrollY / (innerHeight * 0.8));
     const wave = (1 - Math.cos(p * Math.PI * 4)) / 2;
-    veil.style.opacity = String(0.55 + hero * (0.2 + wave * 0.15));
+    veil.style.opacity = String(0.45 + hero * (0.25 + wave * 0.15));
     document.body.style.setProperty("--hp", hero.toFixed(3));
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
   addEventListener("resize", tick);
-  v.addEventListener("loadedmetadata", tick);
   tick();
 
   /* Calculator: hidden until a project is picked */
