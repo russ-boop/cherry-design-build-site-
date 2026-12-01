@@ -26,7 +26,7 @@
     // hero stays bright; below it the light dims and lifts as you scroll
     const hero = Math.min(1, scrollY / (innerHeight * 0.8));
     const wave = (1 - Math.cos(p * Math.PI * 4)) / 2;
-    veil.style.opacity = String(0.45 + hero * (0.25 + wave * 0.15));
+    veil.style.opacity = String(0.52 + hero * (0.25 + wave * 0.15));
     document.body.style.setProperty("--hp", hero.toFixed(3));
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
