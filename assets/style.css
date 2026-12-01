@@ -590,3 +590,16 @@ body.home{background:#050505}
 .home .ba{box-shadow:0 40px 120px -30px rgba(0,0,0,.9)}
 .home .legal{background:transparent}
 @media (max-width:760px){.home .tiles{background:rgba(10,10,10,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:0 14px;border:1px solid rgba(255,255,255,.08)}.home .tile{background:transparent;backdrop-filter:none}.home .tile:last-child{border-bottom:0}}
+/* SEO line under the brand in the hero */
+.herox h1 em{display:block;margin-top:16px;font-style:normal;font-size:clamp(15px,1.5vw,19px);font-weight:400;letter-spacing:.01em;color:#e6e4de;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.herox .tag{margin-top:10px}
+@media (max-width:760px){.herox h1 em{font-size:15px;margin-top:14px}}
+.center-faq{max-width:820px;margin:0 auto}
+.home .faq details{border-color:rgba(255,255,255,.1)}
+.fareas{max-width:760px;margin:8px auto 0;color:var(--muted);font-size:13px;line-height:1.6}
+.useful{margin:6px 0 0;font-size:13px;color:var(--muted)}.useful a{display:inline;color:#cfcdc7}
+.tiles.svc .tile{align-items:flex-start}
+.tiles.svc .tile span{display:grid;gap:6px}
+.tiles.svc .tile b{font-weight:600;font-size:17px}
+.tiles.svc .tile small{color:var(--muted);font-size:14px;font-weight:400;line-height:1.5}
+.band .in.prose{max-width:860px}.band .in.faq{max-width:900px}
