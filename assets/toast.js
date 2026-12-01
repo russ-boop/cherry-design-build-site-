@@ -16,8 +16,11 @@
   document.body.appendChild(el);
   let shown = false;
   const show = () => { if (shown) return; shown = true; el.classList.add("on"); };
-  setTimeout(show, onHome ? 6000 : 4000);
-  addEventListener("scroll", () => { if (scrollY > innerHeight * 0.9) show(); }, { passive: true });
+  // on the homepage wait until the intro film has finished, so it never covers it
+  const stage = document.getElementById("stage");
+  const ready = () => !stage || scrollY > stage.offsetHeight - innerHeight * 0.2;
+  setTimeout(() => { if (ready()) show(); }, onHome ? 8000 : 4000);
+  addEventListener("scroll", () => { if (ready() && scrollY > (stage ? stage.offsetHeight + innerHeight * 0.3 : innerHeight * 0.9)) show(); }, { passive: true });
   // hide once they reach the calculator
   const calc = document.getElementById("price");
   if (calc && "IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && shown) close(); })).observe(calc);

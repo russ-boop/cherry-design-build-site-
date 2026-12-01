@@ -21,8 +21,13 @@
     const z = ease(Math.min(1, Math.max(0, (ip - .35) / .65)));              // zoom starts a third of the way in
     // framed panel → full screen
     const W = Math.min(vw * (vw < 760 ? .9 : .72), 1180), H = W * 9 / 16;
-    const ix = (vw - W) / 2 * (1 - z), iy = Math.max(0, (vh - H) / 2 + (vw < 760 ? 0 : 20)) * (1 - z), r = 24 * (1 - z);
+    const ix = (vw - W) / 2 * (1 - z), iy = Math.max(0, (vh - H) / 2) * (1 - z), r = 24 * (1 - z);
     fix.style.clipPath = `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${r}px)`;
+    // shrink the film so the whole widescreen frame fits the panel, then grow it to fill the screen
+    const coverW = Math.max(vw, vh * 16 / 9), fit = W / coverW;
+    // size the film box to a true 16:9 that covers the screen, centred, so scaling keeps the whole frame
+    v.style.width = coverW + "px"; v.style.height = (coverW * 9 / 16) + "px";
+    v.style.transform = `translate(-50%, -50%) scale(${(fit + (1 - fit) * z).toFixed(4)})`;
     fix.style.setProperty("--z", z.toFixed(3));
     document.body.style.setProperty("--ip", ip.toFixed(3));
     document.body.classList.toggle("intro-done", ip >= 1);
