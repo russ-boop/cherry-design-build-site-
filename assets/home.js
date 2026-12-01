@@ -2,8 +2,8 @@
 (() => {
   /* ---- Background video, scrubbed by scroll ----
      VIDEO: one MP4 (all clips joined). STAGES: caption + link shown at each point (0–1) of the scroll. */
-  const VIDEO = "";   // e.g. "/assets/video/house.mp4"
-  const STAGES = [];  // e.g. [{at:.1, t:"Rear extension", h:"/extensions/"}, ...]
+  const VIDEO = innerWidth < 760 ? "/assets/video/falcondale-m.mp4" : "/assets/video/falcondale.mp4";
+  const STAGES = [{at:.35, t:"27 Falcondale Road · two-storey side extension  →", h:"/projects/#falcondale-road"}];
   const stage = document.getElementById("stage"), v = document.getElementById("bgv"), caps = document.getElementById("caps");
   if (VIDEO && v) {
     stage.classList.add("has-video");
