@@ -511,3 +511,4 @@ p.center .btn{width:auto;padding:12px 28px}
   .foot .fin{padding:40px 18px 96px}
   .legal{padding-bottom:96px}
 }
+@media (max-width:760px){.herox h1{font-size:clamp(40px,12vw,52px)}.herox h1 span{display:block}}
