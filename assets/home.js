@@ -2,7 +2,26 @@
    with the light gently dimming and lifting as you go down. */
 (() => {
   const v = document.getElementById("bgv"), veil = document.getElementById("veil"), caps = document.getElementById("caps");
-  v.src = innerWidth < 760 ? "/assets/video/build-m.mp4" : "/assets/video/build.mp4";
+  /* Phones get their own fast vertical edit that just plays on a loop (old house → build → finished).
+     Laptops get the scroll-driven intro below. */
+  const phone = matchMedia("(max-width: 760px)").matches;
+  v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+  if (phone) {
+    document.body.classList.add("phone-film");
+    v.poster = "/assets/video/flick-m-poster.jpg";
+    v.src = "/assets/video/flick-m.mp4"; v.loop = true; v.autoplay = true;
+    const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    v.addEventListener("canplay", go); go();
+    ["touchstart", "scroll"].forEach(e => addEventListener(e, () => { if (v.paused) go(); }, { passive: true, once: true }));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) go(); });
+    const veilPhone = () => {
+      const hero = Math.min(1, scrollY / (innerHeight * .8));
+      veil.style.opacity = String(.45 + hero * .3);
+      document.body.style.setProperty("--hp", hero.toFixed(3));
+    };
+    addEventListener("scroll", veilPhone, { passive: true }); veilPhone();
+  } else {
+  v.src = "/assets/video/build.mp4";
   document.body.classList.add("has-video");
   if (caps) caps.remove();
   /* Intro: the film starts as a centred widescreen panel and plays quickly as you scroll,
@@ -60,6 +79,8 @@
   addEventListener("resize", tick);
   v.addEventListener("loadedmetadata", () => { tick(); if (reduce) return; if (scrollY > stage.offsetHeight - innerHeight) play(); });
   tick();
+
+  } // end laptop intro
 
   /* Calculator: hidden until a project is picked */
   const wrap = document.getElementById("calcwrap");

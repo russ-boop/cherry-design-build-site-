@@ -633,3 +633,14 @@ body.home{background:#050505}
 .home .scrollcue{opacity:calc(1 - var(--ip,0) * 3)}
 @media (prefers-reduced-motion:reduce){.home .stage{height:100svh}.home .herox{opacity:1;pointer-events:auto}.introcap{display:none}}
 .home .bgfix .bgv{inset:auto;left:50%;top:50%;object-fit:cover;max-width:none}
+
+/* Phones: full-screen looping flick film, no scroll intro */
+.phone-film.home .stage,.phone-film.home .stage.has-video{height:100svh}
+.phone-film .bgfix{clip-path:none!important}
+.phone-film .bgfix .bgv{width:100%!important;height:100%!important;left:0;top:0;transform:none!important;object-fit:cover}
+.phone-film .herox{opacity:calc(1 - var(--hp,0)*1.2)!important;transform:translateY(calc(var(--hp,0)*-50px))!important;pointer-events:auto}
+.phone-film .introcap{display:none}
+.phone-film .scrollcue{opacity:calc(1 - var(--hp,0)*3)}
+.phone-film .herox h1{animation:heroIn 1s .2s cubic-bezier(.2,.7,.2,1) both}
+.phone-film .herox .tag,.phone-film .herox .ctas{animation:heroIn 1s .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
