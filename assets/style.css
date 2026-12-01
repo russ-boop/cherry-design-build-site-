@@ -618,3 +618,17 @@ body.home{background:#050505}
 .quals{margin-top:8px}
 .pj-video video{display:block;width:100%;height:auto;max-height:80vh;background:#000}
 .pj-gal{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.pnote{margin:10px 0 0;font-size:13px;color:var(--muted)}.pnote a,.consent a,.legal a{color:#cfcdc7;display:inline}
+
+/* ===== Intro: centred film panel that zooms to full screen ===== */
+.home .stage,.home .stage.has-video{height:230svh}
+.home .stick{position:sticky;top:0;height:100svh}
+.home .bgfix{will-change:clip-path}
+.home .bgfix .bgv{transform:scale(calc(1.06 - var(--z,0)*.06));transition:none}
+.home .herox{opacity:calc((var(--ip,0) - .8) * 5);transform:translateY(calc((1 - min(1, (var(--ip,0) - .8) * 5)) * 30px + var(--hp,0) * -60px));pointer-events:none}
+.intro-done .herox,.home .herox:has(a:focus){pointer-events:auto}
+.home .herox{opacity:min(calc((var(--ip,0) - .8) * 5), calc(1 - var(--hp,0) * 1.2))}
+.introcap{position:absolute;left:0;right:0;bottom:7vh;margin:0;text-align:center;opacity:calc(1 - var(--ip,0) * 4);pointer-events:none}
+.introcap span{display:inline-block;padding:10px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(10,10,10,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#d9d7d1;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.home .scrollcue{opacity:calc(1 - var(--ip,0) * 3)}
+@media (prefers-reduced-motion:reduce){.home .stage{height:100svh}.home .herox{opacity:1;pointer-events:auto}.introcap{display:none}}

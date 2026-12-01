@@ -5,32 +5,55 @@
   v.src = innerWidth < 760 ? "/assets/video/build-m.mp4" : "/assets/video/build.mp4";
   document.body.classList.add("has-video");
   if (caps) caps.remove();
-  /* The film plays on its own, on a loop. Scrolling moves it forwards or backwards;
-     when you stop scrolling it carries on playing from there. */
+  /* Intro: the film starts as a centred widescreen panel and plays quickly as you scroll,
+     then zooms out to fill the screen and becomes the homepage background.
+     After that it loops on its own, and scrolling moves it faster. */
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fix = document.querySelector(".bgfix"), stage = document.getElementById("stage");
   const play = () => { if (!reduce) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
-  v.addEventListener("loadeddata", play); play();
   let last = scrollY, idle = 0, ticking = false;
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const tick = () => {
     ticking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    const d = scrollY - last; last = scrollY;
-    if (v.duration && d) {
-      v.pause();
-      const secsPerPx = v.duration / Math.max(innerHeight * 3, 1); // three screens of scrolling = the whole film
-      let t = (v.currentTime + d * secsPerPx) % v.duration; if (t < 0) t += v.duration;
-      try { v.currentTime = t; } catch (e) {}
-      clearTimeout(idle); idle = setTimeout(play, 350);
+    const vw = innerWidth, vh = innerHeight;
+    const introLen = Math.max(1, stage.offsetHeight - vh);
+    const ip = reduce ? 1 : Math.min(1, Math.max(0, scrollY / introLen));   // 0 → 1 through the intro
+    const z = ease(Math.min(1, Math.max(0, (ip - .35) / .65)));              // zoom starts a third of the way in
+    // framed panel → full screen
+    const W = Math.min(vw * (vw < 760 ? .9 : .72), 1180), H = W * 9 / 16;
+    const ix = (vw - W) / 2 * (1 - z), iy = Math.max(0, (vh - H) / 2 + (vw < 760 ? 0 : 20)) * (1 - z), r = 24 * (1 - z);
+    fix.style.clipPath = `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${r}px)`;
+    fix.style.setProperty("--z", z.toFixed(3));
+    document.body.style.setProperty("--ip", ip.toFixed(3));
+    document.body.classList.toggle("intro-done", ip >= 1);
+    if (v.duration) {
+      if (ip < 1) {                                   // intro: scroll drives the film fast, start to end
+        v.pause(); clearTimeout(idle);
+        const t = ip * (v.duration - .05);
+        if (Math.abs(v.currentTime - t) > .03) { try { v.currentTime = t; } catch (e) {} }
+      } else {
+        const d = scrollY - last;
+        if (d) {
+          v.pause();
+          const secsPerPx = v.duration / Math.max(vh * 1.2, 1);  // faster: about a screen and a bit per film
+          let t = (v.currentTime + d * secsPerPx) % v.duration; if (t < 0) t += v.duration;
+          try { v.currentTime = t; } catch (e) {}
+          clearTimeout(idle); idle = setTimeout(play, 300);
+        } else if (v.paused && !idle) play();
+      }
     }
-    // hero stays bright; below it the light dims and lifts as you scroll
-    const hero = Math.min(1, scrollY / (innerHeight * 0.8));
+    last = scrollY;
+    // lighting: vivid in the panel, darker once it is the background, then a gentle wave
+    const max = document.documentElement.scrollHeight - vh;
+    const p = max > 0 ? Math.min(1, scrollY / max) : 0;
+    const after = Math.min(1, Math.max(0, (scrollY - introLen) / (vh * .8)));
     const wave = (1 - Math.cos(p * Math.PI * 4)) / 2;
-    veil.style.opacity = String(0.52 + hero * (0.25 + wave * 0.15));
-    document.body.style.setProperty("--hp", hero.toFixed(3));
+    veil.style.opacity = String(.08 + z * .44 + after * (.22 + wave * .12));
+    document.body.style.setProperty("--hp", after.toFixed(3));
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
   addEventListener("resize", tick);
+  v.addEventListener("loadedmetadata", () => { tick(); if (reduce) return; if (scrollY > stage.offsetHeight - innerHeight) play(); });
   tick();
 
   /* Calculator: hidden until a project is picked */
@@ -44,6 +67,6 @@
   }));
 
   /* phone quick-action bar after the hero */
-  const bar = document.getElementById("mbar"), stage = document.getElementById("stage");
-  if (bar && stage) { const upd = () => bar.classList.toggle("on", scrollY > stage.offsetHeight * 0.6); addEventListener("scroll", upd, { passive: true }); upd(); }
+  const bar = document.getElementById("mbar");
+  if (bar && stage) { const upd = () => bar.classList.toggle("on", scrollY > document.getElementById("stage").offsetHeight - innerHeight * .4); addEventListener("scroll", upd, { passive: true }); upd(); }
 })();
