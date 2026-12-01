@@ -512,3 +512,38 @@ p.center .btn{width:auto;padding:12px 28px}
   .legal{padding-bottom:96px}
 }
 @media (max-width:760px){.herox h1{font-size:clamp(40px,12vw,52px)}.herox h1 span{display:block}}
+
+/* ===== Light-up hover ===== */
+.btn,.tile,.ptile,.rcard,.chip,.soc a,.seg button,.caps a{position:relative;isolation:isolate;overflow:hidden}
+.btn::before,.tile::before,.ptile::before,.rcard::before,.chip::before,.soc a::before,.seg button::before,.caps a::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(160px circle at var(--mx,50%) var(--my,50%),rgba(26,154,142,.35),rgba(26,154,142,.08) 45%,transparent 70%)}
+.rcard::before,.tile::before,.ptile::before{background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(26,154,142,.16),transparent 65%)}
+.btn:hover::before,.tile:hover::before,.ptile:hover::before,.rcard:hover::before,.chip:hover::before,.soc a:hover::before,.seg button:hover::before,.caps a:hover::before{opacity:1}
+.btn:hover,.ctas .btn:hover{box-shadow:0 0 0 1px rgba(26,154,142,.5),0 10px 40px -10px rgba(26,154,142,.55)}
+.rcard{transition:border-color .3s,transform .3s}
+.rcard:hover{border-color:rgba(26,154,142,.4);transform:translateY(-3px)}
+.btn:active{transform:translateY(0) scale(.98)}
+/* a slow sheen across the main hero button */
+.herox .ctas .btn:not(.ghost)::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-20deg);animation:sheen 5s 2s infinite}
+@keyframes sheen{0%{left:-60%}22%{left:130%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.herox .ctas .btn::after{display:none}}
+
+/* ===== Featured project ===== */
+.eyebrow{margin:0 0 10px;color:var(--teal);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.showcase h2.center{margin-bottom:8px}
+.showcase .small{margin-bottom:30px}
+.ba{position:relative;max-width:1100px;margin:0 auto;aspect-ratio:4/3;max-height:78vh;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.08);box-shadow:0 40px 100px -40px rgba(0,0,0,.8);user-select:none}
+@media (min-width:900px){.ba{aspect-ratio:16/9}}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ba-before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.ba-handle{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:rgba(255,255,255,.85);pointer-events:none}
+.ba-handle span{position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px 0 0 -24px;display:grid;place-items:center;border-radius:50%;background:rgba(10,10,10,.45);border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:15px;letter-spacing:2px}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.ba-tag{position:absolute;top:16px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:rgba(10,10,10,.45);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;pointer-events:none}
+.ba-tag.l{left:16px}.ba-tag.r{right:16px}
+.sgal{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:1100px;margin:14px auto 0}
+.sgal img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:1px solid rgba(255,255,255,.08);transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .6s}
+.sgal img:hover{transform:scale(1.02);filter:brightness(1.08)}
+.facts{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 40px;margin:28px auto 24px;padding:0}
+.facts li{display:grid;gap:2px;text-align:center;color:var(--muted);font-size:14px}
+.facts b{color:var(--ink);font-weight:600;font-size:15px}
+@media (max-width:760px){.ba{border-radius:16px;margin:0 -6px}.sgal{gap:8px}.sgal img{border-radius:12px}.ba-handle span{width:42px;height:42px;margin:-21px 0 0 -21px}}
