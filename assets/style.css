@@ -603,3 +603,18 @@ body.home{background:#050505}
 .tiles.svc .tile b{font-weight:600;font-size:17px}
 .tiles.svc .tile small{color:var(--muted);font-size:14px;font-weight:400;line-height:1.5}
 .band .in.prose{max-width:860px}.band .in.faq{max-width:900px}
+/* About page */
+.opsteps{max-width:1000px;margin:0 auto;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.opsteps li{background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.08);border-radius:18px;padding:20px 20px 20px 60px}
+.opsteps li::before{background:transparent;border:1px solid var(--teal);color:var(--teal);top:20px}
+.skills{list-style:none;margin:0 auto;padding:0;max-width:1000px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.skills li{padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.025);font-size:15px;transition:border-color .3s,background .3s}
+.skills li:hover{border-color:rgba(26,154,142,.6);background:rgba(0,115,106,.1)}
+.cfacts{flex-direction:column;margin-top:0}
+.crane-gal{margin-top:28px}
+.crane-gal:empty{display:none}
+.film{max-width:1100px;margin:0 auto;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.08);box-shadow:0 40px 100px -40px rgba(0,0,0,.8)}
+.film video{display:block;width:100%;height:auto;background:#000}
+.quals{margin-top:8px}
+.pj-video video{display:block;width:100%;height:auto;max-height:80vh;background:#000}
+.pj-gal{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
