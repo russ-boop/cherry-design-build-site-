@@ -2,7 +2,21 @@
   publish = "."
   functions = "netlify/functions"
 
+# Styles and scripts: always check for a newer version (Netlify answers quickly if unchanged)
 [[headers]]
-  for = "/assets/*"
+  for = "/assets/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
+  for = "/assets/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+# Photos and video: keep for a week
+[[headers]]
+  for = "/assets/projects/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/video/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
