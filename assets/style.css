@@ -662,3 +662,10 @@ body.home{background:#050505}
 .utable th{color:var(--muted);font-weight:600;font-size:14px}
 .prose ul li b{color:var(--ink)}
 .guidecta{margin:34px 0}.prose .guidecta h3{margin:0 0 6px}
+
+/* Brislington case study */
+.project+.project{margin-top:72px;padding-top:56px;border-top:1px solid rgba(255,255,255,.07)}
+.pj-tl video{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#000}
+.pj-tl{margin:16px 0}
+.pj-quote{margin:24px auto 0;max-width:760px;text-align:center;font-size:clamp(17px,2vw,21px);line-height:1.5;font-weight:300}
+.pj-quote cite{display:block;margin-top:10px;font-style:normal;font-size:13px;letter-spacing:.06em;color:var(--teal)}
