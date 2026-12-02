@@ -25,7 +25,7 @@
 <section class="phero"><div class="in"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> <span aria-current="page">Contact</span></nav><p class="kicker">Bristol and South Gloucestershire</p><h1>Book a free site visit</h1><p class="sub">Tell us about your project and we'll call you back within one working day.</p>
   <div class="ctas"><a class="btn" href="/contact/">Book a free site visit</a><a class="btn ghost" href="tel:+447488557750">Call 07488 557750</a></div></div></section>
 <section class="band"><div class="in split">
-<form class="cform panel" name="contact" method="POST" data-netlify="true" netlify-honeypot="company" action="/contact/?sent=1">
+<form class="cform panel" id="cform" name="contact" method="POST" action="/api/enquiry">
   <input type="hidden" name="form-name" value="contact"><p hidden><label>Leave blank<input name="company"></label></p>
   <label>Name<input name="name" required autocomplete="name"></label>
   <div class="two"><label>Phone<input name="phone" type="tel" required autocomplete="tel"></label><label>Email<input name="email" type="email" required autocomplete="email"></label></div>
@@ -54,5 +54,9 @@
 <script src="/assets/glow.js?v=1796207108" defer></script>
 <script>if(/[?&]ref=1/.test(location.search)){var s=document.querySelector("select[name=project]");if(s)s.value="Speak to a previous client";var m=document.querySelector("[name=message]");if(m&&!m.value)m.placeholder="What are you planning? We will match you with a past client who had similar work done.";}</script>
 <script>if(/[?&]service=planning/.test(location.search)){var p=document.querySelector("select[name=project]");if(p)p.value="Planning drawings / Principal Designer";}</script>
+<script>(function(){var q=location.search,f=document.getElementById("cform");if(!f)return;
+if(/[?&]sent=1/.test(q)){var d=document.createElement("div");d.className="cform panel sent";d.setAttribute("role","status");d.innerHTML="<h2>Thanks, we've got your details</h2><p>We'll call you back within one working day. If it's urgent, ring <a href=\"tel:+447488557750\">07488 557750</a>.</p>";f.replaceWith(d);return;}
+if(/[?&]error=1/.test(q)){var e=document.createElement("p");e.className="ferr";e.setAttribute("role","alert");e.innerHTML="Sorry, that didn't send. Please check your name and phone number, or call <a href=\"tel:+447488557750\">07488 557750</a>.";f.prepend(e);}
+f.addEventListener("submit",function(){var b=f.querySelector("button[type=submit]");if(b){setTimeout(function(){b.disabled=true;b.textContent="Sending…";},0);}});})();</script>
 </body>
 </html>

@@ -678,3 +678,5 @@ body.home{background:#050505}
 .pj-hero img{aspect-ratio:4/3;max-height:80vh;object-fit:cover}
 .pj-note{margin:18px 0 0;text-align:center;font-size:14px;color:var(--muted)}
 .pj-note::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:var(--teal);vertical-align:middle}
+.cform.sent h2{margin:0 0 8px}.cform.sent p{margin:0}
+.ferr{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:rgba(200,40,60,.12);border:1px solid rgba(200,40,60,.35);color:#ffd6dc;font-size:14px}

@@ -10,8 +10,8 @@
    but nothing is saved and the reply says so. */
 "use strict";
 const crypto = require("crypto");
-const { estimate } = require("./_lib/pricing");
-const PRICES = require("./_lib/prices");
+const { estimate } = require("../../server/pricing");
+const PRICES = require("../../server/prices");
 
 const MAX_PER_HOUR = 5;   // new leads per connection per hour
 const MAX_UPDATES = 40;   // re-prices per lead after the reveal

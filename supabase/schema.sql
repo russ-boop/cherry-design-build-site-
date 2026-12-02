@@ -65,3 +65,25 @@ grant usage on schema public to service_role;
 grant all on table customers, projects to service_role;
 grant usage, select on sequence project_ref_seq to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- ============================================================
+-- Contact-page enquiries and calculator backup copies (added Dec 2026 for the Cloudflare move;
+-- replaces the Netlify Forms inbox). Safe to run more than once.
+-- ============================================================
+create table if not exists enquiries (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  form        text not null default 'contact',   -- 'contact' or 'estimate' (calculator backup)
+  name        text not null,
+  phone       text,
+  email       text,
+  postcode    text,
+  project     text,
+  message     text,
+  estimate    text,
+  page        text,
+  consent     boolean not null default false,
+  status      text not null default 'New enquiry',
+  ip_hash     text
+);
+alter table enquiries enable row level security;   -- only the server key can read or write

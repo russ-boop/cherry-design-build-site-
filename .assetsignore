@@ -1,0 +1,20 @@
+# Never publish these as web pages: server code, prices, database setup, notes, settings
+.git
+.gitignore
+.assetsignore
+.env
+.netlify
+.wrangler
+node_modules
+netlify
+netlify.toml
+server
+supabase
+worker
+wrangler.jsonc
+package.json
+package-lock.json
+README.md
+SETUP.md
+*.py
+.dev.vars

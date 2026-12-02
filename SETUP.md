@@ -1,41 +1,79 @@
 # Cherry Design & Build website: setup notes
 
-## What changed in Stages 1 and 2 (25 Nov 2026)
+## Where it runs (from Dec 2026)
 
-- Prices and pricing formulas moved off the public site into `netlify/functions/_lib/`.
-  The formulas are unchanged. They were checked against the original on 5,000 random designs with 0 differences.
-- The `#owner` pricing panel was removed from the public pages.
-- No price is on the page until the customer submits their details. The server then works it out and sends it back.
-- Every lead gets a reference (CDB-2026-0001 …) and is saved in Supabase.
-- Double taps, spam (honeypot field, 5 leads per connection per hour) and tampered prices are blocked.
-- Netlify Forms still receives a backup copy of every lead.
+The site runs on **Cloudflare Workers** (free plan). The website files are served free and unlimited;
+only the calculator and enquiry forms run server code (`worker/index.js`), well inside the free
+100,000 requests a day.
+
+| Piece | What it does |
+|---|---|
+| `worker/index.js` | `/api/estimate` (calculator price + lead), `/api/enquiry` (contact form + calculator backup), daily database keep-alive |
+| `server/prices.js` | the price list (never published) |
+| `server/pricing.js` | the pricing formulas (never published) |
+| `wrangler.jsonc` | Cloudflare settings |
+| `_headers` | caching and security headers |
+| `.assetsignore` | files that must never be published |
+| `supabase/schema.sql` | database tables |
+
+Every lead is **saved to Supabase and emailed to Russ**. If one of the two fails, the other still has it.
+Every morning the Worker reads the database once so the free Supabase project never pauses; if the
+database doesn't answer, Russ gets a warning email.
 
 ## To change prices
 
-Edit `netlify/functions/_lib/prices.js` and push to GitHub. Netlify redeploys in about a minute.
-(A password-protected price page can follow once the site is on GitHub.)
+Edit `server/prices.js` and push to GitHub. Cloudflare redeploys in about a minute.
 
 ## One-off setup
 
-1. **Supabase**: create a free project, open SQL Editor, paste `supabase/schema.sql`, then Run.
-2. **Netlify**: Site configuration → Environment variables. Add:
-   - `SUPABASE_URL`: Supabase → Project Settings → API → Project URL
-   - `SUPABASE_SERVICE_KEY`: same page, the `service_role` secret key (never put this in a page or a message)
-   - `IP_SALT`: any long random text
-3. **Netlify**: link the site to the GitHub repo (Site configuration → Build & deploy → Link repository).
-   Build command: none. Publish directory: `/` (the repo root).
+### 1. Supabase (the lead database)
+1. supabase.com → your project → **SQL Editor** → paste all of `supabase/schema.sql` → **Run**.
+   (Safe to run again: it only adds what's missing, including the new `enquiries` table.)
+2. Project Settings → API: copy the **Project URL** and the **service_role** secret key.
+   Never paste the secret key into a page, a chat or an email.
 
-Without the Supabase variables the calculator still prices correctly, but leads are only in the Netlify Forms inbox.
+### 2. Resend (the "new lead" emails, free: 100 a day)
+1. resend.com → sign up **with the email address that should receive the leads**.
+2. API Keys → Create API key (sending access) → copy it.
+3. Until a domain is verified, Resend can only send to the address you signed up with. That is fine
+   for lead alerts. Later, verify cherrydesignandbuild.co.uk in Resend (it gives you DNS records to add)
+   and set `NOTIFY_FROM` to e.g. `Cherry website <leads@cherrydesignandbuild.co.uk>`.
 
-## Google reviews widget
+### 3. Cloudflare
+1. dash.cloudflare.com → **Workers & Pages** → **Create** → **Import a repository** → connect GitHub →
+   choose `russ-boop/cherry-design-build-site-`.
+2. Build settings: Build command: *leave empty*. Deploy command: `npx wrangler deploy` (the default).
+   Root directory: `/`.
+3. Deploy. You get a free address like `cherry-design-build.<you>.workers.dev`. Test it there first.
+4. The project → **Settings → Variables and secrets** → add each of these as type **Secret**:
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_KEY`
+   - `IP_SALT` (any long random text)
+   - `RESEND_API_KEY`
+   - `NOTIFY_TO` (the email that gets leads, same as the Resend sign-up for now)
+5. Redeploy (Deployments → … → Retry), then submit a test on the calculator and the contact page and
+   check both arrive by email and in Supabase.
 
-Shows the live Google rating and reviews on the homepage, Extensions, Loft conversions and About pages.
-Listing: Cherry CPS LTD (place ID `ChIJR-ZECVuTcUgRvHKUyzeBUI0`). Renaming the Google profile keeps the
-same ID, so nothing needs changing after the rebrand.
+### 4. The domain (only after step 3 works)
+The project → **Settings → Domains & Routes → Add → Custom domain** → `cherrydesignandbuild.co.uk`
+(and again for `www.`). Cloudflare shows the DNS records to add at Squarespace. Do **not** change the
+cherrycps.com records: Google Workspace email runs on them.
 
-To switch it on: Google Cloud Console → create a project → enable **Places API (New)** → create an API key
-restricted to that API → add it in Netlify as `GOOGLE_PLACES_API_KEY`.
-Google needs a billing account on the project. The site asks Google about once a day (cached), so usage
-should stay inside Google's free monthly allowance, but check the current allowance before switching it on.
-Until the key is added, the section shows a "Read our reviews on Google" button instead.
-Google returns up to 5 reviews, the ones it picks for the listing.
+### 5. Retire Netlify
+Once the domain works on Cloudflare: Netlify → the site → Site configuration → **Delete site**
+(or at least unlink the GitHub repo), so it doesn't try to redeploy when its credits reset.
+The `netlify/` folder and `netlify.toml` can then be deleted from the repo.
+
+## Local testing
+
+```
+npm i -g wrangler
+wrangler dev            # site + API at http://localhost:8787
+```
+Put test values in `.dev.vars` (never committed). `RESEND_URL` can point at a local stand-in.
+
+## Google reviews widget (not in use)
+
+The site shows six static Google reviews. A live widget would need a Google Places API key with
+billing switched on; the old Netlify function for it is in `netlify/functions/google-reviews.js` and
+would need porting to `worker/index.js` if wanted later.

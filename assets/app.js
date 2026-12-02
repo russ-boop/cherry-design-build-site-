@@ -1,5 +1,5 @@
 {
-/* Prices and pricing formulas live on the server (netlify/functions/_lib). Nothing about rates is in this file. */
+/* Prices and pricing formulas live on the server (server/ folder, run by worker/index.js). Nothing about rates is in this file. */
 const GAP = 0.3; // extensions stop 300 mm short of the house for wall thickness
 const S = {
   type:"rear", houseType:"semi", houseW:6.0, houseD:8.0,
@@ -375,7 +375,7 @@ const designKey = () => JSON.stringify(S);
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
 function askServer(update){
   const key = designKey();
-  return fetch("/.netlify/functions/submit-estimate", {
+  return fetch("/api/estimate", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ submissionId: lead.submissionId, contact: lead.contact, page: lead.page, selections: S, update: !!update, company: lead.company })
   }).then(r => r.json().then(d => ({ ok: r.ok, d }))).then(({ ok, d }) => {
@@ -481,6 +481,10 @@ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",
 }));
 if (window.matchMedia("(max-width:980px)").matches) $("v-elev").hidden = true;
 
+function backup(fd){
+  const o = { form: "estimate" }; fd.forEach((v, k) => { if (typeof v === "string") o[k] = v; });
+  fetch("/api/enquiry", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(o), keepalive: true }).catch(()=>{});
+}
 $("gate").addEventListener("submit", e=>{
   e.preventDefault();
   const f = e.target, err = $("gateErr"), btn = f.querySelector("button[type=submit]");
@@ -496,15 +500,15 @@ $("gate").addEventListener("submit", e=>{
   askServer(false).then(d => {
     $("priceBox").classList.remove("locked"); $("priceBox").classList.add("unlocked");
     $("done").textContent = `Thanks ${name}, here's your full breakdown${d.ref ? ` (reference ${d.ref})` : ""}. We'll call you within one working day to book a free site visit.`;
-    /* backup copy to the Netlify Forms inbox */
+    /* backup copy of the lead (saved separately, so it survives even if the main save failed) */
     fd.set("estimate", summary()); fd.set("page", location.pathname);
-    fetch("/", { method:"POST", headers:{ "Content-Type":"application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() }).catch(()=>{});
+    backup(fd);
   }).catch(ex => {
     lead = null;
     if (!ex.check){
-      /* server unreachable: still get the details to Russ through the Netlify Forms inbox */
+      /* price server failed: still get the details to Russ (saved and emailed as an urgent enquiry) */
       fd.set("estimate", "PRICE NOT SENT (server error). Design: " + JSON.stringify(S)); fd.set("page", location.pathname);
-      fetch("/", { method:"POST", headers:{ "Content-Type":"application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() }).catch(()=>{});
+      backup(fd);
       err.textContent = "We couldn't work out your price just now, but we've got your details and will call you. You can also ring 07488 557750.";
     } else err.textContent = ex.message;
   }).finally(() => { btn.disabled = false; btn.textContent = label; });

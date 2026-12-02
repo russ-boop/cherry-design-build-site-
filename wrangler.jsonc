@@ -1,0 +1,17 @@
+// Cloudflare Workers settings for cherrydesignandbuild.co.uk
+// The website files are served for free straight from this folder; only /api/* runs the Worker code.
+{
+  "name": "cherry-design-build",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*", "/.netlify/functions/*"]
+  },
+  // daily keep-alive for the free Supabase database (06:17 UTC)
+  "triggers": { "crons": ["17 6 * * *"] },
+  "observability": { "enabled": true }
+}
