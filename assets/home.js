@@ -8,8 +8,8 @@
   v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
   if (phone) {
     document.body.classList.add("phone-film");
-    v.poster = "/assets/video/flick-m-poster.jpg";
-    v.src = "/assets/video/flick-m.mp4"; v.loop = true; v.autoplay = true;
+    v.poster = "/assets/video/flick-m-poster.jpg?v=20261202";
+    v.src = "/assets/video/flick-m.mp4?v=20261202"; v.loop = true; v.autoplay = true;
     const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
     v.addEventListener("canplay", go); go();
     ["touchstart", "scroll"].forEach(e => addEventListener(e, () => { if (v.paused) go(); }, { passive: true, once: true }));
@@ -21,7 +21,7 @@
     };
     addEventListener("scroll", veilPhone, { passive: true }); veilPhone();
   } else {
-  v.src = "/assets/video/build.mp4";
+  v.src = "/assets/video/build.mp4?v=20261202";
   document.body.classList.add("has-video");
   if (caps) caps.remove();
   /* Intro: the film starts as a centred widescreen panel and plays quickly as you scroll,
