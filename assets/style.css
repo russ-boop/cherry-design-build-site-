@@ -656,3 +656,8 @@ body.home{background:#050505}
 .copybox{margin:18px 0;padding:22px;border-radius:16px;border:1px dashed rgba(26,154,142,.55);background:rgba(0,115,106,.06)}
 .copybox p{margin:0 0 14px;font-size:16px;line-height:1.6}
 .copybox .btn{width:auto;margin:0;padding:10px 22px}
+.tablewrap{overflow-x:auto;margin:16px 0}
+.utable{border-collapse:collapse;min-width:320px;width:100%;max-width:520px}
+.utable th,.utable td{text-align:left;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.utable th{color:var(--muted);font-weight:600;font-size:14px}
+.prose ul li b{color:var(--ink)}
