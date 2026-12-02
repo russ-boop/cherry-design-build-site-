@@ -669,3 +669,8 @@ body.home{background:#050505}
 .pj-tl{margin:16px 0}
 .pj-quote{margin:24px auto 0;max-width:760px;text-align:center;font-size:clamp(17px,2vw,21px);line-height:1.5;font-weight:300}
 .pj-quote cite{display:block;margin-top:10px;font-style:normal;font-size:13px;letter-spacing:.06em;color:var(--teal)}
+
+.pj-tall video{max-height:78vh;width:auto;max-width:100%;margin:0 auto;background:transparent}
+.pj-tall{background:transparent}
+.pj-wide{margin:16px 0}
+.pj-wide img{aspect-ratio:auto}
