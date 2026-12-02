@@ -644,3 +644,12 @@ body.home{background:#050505}
 .phone-film .herox h1{animation:heroIn 1s .2s cubic-bezier(.2,.7,.2,1) both}
 .phone-film .herox .tag,.phone-film .herox .ctas{animation:heroIn 1s .45s cubic-bezier(.2,.7,.2,1) both}
 @keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.figures{max-width:100%;overflow:hidden}.price{width:100%;table-layout:fixed}.price td{overflow-wrap:anywhere}
+.portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1000px;margin:0 auto}
+@media (max-width:820px){.portals{grid-template-columns:1fr}}
+.portal{position:relative;display:grid;gap:6px;padding:22px 48px 22px 22px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.025);color:var(--ink);text-decoration:none;transition:border-color .3s,transform .3s,background .3s}
+.portal b{font-weight:600;font-size:17px}.portal span{color:var(--muted);font-size:14px}
+.portal i{position:absolute;right:20px;top:20px;font-style:normal;color:var(--teal);transition:transform .3s}
+.portal:hover{border-color:rgba(26,154,142,.55);background:rgba(0,115,106,.08);transform:translateY(-2px)}.portal:hover i{transform:translate(2px,-2px)}
+
+.home .top{z-index:50}
