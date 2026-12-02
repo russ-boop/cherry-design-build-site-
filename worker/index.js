@@ -13,6 +13,11 @@
      RESEND_API_KEY        from resend.com, for the "new lead" email to Russ
      NOTIFY_TO             where lead emails go (e.g. russ@cherrycps.com)
      NOTIFY_FROM           optional; defaults to Resend's test sender until the domain is verified
+     OWNER_PASSWORD        password for the private lead tracker at /owner
+     CUSTOMER_EMAILS       set to "on" once the domain is verified in Resend: customers get a confirmation email
+     CUSTOMER_FROM         e.g. Cherry Design & Build <hello@cherrydesignandbuild.co.uk> (must be on the verified domain)
+     BOOKING_URL           Google Calendar booking page for the 15-minute call
+     SITE_URL              https://cherrydesignandbuild.co.uk (used for links in emails)
 
    Belt and braces: every lead is emailed AND saved. If the database is down the email still
    carries every detail; if email is down the database still has it. A lead is only lost if both fail,
@@ -20,6 +25,7 @@
 
 import { estimate } from "../server/pricing.js";
 import PRICES from "../server/prices.js";
+import { handleOwner, weeklyDigest } from "./owner.js";
 
 const MAX_PER_HOUR = 5;   // new calculator leads per connection per hour
 const MAX_UPDATES = 40;   // re-prices per lead after the reveal
@@ -96,6 +102,28 @@ async function notify(env, subject, rows, extraHtml = "") {
     if (!res.ok) { console.error("Resend", res.status, (await res.text()).slice(0, 300)); return false; }
     return true;
   } catch (e) { console.error("Resend failed:", e.message); return false; }
+}
+
+/* Confirmation email to the customer. Only runs when CUSTOMER_EMAILS is "on" (needs a verified domain in Resend).
+   Never throws: returns true if sent. */
+async function emailCustomer(env, to, subject, inner) {
+  if (env.CUSTOMER_EMAILS !== "on" || !env.RESEND_API_KEY || !(env.CUSTOMER_FROM || env.NOTIFY_FROM) || !EMAIL.test(to || "")) return false;
+  const site = (env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, "");
+  const book = env.BOOKING_URL
+    ? `<p style="margin:22px 0"><a href="${esc(env.BOOKING_URL)}" style="background:#111;color:#fff;padding:13px 20px;border-radius:999px;text-decoration:none;font-weight:700">Book a quick call</a></p><p style="color:#666;font-size:13px">A 15-minute phone call to talk through your project. If it suits, we then arrange a free site visit.</p>`
+    : `<p>We'll call you within one working day. If you'd rather call us, ring <a href="tel:+447488557750">${PHONE}</a>.</p>`;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#111;max-width:560px">${inner}${book}
+<p style="margin-top:26px">Russ<br>Cherry Design &amp; Build<br><a href="tel:+447488557750">${PHONE}</a> · <a href="${site}">${site.replace(/^https?:\/\//, "")}</a></p>
+<p style="color:#999;font-size:12px;margin-top:22px">You're getting this because you asked for a price or got in touch on our website. We only use your details to reply to your enquiry. <a href="${site}/privacy/" style="color:#999">Privacy policy</a></p></div>`;
+  try {
+    const res = await fetch(env.RESEND_URL || "https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: env.CUSTOMER_FROM || env.NOTIFY_FROM, to: [to], ...(env.NOTIFY_TO ? { reply_to: String(env.NOTIFY_TO).split(",")[0].trim() } : {}), subject, html })
+    });
+    if (!res.ok) { console.error("Customer email", res.status, (await res.text()).slice(0, 300)); return false; }
+    return true;
+  } catch (e) { console.error("Customer email failed:", e.message); return false; }
 }
 
 const linesHtml = lines => !Array.isArray(lines) || !lines.length ? "" :
@@ -185,6 +213,16 @@ async function handleEstimate(request, env, ctx) {
       })
     });
     emailNew(proj[0].ref);
+    const first = contact.name.split(/\s+/)[0];
+    ctx.waitUntil(emailCustomer(env, contact.email, `Your ${est.description} estimate (${proj[0].ref})`,
+      `<p>Hi ${esc(first)},</p><p>Thanks for designing your ${esc(est.description)} with us. Here's what you priced:</p>
+<table style="border-collapse:collapse;margin:8px 0 4px"><tr><td style="padding:4px 14px 4px 0;color:#666">Reference</td><td><b>${esc(proj[0].ref)}</b></td></tr>
+<tr><td style="padding:4px 14px 4px 0;color:#666">Estimate</td><td><b>${gbp(est.low)} to ${gbp(est.high)}</b> + VAT</td></tr>
+${est.area ? `<tr><td style="padding:4px 14px 4px 0;color:#666">Size</td><td>${Number(est.area).toFixed(1)} m²</td></tr>` : ""}
+${est.planning ? `<tr><td style="padding:4px 14px 4px 0;color:#666">Planning</td><td>${esc(est.planning)}</td></tr>` : ""}</table>
+<p style="color:#666;font-size:13px">This is a guide price from your design. We confirm it in writing after a site visit, once we've seen the house, access and ground.</p>
+<p>The next step is a quick call so we can understand what you want and whether it's a good fit.</p>`)
+      .then(sent => sent ? store.call(`projects?ref=eq.${encodeURIComponent(proj[0].ref)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ customer_emailed_at: new Date().toISOString() }) }).catch(() => {}) : null));
     return json(200, { ...reply, ref: proj[0].ref, saved: true });
   } catch (e) {
     // two taps arriving at the same moment: the database's unique rule rejects the second, so return the first
@@ -247,6 +285,12 @@ async function handleEnquiry(request, env, ctx) {
       saved = true;
     } catch (err) { console.error("Enquiry save failed:", err.message); }
   }
+  if (!isBackup && e.email) {
+    const first = e.name.split(/\s+/)[0];
+    ctx.waitUntil(emailCustomer(env, e.email, "Thanks for getting in touch with Cherry Design & Build",
+      `<p>Hi ${esc(first)},</p><p>Thanks for your enquiry${e.project ? ` about your ${esc(e.project.toLowerCase())}` : ""}. We've got your details and Russ will be in touch within one working day.</p>
+<p>Want a rough price in the meantime? Our <a href="${esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""))}/#price">online calculator</a> designs and prices an extension or loft in about 30 seconds.</p>`));
+  }
   if (!isBackup || priceFailed || !saved) {
     const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `New enquiry: ${e.name}${e.project ? `, ${e.project}` : ""}`;
     const sent = notify(env, subject, rows);
@@ -281,9 +325,14 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleEnquiry(request, env, ctx);
     }
+    if (path === "/owner" || path.startsWith("/owner/")) return handleOwner(request, env, db);
     if (path.startsWith("/api/")) return json(404, { error: "Not found" });
     // everything else is a website file
     return env.ASSETS.fetch(request);
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(keepAlive(env)); }
+  async scheduled(event, env, ctx) {
+    // daily at 06:17 UTC: keep the database awake. Mondays at 07:03 UTC: the weekly "leads to chase" email.
+    if (event.cron === "3 7 * * 1") ctx.waitUntil(weeklyDigest(env, db, notify));
+    else ctx.waitUntil(keepAlive(env));
+  }
 };

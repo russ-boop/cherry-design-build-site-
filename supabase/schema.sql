@@ -87,3 +87,15 @@ create table if not exists enquiries (
   ip_hash     text
 );
 alter table enquiries enable row level security;   -- only the server key can read or write
+
+-- ============================================================
+-- Lead tracker fields (Dec 2026). Safe to run more than once.
+-- ============================================================
+alter table projects  add column if not exists notes           text;
+alter table projects  add column if not exists next_contact    date;
+alter table projects  add column if not exists last_contacted_at timestamptz;
+alter table enquiries add column if not exists notes           text;
+alter table enquiries add column if not exists next_contact    date;
+alter table enquiries add column if not exists last_contacted_at timestamptz;
+alter table enquiries add column if not exists customer_emailed_at timestamptz;
+alter table enquiries add column if not exists updated_at      timestamptz;

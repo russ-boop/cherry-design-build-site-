@@ -20,6 +20,17 @@ Every lead is **saved to Supabase and emailed to Russ**. If one of the two fails
 Every morning the Worker reads the database once so the free Supabase project never pauses; if the
 database doesn't answer, Russ gets a warning email.
 
+## Lead tracker and emails
+
+- **/owner**: your private lead tracker (password: `OWNER_PASSWORD`). Every calculator lead and contact
+  enquiry, with status, notes and a next-contact date. Leads not contacted within 2 days, follow-ups past
+  their date and quotes with no reply for 2 weeks are flagged red under "To chase".
+- **Every lead**: emailed to you straight away.
+- **Mondays 07:03 (UTC)**: an email listing everything to chase that week.
+- **Customer confirmation email** (their reference, price range and a "Book a quick call" button): switch
+  on once the domain is verified in Resend, by adding the secrets `CUSTOMER_EMAILS` = `on` and
+  `CUSTOMER_FROM` = `Cherry Design & Build <hello@cherrydesignandbuild.co.uk>`.
+
 ## To change prices
 
 Edit `server/prices.js` and push to GitHub. Cloudflare redeploys in about a minute.
@@ -51,6 +62,9 @@ Edit `server/prices.js` and push to GitHub. Cloudflare redeploys in about a minu
    - `IP_SALT` (any long random text)
    - `RESEND_API_KEY`
    - `NOTIFY_TO` (the email that gets leads, same as the Resend sign-up for now)
+   - `OWNER_PASSWORD` (your password for the lead tracker at `/owner`; make it long)
+   - `SITE_URL` = `https://cherrydesignandbuild.co.uk`
+   - `BOOKING_URL` (your Google Calendar booking page for the 15-minute call)
 5. Redeploy (Deployments → … → Retry), then submit a test on the calculator and the contact page and
    check both arrive by email and in Supabase.
 

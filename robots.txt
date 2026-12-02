@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /owner
+
 Sitemap: https://cherrydesignandbuild.co.uk/sitemap.xml
