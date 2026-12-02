@@ -661,3 +661,4 @@ body.home{background:#050505}
 .utable th,.utable td{text-align:left;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
 .utable th{color:var(--muted);font-weight:600;font-size:14px}
 .prose ul li b{color:var(--ink)}
+.guidecta{margin:34px 0}.prose .guidecta h3{margin:0 0 6px}
