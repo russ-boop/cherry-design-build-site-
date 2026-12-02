@@ -653,3 +653,6 @@ body.home{background:#050505}
 .portal:hover{border-color:rgba(26,154,142,.55);background:rgba(0,115,106,.08);transform:translateY(-2px)}.portal:hover i{transform:translate(2px,-2px)}
 
 .home .top{z-index:50}
+.copybox{margin:18px 0;padding:22px;border-radius:16px;border:1px dashed rgba(26,154,142,.55);background:rgba(0,115,106,.06)}
+.copybox p{margin:0 0 14px;font-size:16px;line-height:1.6}
+.copybox .btn{width:auto;margin:0;padding:10px 22px}
