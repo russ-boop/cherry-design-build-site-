@@ -99,3 +99,7 @@ alter table enquiries add column if not exists next_contact    date;
 alter table enquiries add column if not exists last_contacted_at timestamptz;
 alter table enquiries add column if not exists customer_emailed_at timestamptz;
 alter table enquiries add column if not exists updated_at      timestamptz;
+
+-- Server-key access to the enquiries table (and its id sequence)
+grant all on table enquiries to service_role;
+grant usage, select on all sequences in schema public to service_role;

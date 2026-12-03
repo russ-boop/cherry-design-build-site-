@@ -13,5 +13,12 @@
   },
   // daily keep-alive for the free Supabase database (06:17 UTC) and the Monday leads email (07:03 UTC)
   "triggers": { "crons": ["17 6 * * *", "3 7 * * 1"] },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Settings that are not secret. Secrets (SUPABASE_SERVICE_KEY, RESEND_API_KEY, OWNER_PASSWORD, IP_SALT)
+  // are added in the Cloudflare dashboard and never written here.
+  "vars": {
+    "SUPABASE_URL": "https://wkqblxigwdzuwdrojqtf.supabase.co",
+    "NOTIFY_TO": "russ@cherrycps.com",
+    "SITE_URL": "https://cherrydesignandbuild.co.uk"
+  }
 }
