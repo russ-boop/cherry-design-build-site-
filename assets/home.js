@@ -9,7 +9,7 @@
   if (phone) {
     document.body.classList.add("phone-film");
     v.poster = "/assets/video/flick-m-poster.jpg?v=20261203";
-    v.src = "/assets/video/flick-m.mp4?v=20261203"; v.loop = true; v.autoplay = true;
+    v.src = "/assets/video/flick-m.mp4?v=20261204"; v.loop = true; v.autoplay = true;
     const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
     v.addEventListener("canplay", go); go();
     ["touchstart", "scroll"].forEach(e => addEventListener(e, () => { if (v.paused) go(); }, { passive: true, once: true }));
@@ -21,7 +21,7 @@
     };
     addEventListener("scroll", veilPhone, { passive: true }); veilPhone();
   } else {
-  v.src = "/assets/video/build.mp4?v=20261203";
+  v.src = "/assets/video/build.mp4?v=20261204";
   document.body.classList.add("has-video");
   if (caps) caps.remove();
   /* Intro: the film starts as a centred widescreen panel and plays quickly as you scroll,
@@ -90,6 +90,17 @@
     if (seg) seg.click();
     wrap.hidden = false;
     setTimeout(() => wrap.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  }));
+
+  /* Services: hover drops down on laptops, tap opens on phones */
+  document.querySelectorAll(".svc-h").forEach(h => h.addEventListener("click", () => {
+    const open = h.getAttribute("aria-expanded") !== "true";
+    document.querySelectorAll(".svc-h").forEach(x => { x.setAttribute("aria-expanded", "false"); x.parentElement.classList.remove("open"); });
+    if (open) { h.setAttribute("aria-expanded", "true"); h.parentElement.classList.add("open"); }
+  }));
+  document.querySelectorAll("[data-calc]").forEach(a => a.addEventListener("click", e => {
+    const t = document.querySelector(`[data-pick="${a.dataset.calc}"]`); if (!t) return;
+    e.preventDefault(); t.click();
   }));
 
   /* phone quick-action bar after the hero */

@@ -695,3 +695,70 @@ body.home{background:#050505}
   #calc .drawing .pd small{display:none}
   #calc .drawing .titleblock{display:none}
 }
+
+/* ===== 4 Dec: glass social icons in brand colours ===== */
+.soc a{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;
+  backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.18),0 8px 22px -10px rgba(0,0,0,.7);
+  transition:transform .25s,box-shadow .25s,filter .25s}
+.soc a::after{content:"";position:absolute;inset:0 0 50% 0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0));pointer-events:none;z-index:1}
+.soc a svg{position:relative;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.soc a[aria-label="Instagram"]{background:radial-gradient(circle at 30% 107%,rgba(253,244,151,.85) 0%,rgba(253,89,73,.85) 40%,rgba(214,36,159,.85) 62%,rgba(40,90,235,.85) 95%)}
+.soc a[aria-label="Facebook"]{background:linear-gradient(160deg,rgba(66,133,255,.9),rgba(24,94,224,.9) 60%,rgba(12,64,170,.9))}
+.soc a:hover{transform:translateY(-2px) scale(1.06);filter:brightness(1.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 28px -10px rgba(0,0,0,.8)}
+.soc a[aria-label="Instagram"]:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 30px -8px rgba(214,36,159,.7)}
+.soc a[aria-label="Facebook"]:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 30px -8px rgba(24,119,242,.75)}
+
+/* ===== Recent projects: tabs + cards ===== */
+.batabs{display:flex;justify-content:center;gap:6px;margin:4px auto 14px;padding:5px;width:max-content;max-width:100%;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.batabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;padding:9px 18px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.batabs button[aria-selected="true"]{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.ba img{transition:opacity .22s}.ba.swap img{opacity:0}
+.pcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1100px;margin:22px auto 6px}
+.pcard{position:relative;display:block;border-radius:16px;overflow:hidden;aspect-ratio:4/3;border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none}
+.pcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.pcard:hover img{transform:scale(1.06)}
+.pcard span{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;font-size:12px;line-height:1.35;color:rgba(255,255,255,.8);background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.pcard span b{display:block;font-size:15px;color:#fff}
+.pcard i{position:absolute;top:8px;left:8px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:rgba(224,176,74,.9);color:#111}
+@media (max-width:760px){.pcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.batabs button{padding:8px 14px}}
+
+/* ===== Services: compact cards that drop down ===== */
+.svcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1100px;margin:0 auto;position:relative}
+.svc{position:relative;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .3s,background .3s}
+.svc-h{display:flex;align-items:center;gap:12px;width:100%;padding:20px 22px;border:0;background:none;color:var(--ink);font:inherit;font-size:18px;font-weight:600;text-align:left;cursor:pointer}
+.svc-h i{margin-left:auto;font-style:normal;font-size:20px;color:var(--muted);transition:transform .3s,color .3s}
+.svc-b{display:grid;grid-template-rows:0fr;opacity:0;padding:0 22px;transition:grid-template-rows .35s,opacity .3s,padding .35s}
+.svc-i{overflow:hidden;min-height:0}
+.svc-i>:first-child{margin-top:0}.svc-a{padding-bottom:2px}
+.svc-b p{margin:0 0 10px;color:var(--muted);font-size:15px}
+.svc-b ul{margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+.svc-b li{padding:3px 0 3px 18px;position:relative}.svc-b li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:700}
+.svc-a{display:flex;align-items:center;gap:14px}
+.svc-a .btn.sm{width:auto;min-height:38px;margin:0;padding:8px 16px;font-size:14px;border-radius:999px;text-decoration:none}
+.svc-more{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}.svc-more:hover{color:var(--teal)}
+.svc.open,.svc:focus-within{border-color:rgba(26,154,142,.55);background:rgba(255,255,255,.05)}
+.svc.open .svc-b{grid-template-rows:1fr;opacity:1;padding:0 22px 20px}
+.svc.open .svc-h i{transform:rotate(45deg);color:var(--teal)}
+@media (hover:hover) and (min-width:761px){
+  .svc-b{position:absolute;left:-1px;right:-1px;top:100%;margin-top:-14px;z-index:5;border-radius:0 0 18px 18px;border:1px solid rgba(26,154,142,.55);border-top:0;background:#141414;pointer-events:none}
+  .svc:hover,.svc.open{border-radius:18px 18px 0 0;border-color:rgba(26,154,142,.55);z-index:6;background:#141414}
+  .svc:hover .svc-b,.svc.open .svc-b{grid-template-rows:1fr;opacity:1;padding:4px 22px 20px;pointer-events:auto}
+  .svc:hover .svc-h i{transform:rotate(45deg);color:var(--teal)}
+}
+@media (max-width:980px){.svcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.svcs{grid-template-columns:1fr;gap:8px}.svc-h{padding:17px 18px;font-size:17px}}
+
+/* ===== Developers: calculator in four columns on wide screens ===== */
+@media (min-width:1100px){
+  .roi{grid-template-columns:1fr}
+  .roicols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;align-items:start}
+  .roicols fieldset{margin-top:6px}
+  .roi .roicols .two{grid-template-columns:1fr;gap:0}
+  .roiout{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:40px;align-items:start}
+  .roiout>.kicker,.roiout>.big,.roiout>.bigl,.roiout>.verdict{grid-column:1}
+  .roiout>table{grid-column:2;grid-row:1/6}
+  .roiout>.hint,.roiout>.btn{grid-column:1}
+  .dev4{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:700px) and (max-width:1099px){.dev4{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -10,7 +10,7 @@
 <meta property="og:title" content="HMO Conversions &amp; New Builds Bristol | Cherry Design &amp; Build"><meta property="og:description" content="HMO conversions, new builds and refurbishments for Bristol developers and landlords. Test your deal with our free investment calculator."><meta property="og:image" content="https://cherrydesignandbuild.co.uk/assets/projects/falcondale-road/after-dusk.jpg?v=20261202"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://cherrydesignandbuild.co.uk/developers/"><meta property="og:locale" content="en_GB">
 <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
 <link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts.css?v=1796207108">
-<link rel="stylesheet" href="/assets/style.css?v=1796340783">
+<link rel="stylesheet" href="/assets/style.css?v=1796378627">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "HomeAndConstructionBusiness", "@id": "https://cherrydesignandbuild.co.uk/#business", "name": "Cherry Design & Build", "alternateName": "Cherry CPS", "url": "https://cherrydesignandbuild.co.uk/", "telephone": "+447488557750", "email": "russ@cherrycps.com", "foundingDate": "2016", "image": "https://cherrydesignandbuild.co.uk/assets/icon.svg", "address": {"@type": "PostalAddress", "addressLocality": "Bristol", "addressRegion": "Bristol", "addressCountry": "GB"}, "areaServed": [{"@type": "City", "name": "Bristol"}, {"@type": "AdministrativeArea", "name": "South Gloucestershire"}]}, {"@type": "Service", "name": "Property development construction in Bristol", "serviceType": "Property development construction", "provider": {"@id": "https://cherrydesignandbuild.co.uk/#business"}, "areaServed": {"@type": "City", "name": "Bristol"}, "url": "https://cherrydesignandbuild.co.uk/developers/"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need planning permission to convert a house to an HMO in Bristol?", "acceptedAnswer": {"@type": "Answer", "text": "A large HMO (seven or more people) always needs planning permission. A small HMO (three to six people) can often be created without planning, except in Bristol's Article 4 areas, where planning is required."}}, {"@type": "Question", "name": "Do HMOs need a licence in Bristol?", "acceptedAnswer": {"@type": "Answer", "text": "HMOs with five or more people from two or more households need a mandatory licence, and Bristol City Council also runs additional licensing schemes in some areas. We design to the council's standards."}}, {"@type": "Question", "name": "What profit margin do development lenders want?", "acceptedAnswer": {"@type": "Answer", "text": "Many development lenders look for a profit of 15 to 20% of the sale value (GDV). The calculator shows this figure for your deal."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cherrydesignandbuild.co.uk/"}, {"@type": "ListItem", "position": 2, "name": "Developers", "item": "https://cherrydesignandbuild.co.uk/developers/"}]}]}</script>
 </head>
 <body data-project="">
@@ -26,13 +26,11 @@
   <div class="ctas"><a class="btn" href="#roi">Test my deal</a><a class="btn ghost" href="tel:+447488557750">Call 07488 557750</a></div></div></section>
 
 <section class="band"><div class="in">
-  <div class="cards">
+  <div class="cards dev4">
     <div class="card"><h3>HMO conversions</h3><p>Houses converted into licensed HMOs: fire separation, en-suites, kitchens and the room sizes Bristol City Council licensing expects.</p></div>
     <div class="card"><h3>New builds</h3><p>Small residential schemes and single plots, from feasibility and planning to completion and warranty.</p></div>
-    <div class="card"><h3>Refurbishments and flips</h3><p>Full strip-out and refurbishment to add value, on a fixed programme so finance costs don't run away.</p></div>
-    <div class="card"><h3>Conversions and change of use</h3><p>Flats from houses, commercial to residential, and outbuilding conversions to add units.</p></div>
-    <div class="card"><h3>Planning and building regulations</h3><p>Feasibility, planning applications, Article 4 and HMO checks, and building regulations drawings.</p></div>
-    <div class="card"><h3>Principal Designer and project management</h3><p>CDM Principal Designer and Principal Contractor, SMSTS-managed sites and a handover pack for lenders and sale.</p></div>
+    <div class="card"><h3>Refurbs and conversions</h3><p>Full strip-outs and refurbishments to add value, flats from houses, commercial to residential and outbuilding conversions, on a fixed programme.</p></div>
+    <div class="card"><h3>Design, planning and management</h3><p>Feasibility, planning, Article 4 and HMO checks, building regulations drawings, CDM Principal Designer and SMSTS-managed sites.</p></div>
   </div>
   <p class="note">Parts of Bristol have Article 4 directions, so turning a family house into a small HMO there needs planning permission, and HMOs need a licence from Bristol City Council. We check both before you buy.</p>
 </div></section>
@@ -44,6 +42,7 @@
         <button type="button" data-m="hmo" aria-pressed="true">HMO or buy to let</button>
         <button type="button" data-m="dev" aria-pressed="false">Develop and sell</button>
       </div>
+      <div class="roicols">
       <fieldset><legend>Buying</legend>
         <label>Purchase price (£)<input type="number" id="r-price" value="300000" min="0" step="1000"></label>
         <label class="ck"><input type="checkbox" id="r-surcharge" checked> Additional property (5% stamp duty surcharge)</label>
@@ -77,6 +76,7 @@
         <div class="two"><label>Sale value, GDV (£)<input type="number" id="r-gdv" value="560000" min="0" step="1000"></label>
         <label>Selling costs (% of sale)<input type="number" id="r-sell" value="2" min="0" step="0.1"></label></div>
       </fieldset>
+      </div>
       <p class="hint">Example figures for a Bristol project. Change any box to your own deal. Running costs cover bills, management, maintenance, licensing and insurance.</p>
     </div>
     <aside class="roiout panel" aria-live="polite">
@@ -112,6 +112,6 @@
 <script src="/assets/roi.js?v=1796207108" defer></script>
 <script src="/assets/reveal.js?v=1796207108" defer></script>
 <script src="/assets/toast.js?v=1796207108" defer></script>
-<script src="/assets/glow.js?v=1796207108" defer></script>
+<script src="/assets/glow.js?v=1796378627" defer></script>
 </body>
 </html>
