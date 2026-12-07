@@ -833,3 +833,12 @@ body.loop-on .bgfix .bgl{opacity:1}
 .barkw{display:inline-flex;align-items:center;min-height:40px}
 .barkw a{color:var(--muted);font-size:13px}
 .barkw img{max-height:56px;width:auto}
+
+/* Hero: still frame shows instantly from CSS, the film fades in over it once playing (fast first paint, no layout shift) */
+.home .bgfix{clip-path:none!important;background:#0b0b0b url("/assets/video/hero-d.jpg?v=1") center/cover no-repeat}
+@media (max-width:760px){.home .bgfix{background-image:url("/assets/video/hero-m.jpg?v=1")}}
+.home .bgfix .bgv{position:absolute;inset:0;width:100%!important;height:100%!important;left:0;top:0;transform:none!important;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.home .bgfix .bgv.on{opacity:1}
+/* headline paints immediately (only a gentle slide, no fade from invisible) so Google counts the page as loaded sooner */
+@keyframes heroInNoFade{from{transform:translateY(14px)}to{transform:none}}
+.phone-film .herox h1{animation-name:heroInNoFade}

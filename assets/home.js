@@ -9,12 +9,13 @@
   const phone = matchMedia("(max-width: 760px)").matches;
   v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
   document.body.classList.add("phone-film");
-  v.poster = phone ? "/assets/video/flick-m-poster.jpg?v=20261203" : "/assets/video/loop-poster.jpg?v=20261207";
-  v.src = phone ? "/assets/video/flick-m.mp4?v=20261207b" : "/assets/video/loop.mp4?v=20261207";
-  v.loop = true; v.autoplay = true;
+  // the still frame (CSS background) shows instantly; the film is fetched once the page has finished loading
+  const startFilm = () => { if (v.src) return; v.preload = "auto"; v.src = phone ? "/assets/video/flick-m.mp4?v=20261207b" : "/assets/video/loop.mp4?v=20261207"; v.loop = true; go(); };
+  if (document.readyState === "complete") setTimeout(startFilm, 300); else addEventListener("load", () => setTimeout(startFilm, 300));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const go = () => { if (reduce) return; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-  v.addEventListener("canplay", go); go();
+  v.addEventListener("canplay", go);
+  v.addEventListener("playing", () => v.classList.add("on"));
   ["touchstart", "scroll", "pointermove"].forEach(e => addEventListener(e, () => { if (v.paused) go(); }, { passive: true, once: true }));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) go(); });
   const shade = () => {

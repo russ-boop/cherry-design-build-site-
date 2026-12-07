@@ -316,6 +316,11 @@ async function keepAlive(env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // one address for Google: www. goes permanently to the main domain
+    if (url.hostname === "www.cherrydesignandbuild.co.uk") {
+      url.hostname = "cherrydesignandbuild.co.uk";
+      return Response.redirect(url.toString(), 301);
+    }
     const path = url.pathname.replace(/\/+$/, "");
     if (path === "/api/estimate" || path === "/.netlify/functions/submit-estimate") {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
@@ -328,7 +333,13 @@ export default {
     if (path === "/owner" || path.startsWith("/owner/")) return handleOwner(request, env, db);
     if (path.startsWith("/api/")) return json(404, { error: "Not found" });
     // everything else is a website file
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    if (url.hostname.endsWith(".workers.dev")) {      // the test address stays out of Google
+      const r = new Response(res.body, res);
+      r.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return r;
+    }
+    return res;
   },
   async scheduled(event, env, ctx) {
     // daily at 06:17 UTC: keep the database awake. Mondays at 07:03 UTC: the weekly "leads to chase" email.
