@@ -789,3 +789,9 @@ body.loop-on .bgfix .bgl{opacity:1}
 /* keep the price pop-up clear of the WhatsApp button */
 .toast{bottom:92px}
 @media (max-width:980px){.toast{bottom:84px}}
+
+/* Homepage lands straight on the hero (no scroll-in), case studies sit right underneath */
+@media (min-width:761px){.phone-film.home .stage,.phone-film.home .stage.has-video{height:86svh;min-height:560px}}
+.pstrip{padding:8px 0 34px;position:relative;z-index:2}
+.pstrip .pcards{margin-top:0}
+.pstrip .pmore{margin:18px 0 0}
