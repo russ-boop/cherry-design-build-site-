@@ -795,3 +795,36 @@ body.loop-on .bgfix .bgl{opacity:1}
 .pstrip{padding:8px 0 34px;position:relative;z-index:2}
 .pstrip .pcards{margin-top:0}
 .pstrip .pmore{margin:18px 0 0}
+
+/* ===== Hero buttons: glass, a little bubbly, still elegant ===== */
+.herox .ctas.glassy{gap:12px;flex-wrap:wrap}
+.herox .ctas.glassy .btn{position:relative;overflow:hidden;isolation:isolate;min-height:54px;padding:0 26px;border-radius:999px;font-weight:600;font-size:16px;letter-spacing:.01em;color:#fff;
+  border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(0,0,0,.18),0 14px 34px -14px rgba(0,0,0,.8);
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,background .3s}
+.herox .ctas.glassy .btn::before{content:"";position:absolute;inset:1px 1px 50% 1px;border-radius:999px 999px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0));pointer-events:none;z-index:-1}
+.herox .ctas.glassy .btn:not(.ghost):not(.wa-btn){background:linear-gradient(160deg,rgba(26,154,142,.85),rgba(0,105,96,.85))}
+.herox .ctas.glassy .btn.ghost{background:rgba(255,255,255,.1)}
+.herox .ctas.glassy .btn.wa-btn{gap:9px;background:linear-gradient(160deg,rgba(55,222,120,.82),rgba(29,170,85,.82))}
+.herox .ctas.glassy .btn:hover{transform:translateY(-3px) scale(1.03)}
+.herox .ctas.glassy .btn:not(.ghost):not(.wa-btn):hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px -12px rgba(26,154,142,.75)}
+.herox .ctas.glassy .btn.ghost:hover{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px -12px rgba(0,0,0,.8)}
+.herox .ctas.glassy .btn.wa-btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px -12px rgba(37,211,102,.75)}
+.herox .ctas.glassy .btn:active{transform:translateY(0) scale(.98)}
+
+/* 5-star Google rating, visible on landing */
+.hrate{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:9px 16px 9px 10px;border-radius:999px;color:#fff;text-decoration:none;font-size:14px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:background .25s,transform .25s}
+.hrate:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.hrate .g{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;font-weight:800;font-size:14px;color:#4285F4}
+.hrate .st{color:#FBBC04;letter-spacing:2px;font-size:15px}
+.hrate b{font-weight:700}
+.hrate .n{color:rgba(255,255,255,.8)}
+.herox{display:flex;flex-direction:column;align-items:center}
+@media (max-width:760px){
+  .herox .ctas.glassy{gap:10px}
+  .herox .ctas.glassy .btn{min-height:50px}
+  .hrate{margin-top:16px;font-size:13px}
+  .hrate .n{display:none}
+  .hrate::after{content:"21 Google reviews";color:rgba(255,255,255,.8)}
+}
