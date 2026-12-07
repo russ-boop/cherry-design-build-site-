@@ -786,3 +786,6 @@ body.phone-film .bgfix{background-image:url("/assets/video/flick-m-poster.jpg?v=
 .bgfix .bgl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
 body.loop-on .bgfix .bgl{opacity:1}
 .phone-film .bgfix .bgl{display:none}
+/* keep the price pop-up clear of the WhatsApp button */
+.toast{bottom:92px}
+@media (max-width:980px){.toast{bottom:84px}}

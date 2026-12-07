@@ -1,8 +1,8 @@
 /* "Price your build" pop-up: slides in once per visit, links to the calculator */
 (() => {
   let seen = false; try { seen = sessionStorage.getItem("cdbToast") === "1"; } catch (e) {}
-  if (seen) return;
   const onHome = location.pathname === "/" || location.pathname === "/index.html";
+  if (seen || onHome) return;   // the homepage has the calculator right there; keep it clean
   const el = document.createElement("aside");
   el.className = "toast"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Free online price");
   el.innerHTML = `<button class="tx" aria-label="Close">×</button>

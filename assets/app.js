@@ -499,7 +499,7 @@ $("gate").addEventListener("submit", e=>{
   btn.disabled = true; const label = btn.textContent; btn.textContent = "Working out your price…";
   askServer(false).then(d => {
     $("priceBox").classList.remove("locked"); $("priceBox").classList.add("unlocked");
-    $("done").textContent = `Thanks ${name}, here's your full breakdown${d.ref ? ` (reference ${d.ref})` : ""}. We'll call you within one working day to book a free site visit.`;
+    $("done").textContent = `Thanks ${name}, here's your full breakdown${d.ref ? ` (reference ${d.ref})` : ""}. We'll call you within one working day to talk it through.`;
     /* backup copy of the lead (saved separately, so it survives even if the main save failed) */
     fd.set("estimate", summary()); fd.set("page", location.pathname);
     backup(fd);
