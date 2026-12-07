@@ -9,7 +9,7 @@
   if (phone) {
     document.body.classList.add("phone-film");
     v.poster = "/assets/video/flick-m-poster.jpg?v=20261203";
-    v.src = "/assets/video/flick-m.mp4?v=20261204"; v.loop = true; v.autoplay = true;
+    v.src = "/assets/video/flick-m.mp4?v=20261207"; v.loop = true; v.autoplay = true;
     const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
     v.addEventListener("canplay", go); go();
     ["touchstart", "scroll"].forEach(e => addEventListener(e, () => { if (v.paused) go(); }, { passive: true, once: true }));
@@ -21,7 +21,7 @@
     };
     addEventListener("scroll", veilPhone, { passive: true }); veilPhone();
   } else {
-  v.src = "/assets/video/build.mp4?v=20261204";
+  v.src = "/assets/video/build.mp4?v=20261207";
   document.body.classList.add("has-video");
   if (caps) caps.remove();
   /* Intro: the film starts as a centred widescreen panel and plays quickly as you scroll,
@@ -31,6 +31,7 @@
   const fix = document.querySelector(".bgfix"), stage = document.getElementById("stage");
   const play = () => { if (!reduce) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
   let last = scrollY, idle = 0, ticking = false;
+  const INTRO = 9;  // seconds of film the scroll intro runs through (the Falcondale build); the full reel then loops
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const tick = () => {
     ticking = false;
@@ -53,13 +54,13 @@
     if (v.duration) {
       if (ip < 1) {                                   // intro: scroll drives the film fast, start to end
         v.pause(); clearTimeout(idle);
-        const t = ip * (v.duration - .05);
+        const t = ip * Math.min(INTRO, v.duration - .05);   // only the opening clip, so scrolling stays smooth
         if (Math.abs(v.currentTime - t) > .03) { try { v.currentTime = t; } catch (e) {} }
       } else {
         const d = scrollY - last;
         if (d) {
           v.pause();
-          const secsPerPx = v.duration / Math.max(vh * 1.2, 1);  // faster: about a screen and a bit per film
+          const secsPerPx = 8 / Math.max(vh * 1.2, 1);  // about 8 seconds of film per screen and a bit
           let t = (v.currentTime + d * secsPerPx) % v.duration; if (t < 0) t += v.duration;
           try { v.currentTime = t; } catch (e) {}
           clearTimeout(idle); idle = setTimeout(play, 300);
