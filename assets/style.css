@@ -777,3 +777,7 @@ body.home{background:#050505}
   body:has(.mbar) .wa{bottom:82px}
 }
 @media print{.wa{display:none}}
+
+/* Never an empty background: show the still frame behind the film until (or if) the video plays */
+.bgfix{background:#0b0b0b url("/assets/video/build-poster.jpg?v=20261203") center/cover no-repeat}
+body.phone-film .bgfix{background-image:url("/assets/video/flick-m-poster.jpg?v=20261203")}
