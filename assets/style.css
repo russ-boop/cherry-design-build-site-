@@ -828,3 +828,8 @@ body.loop-on .bgfix .bgl{opacity:1}
   .hrate .n{display:none}
   .hrate::after{content:"21 Google reviews";color:rgba(255,255,255,.8)}
 }
+.proof .in{align-items:center}
+.chip.bark b{color:#7fd3ff}
+.barkw{display:inline-flex;align-items:center;min-height:40px}
+.barkw a{color:var(--muted);font-size:13px}
+.barkw img{max-height:56px;width:auto}
