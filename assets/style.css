@@ -781,3 +781,8 @@ body.home{background:#050505}
 /* Never an empty background: show the still frame behind the film until (or if) the video plays */
 .bgfix{background:#0b0b0b url("/assets/video/build-poster.jpg?v=20261203") center/cover no-repeat}
 body.phone-film .bgfix{background-image:url("/assets/video/flick-m-poster.jpg?v=20261203")}
+
+/* Background loop (laptops): fades in once the entry film has opened up */
+.bgfix .bgl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+body.loop-on .bgfix .bgl{opacity:1}
+.phone-film .bgfix .bgl{display:none}
