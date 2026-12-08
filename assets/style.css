@@ -850,3 +850,7 @@ body.loop-on .bgfix .bgl{opacity:1}
 .founder figcaption b{color:var(--ink);font-size:16px}
 .founder figcaption span{color:#9d9b95;font-size:14px}
 @media (max-width:600px){.founder img{width:72px;height:72px}}
+
+/* ---- About: chartership line under qualifications (Dec 2026) ---- */
+.quals-next{max-width:680px;margin:26px auto 0;color:#c9c7c1;font-size:16px;line-height:1.6}
+.quals-next b{color:var(--ink)}
