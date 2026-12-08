@@ -842,3 +842,11 @@ body.loop-on .bgfix .bgl{opacity:1}
 /* headline paints immediately (only a gentle slide, no fade from invisible) so Google counts the page as loaded sooner */
 @keyframes heroInNoFade{from{transform:translateY(14px)}to{transform:none}}
 .phone-film .herox h1{animation-name:heroInNoFade}
+
+/* ---- About: small founder photo (Dec 2026) ---- */
+.founder{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+.founder img{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid rgba(26,154,142,.55);flex:none}
+.founder figcaption{display:flex;flex-direction:column;line-height:1.3}
+.founder figcaption b{color:var(--ink);font-size:16px}
+.founder figcaption span{color:#9d9b95;font-size:14px}
+@media (max-width:600px){.founder img{width:72px;height:72px}}
