@@ -316,9 +316,11 @@ async function keepAlive(env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    // one address for Google: www. goes permanently to the main domain
-    if (url.hostname === "www.cherrydesignandbuild.co.uk") {
+    // one address for Google: http:// and www. go permanently to https://cherrydesignandbuild.co.uk
+    if (url.hostname === "www.cherrydesignandbuild.co.uk" ||
+        (url.hostname === "cherrydesignandbuild.co.uk" && url.protocol === "http:")) {
       url.hostname = "cherrydesignandbuild.co.uk";
+      url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
     const path = url.pathname.replace(/\/+$/, "");
