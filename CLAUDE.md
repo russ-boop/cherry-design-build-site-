@@ -1,0 +1,77 @@
+# CLAUDE.md — Cherry Design & Build website
+
+Read this first. It is the handover for anyone (human or Claude Code) working on this repo.
+
+## What this is
+Marketing + lead-generation site for **Cherry Design & Build** (formerly Cherry CPS), a Bristol design-and-build company run by Russ (Rastin Khalaji). Extensions, loft conversions, garden rooms, refurbishments, HMOs/new builds, planning & engineering.
+
+- Live: https://cherrydesignandbuild.co.uk (apex is canonical; `www.` 301s to apex in the Worker)
+- Test URL: https://cherry-design-build.russ-e48.workers.dev (sends `X-Robots-Tag: noindex`)
+- Old domain cherrycps.com forwards here (Squarespace domain forwarding). **Never touch cherrycps.com MX/TXT records — that is Russ's Google Workspace email.**
+- Owner contact on the site: 07488 557750, russ@cherrycps.com, WhatsApp wa.me/447488557750
+
+## Stack
+- Plain static HTML/CSS/JS. **No build step, no framework.** Each page is `folder/index.html`.
+- Hosted on **Cloudflare Workers** with static assets (`wrangler.jsonc`). Worker name `cherry-design-build`.
+- `worker/index.js` — runs first on every request (`run_worker_first: true`):
+  - `POST /api/estimate` — calculator lead: validates, prices server-side (`server/pricing.js` + `server/prices.js`), saves to Supabase, emails Russ (Resend), optional customer email.
+  - `POST /api/enquiry` — contact form (JSON or form-post → 303 to `/contact/?sent=1`), also the calculator backup.
+  - `/owner` — private lead tracker (`worker/owner.js`), password login, HMAC cookie.
+  - www → apex 301; noindex header on `*.workers.dev`; everything else → `env.ASSETS.fetch`.
+  - Crons: `17 6 * * *` keeps Supabase awake; `3 7 * * 1` Monday "leads to chase" email.
+- Database: **Supabase** (`supabase/schema.sql`): tables `customers`, `projects`, `enquiries`, RLS on, accessed only with the service key from the Worker.
+- Email: **Resend** (free tier). Until the domain is verified it sends from `onboarding@resend.dev`.
+- `server/prices.js` is SERVER ONLY (listed in `.assetsignore`). **Its figures are placeholders, not Russ's real rates** — don't present them as real prices anywhere.
+- `netlify/`, `netlify.toml` are legacy (site moved off Netlify Dec 2026). Leave them; they are not served.
+
+## Secrets / config
+Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never commit secrets, never ask for them in chat.**
+- Secrets: `SUPABASE_SERVICE_KEY`, `RESEND_API_KEY`, `OWNER_PASSWORD`, `IP_SALT`
+- Plain vars (wrangler.jsonc): `SUPABASE_URL`, `NOTIFY_TO`, `SITE_URL`
+- Optional (not yet set): `CUSTOMER_EMAILS=on`, `CUSTOMER_FROM`, `BOOKING_URL` (Google Calendar 15-min call link), `NOTIFY_FROM`
+- `.dev.vars` is for local only (gitignored + assetsignored).
+
+## Deploying — IMPORTANT
+- **Every push to `main` auto-deploys to the live site within ~1–2 minutes.** Test before pushing.
+- Local: `npx wrangler dev` (needs a `.dev.vars`; point `SUPABASE_URL`/`RESEND_URL` at a mock if you don't want real writes/emails).
+- `.assetsignore` keeps private files (server/, worker/, supabase/, *.md, wrangler config, etc.) from being served. If you add a private file, add it there. Check `/server/prices.js` returns 404 after deploys.
+
+## Conventions
+- **Cache busting:** CSS/JS are linked with `?v=<unix time>`; bump the number in every HTML file that links a file you changed (e.g. `sed -E "s/style\.css\?v=[0-9]+/style.css?v=$T/g"`). Media use `?v=YYYYMMDD`.
+- `assets/style.css` is one file; newer sections are appended at the end with a comment header. Keep that pattern.
+- Look and feel: dark, minimal, "glass" buttons/chips (backdrop-filter, soft top highlight). Brand colours: teal `#1a9a8e`/`#00736A`, wine `#6C0023`, cream `#EDECE7`. Font: Manrope (self-hosted in `assets/fonts`).
+- Homepage hero: full-screen background loop (`assets/video/loop.mp4` laptop, `flick-m.mp4` phone), still frame shown first from CSS (`hero-d.jpg`/`hero-m.jpg`), film starts after page load (`assets/home.js`). Glass CTAs: instant price / book a free call / WhatsApp + 5★ Google badge.
+- WhatsApp floating button is injected on every page by `assets/glow.js`.
+- Calculator logic: `assets/app.js` (client) — prices are always confirmed server-side.
+- Mobile: calculator drawing stays pinned while scrolling options (`@media (max-width:980px)` block).
+
+## Content rules (from Russ)
+- **No house numbers** visible in any photo/video. Blur/crop before adding media.
+- Don't call the company or team "architects" (protected title).
+- Jon Cherry is no longer in the business — don't add him to new copy (existing client reviews mentioning him are genuine and stay).
+- Use "formerly Cherry CPS" where continuity helps (about, schema, Google).
+- CTA wording is **"Book a free call"** (a 15-min phone call first, not a site visit).
+- Case studies live on `/projects/` (ids: falcondale-road, brislington, beverley-gardens, metford-place). Metford Place is "Under construction" until finished photos arrive.
+- Don't publish fake reviews/stats; only real Google reviews (21, 5.0 as of Dec 2026).
+
+## SEO state (Dec 2026)
+- Lighthouse SEO 100; performance ~80 mobile / ~100 desktop.
+- Business schema (`HomeAndConstructionBusiness`) is in `index.html` (sameAs: Facebook, Instagram, Google, Bark). Service pages have FAQ schema.
+- `sitemap.xml` + `robots.txt` (Disallow `/owner`). Search Console verified for the domain; sitemap submitted 7 Dec 2026.
+
+## Open to-dos
+- New Builds page (backs the Google "Custom home builder" category; there is a past new-build client review with photo).
+- Area pages: Westbury-on-Trym, Henleaze, Redland, Bishopston, Horfield (+ Staple Hill).
+- Repairs / smaller jobs page.
+- Verify cherrydesignandbuild.co.uk in Resend → set `CUSTOMER_EMAILS=on`, `CUSTOMER_FROM`, then `BOOKING_URL`.
+- Google Workspace alias for info@/leads@ the new domain → update `NOTIFY_TO` and site email addresses.
+- Search Console "Change of address" from cherrycps.com once its forwarding is live.
+- Real prices into `server/prices.js` when Russ supplies them.
+- Loft conversion case study; Metford Place finished photos; 3D logo video for the hero (optional).
+- Remove legacy Netlify files once nothing depends on them.
+
+## Before you finish any change
+1. Run it locally (`npx wrangler dev`) and check desktop + phone widths, no console errors, no horizontal scroll on phone.
+2. Bump `?v=` on changed CSS/JS.
+3. Confirm forms still post (`/api/estimate`, `/api/enquiry`) and `/owner` loads.
+4. Push to `main`, wait ~2 min, check the live page.
