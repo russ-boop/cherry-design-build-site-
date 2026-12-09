@@ -826,7 +826,7 @@ body.loop-on .bgfix .bgl{opacity:1}
   .herox .ctas.glassy .btn{min-height:50px}
   .hrate{margin-top:16px;font-size:13px}
   .hrate .n{display:none}
-  .hrate::after{content:"21 Google reviews";color:rgba(255,255,255,.8)}
+  .hrate::after{content:"23 Google reviews";color:rgba(255,255,255,.8)}
 }
 .proof .in{align-items:center}
 .chip.bark b{color:#7fd3ff}
@@ -854,3 +854,12 @@ body.loop-on .bgfix .bgl{opacity:1}
 /* ---- About: chartership line under qualifications (Dec 2026) ---- */
 .quals-next{max-width:680px;margin:26px auto 0;color:#c9c7c1;font-size:16px;line-height:1.6}
 .quals-next b{color:var(--ink)}
+
+/* ---- Mobile tidy: page-hero buttons side by side, floating WhatsApp hidden over home hero (Dec 2026) ---- */
+.wa{transition:opacity .3s,transform .3s,box-shadow .25s}
+.wa.wa-hide{opacity:0;pointer-events:none;transform:translateY(16px)}
+@media (max-width:600px){
+  .phero .ctas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+  .phero .ctas .btn{width:100%;min-height:50px;padding:0 10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;white-space:nowrap}
+}
+@media (max-width:360px){.phero .ctas{grid-template-columns:1fr}}

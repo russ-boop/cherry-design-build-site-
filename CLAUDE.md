@@ -52,7 +52,8 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - Use "formerly Cherry CPS" where continuity helps (about, schema, Google).
 - CTA wording is **"Book a free call"** (a 15-min phone call first, not a site visit).
 - Case studies live on `/projects/` (ids: falcondale-road, brislington, beverley-gardens, metford-place). Metford Place is "Under construction" until finished photos arrive.
-- Don't publish fake reviews/stats; only real Google reviews (21, 5.0 as of Dec 2026).
+- Don't publish fake reviews/stats; only real Google reviews (23, 5.0 as of 9 Dec 2026).
+- Review count appears in several HTML pages AND in `assets/style.css` (`.hrate::after` content, phone hero badge). Update all when it changes.
 
 ## SEO state (Dec 2026)
 - Lighthouse SEO 100; performance ~80 mobile / ~100 desktop.
