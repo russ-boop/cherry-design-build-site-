@@ -2,6 +2,8 @@
    Locked with OWNER_PASSWORD (a Cloudflare secret). Reads and updates the same Supabase tables the
    website fills, so nothing is copied anywhere. Also builds the Monday chase email. */
 
+import { visitStats, VISITORS_PAGE } from "./visits.js";
+
 export const STATUSES = ["New enquiry", "Called", "Call booked", "Visit booked", "Quoted", "Won", "Lost", "Not for us"];
 const OPEN = new Set(["New enquiry", "Called", "Call booked", "Visit booked", "Quoted"]);
 const COOKIE = "cdb_owner";
@@ -103,7 +105,11 @@ export async function handleOwner(request, env, db) {
     if (!ok) { await new Promise(r => setTimeout(r, 1200)); return page(LOGIN("That password didn't match."), 401); }
     const exp = String(Date.now() + 30 * DAY);
     const cookie = `${COOKIE}=${exp}.${await hmac(secretOf(env), exp)}; Path=/owner; HttpOnly; Secure; SameSite=Strict; Max-Age=${30 * 86400}`;
-    return new Response(null, { status: 303, headers: { Location: "/owner", "Set-Cookie": cookie, "Cache-Control": "no-store" } });
+    // second cookie, site-wide, so the visitor counter leaves Russ's own browsing out
+    const me = `cdb_me=1; Path=/; Secure; SameSite=Lax; Max-Age=${365 * 86400}`;
+    const h = new Headers({ Location: "/owner", "Cache-Control": "no-store" });
+    h.append("Set-Cookie", cookie); h.append("Set-Cookie", me);
+    return new Response(null, { status: 303, headers: h });
   }
   if (path === "/owner/logout") {
     return new Response(null, { status: 303, headers: { Location: "/owner", "Set-Cookie": `${COOKIE}=; Path=/owner; HttpOnly; Secure; SameSite=Strict; Max-Age=0` } });
@@ -119,6 +125,13 @@ export async function handleOwner(request, env, db) {
         const leads = await loadLeads(store);
         return jsonR(200, { leads: leads.map(l => ({ ...l, flags: flags(l) })), statuses: STATUSES });
       }
+      if (path === "/owner/api/visits" && request.method === "GET") {
+        try { return jsonR(200, await visitStats(store)); }
+        catch (e) {
+          if (/visits|PGRST205|42P01|404/.test(e.message)) return jsonR(503, { error: "The visitor counter's table isn't set up yet. Run the 'Website visitors' block from supabase/schema.sql in the Supabase SQL editor (see the 9am action list)." });
+          throw e;
+        }
+      }
       if (path === "/owner/api/update" && request.method === "POST") {
         if (request.headers.get("X-Requested-With") !== "cdb") return jsonR(403, { error: "Forbidden" });
         const r = await updateLead(store, await request.json());
@@ -127,6 +140,7 @@ export async function handleOwner(request, env, db) {
     } catch (e) { console.error("Owner API:", e.message); return jsonR(502, { error: "Couldn't reach the database. Try again in a minute." }); }
     return jsonR(404, { error: "Not found" });
   }
+  if (path === "/owner/visitors") return authed ? page(VISITORS_PAGE) : new Response(null, { status: 303, headers: { Location: "/owner" } });
   if (path !== "/owner") return page("Not found", 404);
   if (!authed) return page(LOGIN(""));
   return page(TRACKER);
@@ -173,7 +187,7 @@ a{color:var(--teal)}main{padding:16px 18px 60px;max-width:1200px;margin:0 auto}
 .empty{color:var(--mut);text-align:center;padding:40px}
 @media(max-width:860px){.lead{grid-template-columns:1fr}}
 </style></head><body>
-<header><h1>Leads</h1><div class="stats" id="stats"></div><span class="sp"></span><input id="q" placeholder="Search name, phone, postcode" aria-label="Search"><a class="btn" href="/owner/logout">Sign out</a></header>
+<header><h1>Leads</h1><div class="stats" id="stats"></div><span class="sp"></span><input id="q" placeholder="Search name, phone, postcode" aria-label="Search"><a class="btn" href="/owner/visitors">Visitors</a><a class="btn" href="/owner/logout">Sign out</a></header>
 <main id="list"><p class="empty">Loading…</p></main>
 <script>
 const $=s=>document.querySelector(s);let ALL=[],ST=[],view="open";

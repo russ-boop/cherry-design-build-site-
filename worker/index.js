@@ -3,6 +3,7 @@
 
      POST /api/estimate   calculator: works out the price, saves the lead, emails Russ
      POST /api/enquiry    contact form and calculator backup copy: saves it, emails Russ
+     every page view      counted in our own visits table (worker/visits.js), stats at /owner/visitors
      daily at 06:17 UTC   keeps the Supabase database awake (free projects pause after a quiet week)
 
    Secrets (Cloudflare dashboard -> Workers & Pages -> this project -> Settings -> Variables and secrets).
@@ -26,6 +27,7 @@
 import { estimate } from "../server/pricing.js";
 import PRICES from "../server/prices.js";
 import { handleOwner, weeklyDigest } from "./owner.js";
+import { countVisit } from "./visits.js";
 
 const MAX_PER_HOUR = 5;   // new calculator leads per connection per hour
 const MAX_UPDATES = 40;   // re-prices per lead after the reveal
@@ -339,6 +341,7 @@ export default {
       r.headers.set("X-Robots-Tag", "noindex, nofollow");
       return r;
     }
+    countVisit(request, res, env, ctx, db);   // our own visitor counter (see worker/visits.js)
     return res;
   },
   async scheduled(event, env, ctx) {

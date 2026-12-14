@@ -18,8 +18,9 @@ Marketing + lead-generation site for **Cherry Design & Build** (formerly Cherry 
   - `POST /api/enquiry` — contact form (JSON or form-post → 303 to `/contact/?sent=1`), also the calculator backup.
   - `/owner` — private lead tracker (`worker/owner.js`), password login, HMAC cookie.
   - www → apex 301; noindex header on `*.workers.dev`; everything else → `env.ASSETS.fetch`.
+  - Every real page view is counted in our own `visits` table (`worker/visits.js`); stats at `/owner/visitors`. No Google Analytics, no customer cookies. Bots, `/owner`, files, workers.dev and Russ's own browser (`cdb_me` cookie set at /owner login) are skipped.
   - Crons: `17 6 * * *` keeps Supabase awake; `3 7 * * 1` Monday "leads to chase" email.
-- Database: **Supabase** (`supabase/schema.sql`): tables `customers`, `projects`, `enquiries`, RLS on, accessed only with the service key from the Worker.
+- Database: **Supabase** (`supabase/schema.sql`): tables `customers`, `projects`, `enquiries`, `visits`, RLS on, accessed only with the service key from the Worker.
 - Email: **Resend** (free tier). Until the domain is verified it sends from `onboarding@resend.dev`.
 - `server/prices.js` is SERVER ONLY (listed in `.assetsignore`). **Its figures are placeholders, not Russ's real rates** — don't present them as real prices anywhere.
 - `netlify/`, `netlify.toml` are legacy (site moved off Netlify Dec 2026). Leave them; they are not served.
@@ -52,7 +53,7 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - Use "formerly Cherry CPS" where continuity helps (about, schema, Google).
 - CTA wording is **"Book a free call"** (a 15-min phone call first, not a site visit).
 - Case studies live on `/projects/` (ids: falcondale-road, brislington, beverley-gardens, metford-place). Metford Place is "Under construction" until finished photos arrive.
-- Don't publish fake reviews/stats; only real Google reviews (23, 5.0 as of 9 Dec 2026).
+- Don't publish fake reviews/stats; only real Google reviews (23, 5.0 as of 9 Dec 2026 — includes Maric 8 Dec and Sun 9 Dec).
 - Review count appears in several HTML pages AND in `assets/style.css` (`.hrate::after` content, phone hero badge). Update all when it changes.
 
 ## SEO state (Dec 2026)
@@ -64,6 +65,7 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - New Builds page (backs the Google "Custom home builder" category; there is a past new-build client review with photo).
 - Area pages: Westbury-on-Trym, Henleaze, Redland, Bishopston, Horfield (+ Staple Hill).
 - Repairs / smaller jobs page.
+- The calculator no longer promises to email a concept drawing (nothing sends one). Add the promise back only if a drawing email is built.
 - Verify cherrydesignandbuild.co.uk in Resend → set `CUSTOMER_EMAILS=on`, `CUSTOMER_FROM`, then `BOOKING_URL`.
 - Google Workspace alias for info@/leads@ the new domain → update `NOTIFY_TO` and site email addresses.
 - Search Console "Change of address" from cherrycps.com once its forwarding is live.

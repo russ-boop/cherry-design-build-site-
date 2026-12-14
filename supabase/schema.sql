@@ -103,3 +103,22 @@ alter table enquiries add column if not exists updated_at      timestamptz;
 -- Server-key access to the enquiries table (and its id sequence)
 grant all on table enquiries to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- ============================================================
+-- Website visitors (Dec 2026): our own page-view counter, no Google, no cookies on customers.
+-- The Worker adds one row per real page view; stats are at /owner/visitors. Safe to run more than once.
+-- ============================================================
+create table if not exists visits (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  path        text not null,
+  source      text,          -- google, facebook, instagram, bark, direct... (null = clicked from another page on our site)
+  country     text,
+  city        text,
+  device      text,          -- phone, tablet, computer
+  visitor     text           -- one-way hash of IP + browser + day: counts unique visitors, stores no IP
+);
+create index if not exists visits_created_at on visits (created_at desc);
+alter table visits enable row level security;   -- only the server key can read or write
+grant all on table visits to service_role;
+grant usage, select on all sequences in schema public to service_role;
