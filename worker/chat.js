@@ -4,7 +4,7 @@
    Any OpenAI-compatible service works. Set these in Cloudflare (Worker -> Settings -> Variables and secrets):
      CHAT_API_KEY    secret. The key for the AI service (OmniRoute on the VPS, or Groq directly for now)
      CHAT_BASE_URL   e.g. https://api.groq.com/openai/v1  or  https://ai.<your-vps-domain>/v1 (OmniRoute)
-     CHAT_MODEL      e.g. llama-3.3-70b-versatile (Groq). With OmniRoute, any model or combo name it accepts
+     CHAT_MODEL      e.g. groq/openai/gpt-oss-120b via OmniRoute (free). Avoid names that route to paid OpenRouter
    Until CHAT_API_KEY and CHAT_BASE_URL are set, the chat button stays hidden and nothing changes on the site.
 
    Privacy: the AI only ever sees the questions. Phone numbers, emails and postcodes typed into the chat
@@ -117,10 +117,10 @@ export async function handleChat(request, env) {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.CHAT_API_KEY}` },
       body: JSON.stringify({
-        model: env.CHAT_MODEL || "llama-3.3-70b-versatile",
+        model: env.CHAT_MODEL || "groq/openai/gpt-oss-120b",
         messages: [{ role: "system", content: system }, ...messages],
         temperature: 0.4,
-        max_tokens: 350
+        max_tokens: 1500
       }),
       signal: AbortSignal.timeout(20000)
     });
