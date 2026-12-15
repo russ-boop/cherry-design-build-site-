@@ -16,12 +16,12 @@ Marketing + lead-generation site for **Cherry Design & Build** (formerly Cherry 
 - `worker/index.js` — runs first on every request (`run_worker_first: true`):
   - `POST /api/estimate` — calculator lead: validates, prices server-side (`server/pricing.js` + `server/prices.js`), saves to Supabase, emails Russ (Resend), optional customer email.
   - `POST /api/enquiry` — contact form (JSON or form-post → 303 to `/contact/?sent=1`), also the calculator backup.
-  - `/api/chat` — website chat assistant (`worker/chat.js`, widget `assets/chat.js` loaded by `glow.js`). Hidden until `CHAT_API_KEY` + `CHAT_BASE_URL` are set. Any OpenAI-compatible service (Groq now, OmniRoute on the VPS later). Rules/prompt live in `worker/chat.js`; contact details are redacted before reaching the AI.
+  - `/api/chat` — website chat assistant (`worker/chat.js`, widget `assets/chat.js` loaded by `glow.js`). Hidden until `CHAT_API_KEY` + `CHAT_BASE_URL` are set. Any OpenAI-compatible service (Groq now, OmniRoute on the VPS later). Rules/prompt live in `worker/chat.js`; contact details are redacted before reaching the AI. Each conversation (redacted) is saved to the `chats` table and shown at `/owner/chats`.
   - `/owner` — private lead tracker (`worker/owner.js`), password login, HMAC cookie.
   - www → apex 301; noindex header on `*.workers.dev`; everything else → `env.ASSETS.fetch`.
   - Every real page view is counted in our own `visits` table (`worker/visits.js`); stats at `/owner/visitors`. No Google Analytics, no customer cookies. Bots, `/owner`, files, workers.dev and Russ's own browser (`cdb_me` cookie set at /owner login) are skipped.
   - Crons: `17 6 * * *` keeps Supabase awake; `3 7 * * 1` Monday "leads to chase" email.
-- Database: **Supabase** (`supabase/schema.sql`): tables `customers`, `projects`, `enquiries`, `visits`, RLS on, accessed only with the service key from the Worker.
+- Database: **Supabase** (`supabase/schema.sql`): tables `customers`, `projects`, `enquiries`, `visits`, `chats`, RLS on, accessed only with the service key from the Worker.
 - Email: **Resend** (free tier). Until the domain is verified it sends from `onboarding@resend.dev`.
 - `server/prices.js` is SERVER ONLY (listed in `.assetsignore`). **Its figures are placeholders, not Russ's real rates** — don't present them as real prices anywhere.
 - `netlify/`, `netlify.toml` are legacy (site moved off Netlify Dec 2026). Leave them; they are not served.

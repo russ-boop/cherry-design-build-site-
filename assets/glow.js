@@ -67,5 +67,5 @@
 /* Chat assistant: loads only if switched on in Cloudflare (see worker/chat.js) */
 (() => {
   if (document.querySelector('script[src^="/assets/chat.js"]')) return;
-  const s = document.createElement("script"); s.src = "/assets/chat.js?v=1797356691"; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement("script"); s.src = "/assets/chat.js?v=1797357079"; s.defer = true; document.head.appendChild(s);
 })();

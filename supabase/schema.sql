@@ -122,3 +122,21 @@ create index if not exists visits_created_at on visits (created_at desc);
 alter table visits enable row level security;   -- only the server key can read or write
 grant all on table visits to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- ============================================================
+-- Website chats (Dec 2026): one row per chat conversation from the site's chat assistant.
+-- Phone numbers, emails and postcodes are blanked before saving. Shown at /owner/chats. Safe to run more than once.
+-- ============================================================
+create table if not exists chats (
+  id          bigint generated always as identity primary key,
+  session     text not null unique,         -- random id made by the visitor's browser tab, not linked to who they are
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  page        text,
+  turns       int not null default 0,       -- customer messages
+  messages    jsonb not null default '[]'
+);
+create index if not exists chats_updated_at on chats (updated_at desc);
+alter table chats enable row level security;   -- only the server key can read or write
+grant all on table chats to service_role;
+grant usage, select on all sequences in schema public to service_role;

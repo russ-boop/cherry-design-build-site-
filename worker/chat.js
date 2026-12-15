@@ -14,6 +14,17 @@ const MAX_TURNS = 16;          // messages kept from the conversation
 const MAX_CHARS = 600;         // per customer message
 const PER_IP_PER_HOUR = 40;    // customer messages per connection per hour (per Worker instance)
 const hits = new Map();
+const SID = /^[0-9a-f-]{36}$/i;
+
+async function saveChat(store, sid, page, messages) {
+  try {
+    await store.call("chats?on_conflict=session", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ session: sid, page: page || null, messages, turns: messages.filter(m => m.role === "user").length, updated_at: new Date().toISOString() })
+    });
+  } catch (e) { console.error("chat save failed:", e.message); }   // never breaks the chat itself
+}
 
 const SITE_RULES = `You are the website assistant for Cherry Design & Build, a design-and-build company in Bristol, UK (formerly Cherry CPS, building in Bristol since 2016). You chat with people thinking about building work.
 
@@ -89,7 +100,7 @@ export function chatEnabled(env) {
   return Boolean(env.CHAT_API_KEY && env.CHAT_BASE_URL);
 }
 
-export async function handleChat(request, env) {
+export async function handleChat(request, env, ctx, db) {
   if (request.method === "GET") return json(200, { enabled: chatEnabled(env) });
   if (request.method !== "POST") return json(405, { error: "Method not allowed" });
   if (!chatEnabled(env)) return json(503, { error: "Chat is not switched on." });
@@ -128,6 +139,10 @@ export async function handleChat(request, env) {
     const data = await res.json();
     const reply = String(data?.choices?.[0]?.message?.content || "").trim().slice(0, 2000);
     if (!reply) throw new Error("empty reply");
+    // keep a copy for /owner/chats: contact details were already blanked, nothing else about the visitor is stored
+    const sid = String((body && body.sid) || "");
+    const store = db && db(env);
+    if (store && SID.test(sid) && ctx) ctx.waitUntil(saveChat(store, sid, page, [...messages, { role: "assistant", content: reply }]));
     return json(200, { reply });
   } catch (e) {
     console.error("chat failed:", e.message);

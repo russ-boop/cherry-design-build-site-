@@ -7,6 +7,8 @@
 
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { history = []; }
+  let sid = "";
+  try { sid = sessionStorage.getItem(KEY + "_id") || (crypto.randomUUID ? crypto.randomUUID() : ""); sessionStorage.setItem(KEY + "_id", sid); } catch {}
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-16))); } catch {} };
 
   fetch("/api/chat", { cache: "no-store" }).then(r => r.json()).then(d => { if (d && d.enabled) build(); }).catch(() => {});
@@ -86,7 +88,7 @@
       const typing = el("div", "cbot-msg bot cbot-typing"); typing.innerHTML = "<i></i><i></i><i></i>"; log.appendChild(typing); log.scrollTop = log.scrollHeight;
       let reply;
       try {
-        const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history, page: location.pathname }) });
+        const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history, page: location.pathname, sid }) });
         const d = await r.json(); reply = d.reply;
       } catch {}
       typing.remove();

@@ -333,7 +333,7 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleEnquiry(request, env, ctx);
     }
-    if (path === "/api/chat") return handleChat(request, env);   // website chat assistant (worker/chat.js)
+    if (path === "/api/chat") return handleChat(request, env, ctx, db);   // website chat assistant (worker/chat.js)
     if (path === "/owner" || path.startsWith("/owner/")) return handleOwner(request, env, db);
     if (path.startsWith("/api/")) return json(404, { error: "Not found" });
     // everything else is a website file
