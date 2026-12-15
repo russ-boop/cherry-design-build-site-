@@ -19,3 +19,4 @@ SETUP.md
 *.py
 .dev.vars
 CLAUDE.md
+tools/
