@@ -3,6 +3,7 @@
    website fills, so nothing is copied anywhere. Also builds the Monday chase email. */
 
 import { visitStats, VISITORS_PAGE } from "./visits.js";
+import { CHATS_PAGE } from "./chats-page.js";
 
 export const STATUSES = ["New enquiry", "Called", "Call booked", "Visit booked", "Quoted", "Won", "Lost", "Not for us"];
 const OPEN = new Set(["New enquiry", "Called", "Call booked", "Visit booked", "Quoted"]);
@@ -132,6 +133,13 @@ export async function handleOwner(request, env, db) {
           throw e;
         }
       }
+      if (path === "/owner/api/chats" && request.method === "GET") {
+        try { return jsonR(200, { chats: await store.call("chats?select=id,created_at,updated_at,page,turns,messages&order=updated_at.desc&limit=300") }); }
+        catch (e) {
+          if (/chats|PGRST205|42P01|404/.test(e.message)) return jsonR(503, { error: "The chats table isn't set up yet. Run the 'Website chats' block from supabase/schema.sql in the Supabase SQL editor." });
+          throw e;
+        }
+      }
       if (path === "/owner/api/update" && request.method === "POST") {
         if (request.headers.get("X-Requested-With") !== "cdb") return jsonR(403, { error: "Forbidden" });
         const r = await updateLead(store, await request.json());
@@ -140,6 +148,7 @@ export async function handleOwner(request, env, db) {
     } catch (e) { console.error("Owner API:", e.message); return jsonR(502, { error: "Couldn't reach the database. Try again in a minute." }); }
     return jsonR(404, { error: "Not found" });
   }
+  if (path === "/owner/chats") return authed ? page(CHATS_PAGE) : new Response(null, { status: 303, headers: { Location: "/owner" } });
   if (path === "/owner/visitors") return authed ? page(VISITORS_PAGE) : new Response(null, { status: 303, headers: { Location: "/owner" } });
   if (path !== "/owner") return page("Not found", 404);
   if (!authed) return page(LOGIN(""));
@@ -187,7 +196,7 @@ a{color:var(--teal)}main{padding:16px 18px 60px;max-width:1200px;margin:0 auto}
 .empty{color:var(--mut);text-align:center;padding:40px}
 @media(max-width:860px){.lead{grid-template-columns:1fr}}
 </style></head><body>
-<header><h1>Leads</h1><div class="stats" id="stats"></div><span class="sp"></span><input id="q" placeholder="Search name, phone, postcode" aria-label="Search"><a class="btn" href="/owner/visitors">Visitors</a><a class="btn" href="/owner/logout">Sign out</a></header>
+<header><h1>Leads</h1><div class="stats" id="stats"></div><span class="sp"></span><input id="q" placeholder="Search name, phone, postcode" aria-label="Search"><a class="btn" href="/owner/visitors">Visitors</a> <a class="btn" href="/owner/chats">Chats</a><a class="btn" href="/owner/logout">Sign out</a></header>
 <main id="list"><p class="empty">Loading…</p></main>
 <script>
 const $=s=>document.querySelector(s);let ALL=[],ST=[],view="open";
