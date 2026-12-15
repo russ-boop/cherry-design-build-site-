@@ -52,7 +52,7 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - Jon Cherry is no longer in the business — don't add him to new copy (existing client reviews mentioning him are genuine and stay).
 - Use "formerly Cherry CPS" where continuity helps (about, schema, Google).
 - CTA wording is **"Book a free call"** (a 15-min phone call first, not a site visit).
-- Case studies live on `/projects/` (ids: falcondale-road, brislington, beverley-gardens, metford-place). Metford Place is "Under construction" until finished photos arrive.
+- Case studies: one page each at `/projects/<id>/` (falcondale-road, brislington, beverley-gardens, metford-place); `/projects/` is the card index. Metford Place shows "Final stages" until finished photos arrive. Project cards everywhere come from `PROJECTS` in `tools/lib.py`.
 - Don't publish fake reviews/stats; only real Google reviews (23, 5.0 as of 9 Dec 2026 — includes Maric 8 Dec and Sun 9 Dec).
 - Review count appears in several HTML pages AND in `assets/style.css` (`.hrate::after` content, phone hero badge). Update all when it changes.
 
@@ -60,6 +60,10 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - Lighthouse SEO 100; performance ~80 mobile / ~100 desktop.
 - Business schema (`HomeAndConstructionBusiness`) is in `index.html` (sameAs: Facebook, Instagram, Google, Bark). Service pages have FAQ schema.
 - `sitemap.xml` + `robots.txt` (Disallow `/owner`). Search Console verified for the domain; sitemap submitted 7 Dec 2026.
+
+## Generated pages (Dec 2026)
+- `tools/` (not served) holds one-off Python generators: `build_projects.py`, `build_services.py` (9 service pages: /extensions/rear|side-return|wraparound|double-storey/, /loft-conversions/dormer|hip-to-gable|mansard|rooflight/, /garage-conversions/), `patch_existing.py` (homepage cards, recent-work strips, footer link, sitemap). Pages are committed as plain HTML; edit the HTML directly or re-run the script then `patch_existing.py`.
+- `assets/reviews.js` and `netlify/functions/google-reviews.js` are unused; reviews on pages are static cards.
 
 ## Open to-dos
 - New Builds page (backs the Google "Custom home builder" category; there is a past new-build client review with photo).
