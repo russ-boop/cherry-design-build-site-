@@ -24,7 +24,7 @@
         const bold = part.match(/^\*\*([^*]+)\*\*$/);
         if (link) {
           const href = link[2];
-          const ok = /^\/[\w\-\/#?=.]*$/.test(href) || /^tel:\+?\d+$/.test(href) || /^https:\/\/wa\.me\//.test(href);
+          const ok = (/^\/[\w\-\/#?=.]*$/.test(href) && !href.startsWith("//")) || /^tel:\+?\d+$/.test(href) || /^https:\/\/wa\.me\//.test(href);
           if (ok) { const a = el("a", null, link[1]); a.href = href; if (href.startsWith("https://")) { a.target = "_blank"; a.rel = "noopener"; } p.appendChild(a); }
           else p.appendChild(document.createTextNode(link[1]));
         } else if (bold) p.appendChild(el("strong", null, bold[1]));

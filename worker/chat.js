@@ -102,7 +102,7 @@ export async function handleChat(request, env) {
   const raw = Array.isArray(body && body.messages) ? body.messages.slice(-MAX_TURNS) : [];
   const messages = raw
     .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map(m => ({ role: m.role, content: redact(m.content.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ").trim().slice(0, m.role === "user" ? MAX_CHARS : 1500)) }))
+    .map(m => { const c = m.content.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ").trim().slice(0, m.role === "user" ? MAX_CHARS : 1500); return { role: m.role, content: m.role === "user" ? redact(c) : c }; })
     .filter(m => m.content);
   if (!messages.length || messages[messages.length - 1].role !== "user") return json(400, { error: "Bad request" });
 
