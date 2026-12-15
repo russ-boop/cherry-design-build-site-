@@ -81,7 +81,7 @@ function limited(ip) {
   const list = (hits.get(ip) || []).filter(t => now - t < hour);
   list.push(now);
   hits.set(ip, list);
-  if (hits.size > 5000) hits.clear();
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > hour) hits.delete(k);   // prune stale only
   return list.length > PER_IP_PER_HOUR;
 }
 
@@ -94,11 +94,14 @@ export async function handleChat(request, env) {
   if (request.method !== "POST") return json(405, { error: "Method not allowed" });
   if (!chatEnabled(env)) return json(503, { error: "Chat is not switched on." });
 
+  if (Number(request.headers.get("Content-Length") || 0) > 32000) return json(413, { error: "Too long" });
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  // shared limit across all Cloudflare servers when the CHAT_LIMITER binding exists (wrangler.jsonc); per-server backup otherwise
+  if (env.CHAT_LIMITER) { try { const { success } = await env.CHAT_LIMITER.limit({ key: ip }); if (!success) return json(429, { reply: "You're sending messages very fast, so I'll pause there. Ring Russ on 07488 557750 or [book a free call](/contact/)." }); } catch {} }
   if (limited(ip)) return json(429, { reply: "You've sent a lot of messages, so I'll pause there. Ring Russ on 07488 557750 or [book a free call](/contact/) and he'll help directly." });
 
   let body;
-  try { body = await request.json(); } catch { return json(400, { error: "Bad request" }); }
+  try { const text = await request.text(); if (text.length > 32000) return json(413, { error: "Too long" }); body = JSON.parse(text); } catch { return json(400, { error: "Bad request" }); }
   const raw = Array.isArray(body && body.messages) ? body.messages.slice(-MAX_TURNS) : [];
   const messages = raw
     .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
