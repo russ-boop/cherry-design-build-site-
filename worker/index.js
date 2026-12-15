@@ -28,6 +28,7 @@ import { estimate } from "../server/pricing.js";
 import PRICES from "../server/prices.js";
 import { handleOwner, weeklyDigest } from "./owner.js";
 import { countVisit } from "./visits.js";
+import { handleChat } from "./chat.js";
 
 const MAX_PER_HOUR = 5;   // new calculator leads per connection per hour
 const MAX_UPDATES = 40;   // re-prices per lead after the reveal
@@ -332,6 +333,7 @@ export default {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleEnquiry(request, env, ctx);
     }
+    if (path === "/api/chat") return handleChat(request, env);   // website chat assistant (worker/chat.js)
     if (path === "/owner" || path.startsWith("/owner/")) return handleOwner(request, env, db);
     if (path.startsWith("/api/")) return json(404, { error: "Not found" });
     // everything else is a website file

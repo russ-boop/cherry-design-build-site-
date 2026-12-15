@@ -16,6 +16,7 @@ Marketing + lead-generation site for **Cherry Design & Build** (formerly Cherry 
 - `worker/index.js` — runs first on every request (`run_worker_first: true`):
   - `POST /api/estimate` — calculator lead: validates, prices server-side (`server/pricing.js` + `server/prices.js`), saves to Supabase, emails Russ (Resend), optional customer email.
   - `POST /api/enquiry` — contact form (JSON or form-post → 303 to `/contact/?sent=1`), also the calculator backup.
+  - `/api/chat` — website chat assistant (`worker/chat.js`, widget `assets/chat.js` loaded by `glow.js`). Hidden until `CHAT_API_KEY` + `CHAT_BASE_URL` are set. Any OpenAI-compatible service (Groq now, OmniRoute on the VPS later). Rules/prompt live in `worker/chat.js`; contact details are redacted before reaching the AI.
   - `/owner` — private lead tracker (`worker/owner.js`), password login, HMAC cookie.
   - www → apex 301; noindex header on `*.workers.dev`; everything else → `env.ASSETS.fetch`.
   - Every real page view is counted in our own `visits` table (`worker/visits.js`); stats at `/owner/visitors`. No Google Analytics, no customer cookies. Bots, `/owner`, files, workers.dev and Russ's own browser (`cdb_me` cookie set at /owner login) are skipped.
@@ -29,6 +30,7 @@ Marketing + lead-generation site for **Cherry Design & Build** (formerly Cherry 
 Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never commit secrets, never ask for them in chat.**
 - Secrets: `SUPABASE_SERVICE_KEY`, `RESEND_API_KEY`, `OWNER_PASSWORD`, `IP_SALT`
 - Plain vars (wrangler.jsonc): `SUPABASE_URL`, `NOTIFY_TO`, `SITE_URL`
+- Chat (not yet set): secret `CHAT_API_KEY`, vars `CHAT_BASE_URL`, `CHAT_MODEL`
 - Optional (not yet set): `CUSTOMER_EMAILS=on`, `CUSTOMER_FROM`, `BOOKING_URL` (Google Calendar 15-min call link), `NOTIFY_FROM`
 - `.dev.vars` is for local only (gitignored + assetsignored).
 

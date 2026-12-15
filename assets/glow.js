@@ -63,3 +63,9 @@
     new IntersectionObserver(([e]) => a.classList.toggle("wa-hide", e.isIntersecting), { threshold: 0.15 }).observe(hero);
   }
 })();
+
+/* Chat assistant: loads only if switched on in Cloudflare (see worker/chat.js) */
+(() => {
+  if (document.querySelector('script[src^="/assets/chat.js"]')) return;
+  const s = document.createElement("script"); s.src = "/assets/chat.js?v=1797356453"; s.defer = true; document.head.appendChild(s);
+})();
