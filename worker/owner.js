@@ -44,7 +44,7 @@ const LOGIN = msg => `<!doctype html><html lang="en"><head><meta charset="utf-8"
 async function loadLeads(store) {
   const [proj, enq] = await Promise.all([
     store.call("projects?select=id,ref,created_at,description,estimate_low,estimate_high,status,notes,next_contact,last_contacted_at,page,planning,customers(name,phone,email,postcode)&order=created_at.desc&limit=500"),
-    store.call("enquiries?form=eq.contact&select=id,created_at,name,phone,email,postcode,project,message,status,notes,next_contact,last_contacted_at&order=created_at.desc&limit=500")
+    store.call("enquiries?form=in.(contact,chat)&select=id,created_at,form,name,phone,email,postcode,project,message,status,notes,next_contact,last_contacted_at&order=created_at.desc&limit=500")
   ]);
   const a = (proj || []).map(p => ({
     kind: "projects", id: p.id, ref: p.ref, created_at: p.created_at, source: "Calculator",
@@ -53,7 +53,7 @@ async function loadLeads(store) {
     message: p.planning || "", status: p.status, notes: p.notes || "", next_contact: p.next_contact, last_contacted_at: p.last_contacted_at
   }));
   const b = (enq || []).map(e => ({
-    kind: "enquiries", id: e.id, ref: "", created_at: e.created_at, source: "Contact form",
+    kind: "enquiries", id: e.id, ref: "", created_at: e.created_at, source: e.form === "chat" ? "Website chat" : "Contact form",
     name: e.name, phone: e.phone || "", email: e.email || "", postcode: e.postcode || "",
     what: e.project || "", price: "", message: e.message || "", status: e.status, notes: e.notes || "",
     next_contact: e.next_contact, last_contacted_at: e.last_contacted_at
@@ -173,7 +173,27 @@ export async function weeklyDigest(env, db, notify) {
   const html = `<p><b>${chase.length}</b> lead${chase.length === 1 ? "" : "s"} to chase · <b>${fresh.length}</b> new this week · <b>${openCount}</b> open in total.</p>`
     + (chase.length ? `<h3>Chase these</h3><table>${chase.slice(0, 40).map(x => row(x.l, why(x.f))).join("")}</table>` : "<p>Nothing overdue. Nice.</p>")
     + `<p style="margin-top:18px"><a href="${esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""))}/owner" style="background:#2bb3a3;color:#041;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700">Open the lead tracker</a></p>`;
-  await notify(env, `Monday leads: ${chase.length} to chase, ${fresh.length} new this week`, [], html);
+  const chats = await chatSummary(store, weekAgo, esc, env);
+  await notify(env, `Monday leads: ${chase.length} to chase, ${fresh.length} new this week`, [], html + chats);
+}
+
+/* weekly overview of website chats for the Monday email */
+async function chatSummary(store, since, esc, env) {
+  let list = [];
+  try { list = await store.call(`chats?updated_at=gte.${new Date(since).toISOString()}&select=page,turns,messages&order=updated_at.desc&limit=300`) || []; }
+  catch (e) { return `<p style="color:#666">Website chats: couldn't load this week (${esc(e.message.slice(0, 80))}).</p>`; }
+  const real = list.filter(c => !/^TEST:/i.test(((c.messages || []).find(m => m.role === "user") || {}).content || ""));
+  const site = esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""));
+  if (!real.length) return `<h3 style="margin-top:22px">Website chats</h3><p>No chats this week.</p>`;
+  const msgs = real.reduce((n, c) => n + (c.turns || 0), 0);
+  const pages = {};
+  real.forEach(c => { const k = c.page || "/"; pages[k] = (pages[k] || 0) + 1; });
+  const top = Object.entries(pages).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${esc(k)} (${n})`).join(", ");
+  const firsts = real.slice(0, 10).map(c => ((c.messages || []).find(m => m.role === "user") || {}).content || "").filter(Boolean)
+    .map(q => `<li>${esc(q.length > 140 ? q.slice(0, 140) + "…" : q)}</li>`).join("");
+  return `<h3 style="margin-top:22px">Website chats</h3><p><b>${real.length}</b> chat${real.length === 1 ? "" : "s"} this week · <b>${msgs}</b> customer messages · busiest pages: ${top}</p>`
+    + `<p style="margin-bottom:4px">What people asked first:</p><ul style="margin-top:0">${firsts}</ul>`
+    + `<p><a href="${site}/owner/chats">Read the full chats</a></p>`;
 }
 
 /* ---------- the tracker page (one self-contained HTML file) ---------- */

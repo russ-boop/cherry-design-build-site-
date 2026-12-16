@@ -94,7 +94,7 @@ export async function visitStats(store) {
     from += 1000;
   }
   const leads = await store.call(`projects?created_at=gte.${since}&select=created_at`).catch(() => []);
-  const enq = await store.call(`enquiries?form=eq.contact&created_at=gte.${since}&select=created_at`).catch(() => []);
+  const enq = await store.call(`enquiries?form=in.(contact,chat)&created_at=gte.${since}&select=created_at`).catch(() => []);
 
   const london = d => new Date(d).toLocaleDateString("en-CA", { timeZone: "Europe/London" });
   const now = Date.now(), today = london(now);

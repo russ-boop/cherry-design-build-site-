@@ -62,7 +62,9 @@
     const send = el("button", "cbot-send", "Send"); send.type = "submit";
     form.append(input, send);
     const foot = el("div", "cbot-foot");
-    foot.innerHTML = 'Please don\'t share personal details here. Ready to talk? <a href="/contact/">Book a free call</a>';
+    foot.innerHTML = 'Please don\'t type personal details in the chat. Ready to talk? ';
+    const leave = el("button", "cbot-leave", "Leave your details"); leave.type = "button";
+    foot.appendChild(leave);
     panel.append(head, log, chips, form, foot);
     document.body.append(btn, panel);
 
@@ -94,9 +96,52 @@
       typing.remove();
       reply = reply || "Sorry, I can't answer right now. You can [book a free call](/contact/) or ring Russ on 07488 557750.";
       history.push({ role: "assistant", content: reply }); save(); bubble("assistant", reply);
+      if (/free call|book|call you|ring russ|get in touch/i.test(reply) && !log.querySelector(".cbot-lead")) {
+        const c = el("button", "cbot-chip cbot-cta", "Leave my details for a call back"); c.type = "button";
+        c.onclick = () => { c.remove(); showLeadForm(); };
+        log.appendChild(c); log.scrollTop = log.scrollHeight;
+      }
       busy = false; send.disabled = false; input.focus();
     }
     form.addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
+
+    /* lead form inside the chat: goes straight to /api/enquiry (lead tracker + email to Russ), never to the AI */
+    const PROJECTS = ["Extension", "Loft conversion", "Garage conversion", "Garden room", "Refurbishment", "Planning drawings / Principal Designer", "HMO or development", "Something else"];
+    function showLeadForm() {
+      if (log.querySelector(".cbot-lead")) { log.querySelector(".cbot-lead input").focus(); return; }
+      const f = el("form", "cbot-msg bot cbot-lead");
+      f.appendChild(el("p", null, "Leave your details and Russ will call you back, usually within one working day."));
+      const field = (name, label, type, auto, req) => { const i = el("input"); i.name = name; i.type = type; i.placeholder = label; i.setAttribute("aria-label", label); i.autocomplete = auto; if (req) i.required = true; f.appendChild(i); return i; };
+      const nm = field("name", "Your name", "text", "name", true);
+      field("phone", "Phone number", "tel", "tel", false);
+      field("email", "Email (optional)", "email", "email", false);
+      field("postcode", "Postcode", "text", "postal-code", false);
+      const sel = el("select"); sel.name = "project"; sel.setAttribute("aria-label", "Project");
+      PROJECTS.forEach(p => { const o = el("option", null, p); sel.appendChild(o); }); f.appendChild(sel);
+      const hp = el("input"); hp.name = "company"; hp.tabIndex = -1; hp.autocomplete = "off"; hp.className = "cbot-hp"; hp.setAttribute("aria-hidden", "true"); f.appendChild(hp);
+      const go = el("button", "cbot-send", "Send to Russ"); go.type = "submit"; f.appendChild(go);
+      const note = el("p", "cbot-small"); note.innerHTML = 'We only use these to reply to you. <a href="/privacy/">Privacy</a>'; f.appendChild(note);
+      f.addEventListener("submit", async e => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(f).entries());
+        if (!d.phone && !d.email) { note.textContent = "Please add a phone number or email so Russ can reach you."; return; }
+        const asked = history.filter(m => m.role === "user").map(m => "- " + m.content).join("\n").slice(0, 3000);
+        go.disabled = true; go.textContent = "Sending…";
+        try {
+          const r = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...d, form: "chat", page: location.pathname, message: asked ? "Asked in the website chat:\n" + asked : "Left details from the website chat." }) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.error || "failed");
+          f.replaceWith(Object.assign(el("div", "cbot-msg bot"), { textContent: "Thanks " + String(d.name).split(" ")[0] + ", that's with Russ now. He'll be in touch soon." }));
+          history.push({ role: "assistant", content: "Thanks, your details are with Russ and he'll be in touch soon." }); save();
+        } catch (err) {
+          go.disabled = false; go.textContent = "Send to Russ";
+          note.textContent = (err && err.message && err.message !== "failed") ? err.message : "That didn't send. Please ring Russ on 07488 557750.";
+        }
+      });
+      log.appendChild(f); log.scrollTop = log.scrollHeight; nm.focus();
+    }
+    leave.addEventListener("click", showLeadForm);
 
     const open = v => { panel.hidden = !v; btn.classList.toggle("on", v); document.body.classList.toggle("cbot-open", v); if (v) { input.focus(); log.scrollTop = log.scrollHeight; } };
     btn.addEventListener("click", () => open(panel.hidden));

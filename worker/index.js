@@ -270,7 +270,7 @@ async function handleEnquiry(request, env, ctx) {
   if (!e.name || (!e.phone && !e.email)) return done(false, "Please give your name and a phone number or email.");
   if (e.email && !EMAIL.test(e.email)) return done(false, "Please check your email address.");
 
-  const rows = [["Form", form === "estimate" ? "Calculator (backup copy)" : "Contact page"], ["Name", e.name], ["Phone", e.phone],
+  const rows = [["Form", form === "estimate" ? "Calculator (backup copy)" : form === "chat" ? "Website chat" : "Contact page"], ["Name", e.name], ["Phone", e.phone],
     ["Email", e.email], ["Postcode", e.postcode], ["Project", e.project], ["Message", e.message], ["Estimate", e.estimate], ["Page", e.page]];
 
   // the calculator's backup copy: the estimate itself is already saved and emailed by /api/estimate,
@@ -295,7 +295,7 @@ async function handleEnquiry(request, env, ctx) {
 <p>Want a rough price in the meantime? Our <a href="${esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""))}/#price">online calculator</a> designs and prices an extension or loft in about 30 seconds.</p>`));
   }
   if (!isBackup || priceFailed || !saved) {
-    const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `New enquiry: ${e.name}${e.project ? `, ${e.project}` : ""}`;
+    const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `${form === "chat" ? "New chat lead" : "New enquiry"}: ${e.name}${e.project ? `, ${e.project}` : ""}`;
     const sent = notify(env, subject, rows);
     ctx.waitUntil(sent);
     // nothing saved and nothing configured to email: tell the customer to ring rather than pretend

@@ -902,3 +902,11 @@ body.loop-on .bgfix .bgl{opacity:1}
   body.cbot-open .wa,body.cbot-open .cbot-btn{display:none}
 }
 @media print{.cbot-btn,.cbot{display:none}}
+.cbot-leave{background:none;border:0;color:#5fd6c9;font:600 11.5px Manrope,system-ui,sans-serif;padding:0;cursor:pointer;text-decoration:underline}
+.cbot-cta{align-self:flex-start;background:rgba(26,154,142,.25);border-color:#1a9a8e}
+.cbot-lead{display:flex;flex-direction:column;gap:7px;max-width:95%}
+.cbot-lead input,.cbot-lead select{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:#EDECE7;padding:9px 10px;font:14px Manrope,system-ui,sans-serif}
+.cbot-lead select option{color:#111}
+.cbot-lead .cbot-send{padding:10px 14px}
+.cbot-small{font-size:11.5px;opacity:.7;margin:0}
+.cbot-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
