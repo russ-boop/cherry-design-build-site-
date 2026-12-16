@@ -1,2 +1,7 @@
 # Redirects (Cloudflare format: /old-path  /new-path  301)
 # Server code, prices and notes are never published: see .assetsignore
+
+# Browsers and iPhones ask for these at the root; point them at the 512px logo
+/favicon.ico  /assets/logo-512.png  301
+/apple-touch-icon.png  /assets/logo-512.png  301
+/apple-touch-icon-precomposed.png  /assets/logo-512.png  301
