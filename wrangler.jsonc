@@ -21,6 +21,9 @@
   "vars": {
     "SUPABASE_URL": "https://wkqblxigwdzuwdrojqtf.supabase.co",
     "NOTIFY_TO": "russ@cherrycps.com",
-    "SITE_URL": "https://cherrydesignandbuild.co.uk"
+    "SITE_URL": "https://cherrydesignandbuild.co.uk",
+    // website chat: OmniRoute on Russ's laptop via Cloudflare Tunnel (only /v1/ is public, key required). CHAT_API_KEY is a secret set in the dashboard.
+    "CHAT_BASE_URL": "https://ai.cherrydesignandbuild.co.uk/v1",
+    "CHAT_MODEL": "groq/openai/gpt-oss-120b"
   }
 }
