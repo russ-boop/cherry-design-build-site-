@@ -2,10 +2,11 @@
    The browser sends the conversation so far; we add the rules below and ask an AI model for the next reply.
 
    Any OpenAI-compatible service works. Set these in Cloudflare (Worker -> Settings -> Variables and secrets):
-     CHAT_API_KEY    secret. The key for the AI service (OmniRoute on the VPS, or Groq directly for now)
-     CHAT_BASE_URL   e.g. https://api.groq.com/openai/v1  or  https://ai.<your-vps-domain>/v1 (OmniRoute)
+     CHAT_API_KEY    secret. Groq API key (console.groq.com), free
+     CHAT_BASE_URL   https://api.groq.com/openai/v1 (or OmniRoute on a VPS later)
+     AI binding      Cloudflare Workers AI, the free always-on backup (wrangler.jsonc "ai")
      CHAT_MODEL      e.g. groq/openai/gpt-oss-120b via OmniRoute (free). Avoid names that route to paid OpenRouter
-   Until CHAT_API_KEY and CHAT_BASE_URL are set, the chat button stays hidden and nothing changes on the site.
+   Chat is on when either the main AI (key + URL) or the Workers AI backup is available.
 
    Privacy: the AI only ever sees the questions. Phone numbers, emails and postcodes typed into the chat
    are blanked out before anything is sent, and the bot sends people to the form / call / WhatsApp for details. */
@@ -97,7 +98,28 @@ function limited(ip) {
 }
 
 export function chatEnabled(env) {
-  return Boolean(env.CHAT_API_KEY && env.CHAT_BASE_URL);
+  return Boolean((env.CHAT_API_KEY && env.CHAT_BASE_URL) || env.AI);
+}
+
+/* main AI: any OpenAI-compatible service (Groq directly, free) */
+async function askPrimary(env, system, messages) {
+  const res = await fetch(env.CHAT_BASE_URL.replace(/\/+$/, "") + "/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.CHAT_API_KEY}` },
+    body: JSON.stringify({ model: env.CHAT_MODEL || "openai/gpt-oss-120b", messages: [{ role: "system", content: system }, ...messages], temperature: 0.4, max_tokens: 1500 }),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!res.ok) throw new Error(`AI ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const data = await res.json();
+  return data?.choices?.[0]?.message?.content || "";
+}
+
+/* backup AI: Cloudflare's own Workers AI (free daily allowance, no key, always on) */
+async function askBackup(env, system, messages) {
+  const out = await env.AI.run(env.CHAT_BACKUP_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+    messages: [{ role: "system", content: system }, ...messages], max_tokens: 600, temperature: 0.4
+  });
+  return out?.response || out?.choices?.[0]?.message?.content || "";
 }
 
 export async function handleChat(request, env, ctx, db) {
@@ -124,20 +146,13 @@ export async function handleChat(request, env, ctx, db) {
   const system = SITE_RULES + (page ? `\n\nThe customer is currently on the page ${page}.` : "");
 
   try {
-    const res = await fetch(env.CHAT_BASE_URL.replace(/\/+$/, "") + "/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.CHAT_API_KEY}` },
-      body: JSON.stringify({
-        model: env.CHAT_MODEL || "groq/openai/gpt-oss-120b",
-        messages: [{ role: "system", content: system }, ...messages],
-        temperature: 0.4,
-        max_tokens: 1500
-      }),
-      signal: AbortSignal.timeout(20000)
-    });
-    if (!res.ok) throw new Error(`AI ${res.status}: ${(await res.text()).slice(0, 200)}`);
-    const data = await res.json();
-    const reply = String(data?.choices?.[0]?.message?.content || "").trim().slice(0, 2000);
+    let reply = "";
+    if (env.CHAT_API_KEY && env.CHAT_BASE_URL) {
+      try { reply = await askPrimary(env, system, messages); }
+      catch (e) { console.error("primary AI failed, using backup:", e.message); }
+    }
+    if (!reply && env.AI) reply = await askBackup(env, system, messages);
+    reply = String(reply || "").trim().slice(0, 2000);
     if (!reply) throw new Error("empty reply");
     // keep a copy for /owner/chats: contact details were already blanked, nothing else about the visitor is stored
     const sid = String((body && body.sid) || "");
