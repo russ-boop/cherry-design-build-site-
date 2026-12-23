@@ -40,6 +40,17 @@ const json = (status, body) => new Response(JSON.stringify(body), {
 const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 const cleanText = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ").trim().slice(0, max);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Sales pitches sent through the contact form (SEO, VAs, web design, video editing...).
+// They are still saved and emailed, only labelled, so a real lead is never lost.
+const SPAM_WORDS = /\b(seo|search engine|backlinks?|first page of google|rank(ing)? higher|virtual assistants?|VAs ?4 ?Hire|VAs\b|outsourc\w*|web ?design|site design|website (re)?design|web development|video edit\w*|marketing (agency|services|team)|lead generation|guest post|appointment setting|our software)\b/i;
+const UK_PHONE = /^(0[1237]\d{8,9}|44[1237]\d{8,9})$/;
+const UK_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/;
+function looksLikeSpam(e) {
+  if (SPAM_WORDS.test(`${e.message} ${e.email}`)) return true;
+  const digits = (e.phone || "").replace(/\D/g, "");
+  const foreignPhone = digits.length > 0 && !UK_PHONE.test(digits);
+  return foreignPhone && !UK_POSTCODE.test(e.postcode || "");
+}
 const POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -288,14 +299,15 @@ async function handleEnquiry(request, env, ctx) {
       saved = true;
     } catch (err) { console.error("Enquiry save failed:", err.message); }
   }
-  if (!isBackup && e.email) {
+  const spam = !isBackup && form !== "chat" && looksLikeSpam(e);
+  if (!isBackup && e.email && !spam) {
     const first = e.name.split(/\s+/)[0];
     ctx.waitUntil(emailCustomer(env, e.email, "Thanks for getting in touch with Cherry Design & Build",
       `<p>Hi ${esc(first)},</p><p>Thanks for your enquiry${e.project ? ` about your ${esc(e.project.toLowerCase())}` : ""}. We've got your details and Russ will be in touch within one working day.</p>
 <p>Want a rough price in the meantime? Our <a href="${esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""))}/#price">online calculator</a> designs and prices an extension or loft in about 30 seconds.</p>`));
   }
   if (!isBackup || priceFailed || !saved) {
-    const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `${form === "chat" ? "New chat lead" : "New enquiry"}: ${e.name}${e.project ? `, ${e.project}` : ""}`;
+    const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `${spam ? "[Likely spam] " : ""}${form === "chat" ? "New chat lead" : "New enquiry"}: ${e.name}${e.project ? `, ${e.project}` : ""}`;
     const sent = notify(env, subject, rows);
     ctx.waitUntil(sent);
     // nothing saved and nothing configured to email: tell the customer to ring rather than pretend
@@ -348,7 +360,7 @@ export default {
   },
   async scheduled(event, env, ctx) {
     // daily at 06:17 UTC: keep the database awake. Mondays at 07:03 UTC: the weekly "leads to chase" email.
-    if (event.cron === "3 7 * * 1") ctx.waitUntil(weeklyDigest(env, db, notify));
+    if (String(event.cron).startsWith("3 7 ")) ctx.waitUntil(weeklyDigest(env, db, notify));
     else ctx.waitUntil(keepAlive(env));
   }
 };

@@ -910,3 +910,20 @@ body.loop-on .bgfix .bgl{opacity:1}
 .cbot-lead .cbot-send{padding:10px 14px}
 .cbot-small{font-size:11.5px;opacity:.7;margin:0}
 .cbot-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* ---------- Media band: one photo + one Reel per page (tools/add_media_band.py) ---------- */
+.media-band .mb-grid{display:grid;grid-template-columns:1.1fr 1fr minmax(220px,300px);gap:28px;align-items:center}
+.media-band figure{margin:0}
+.media-band figcaption{font-size:.85rem;color:rgba(255,255,255,.62);margin-top:10px}
+.media-band .mb-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:1px solid rgba(255,255,255,.08)}
+.media-band .mb-photo.mb-tall img{aspect-ratio:3/4}
+.media-band .mb-reel video{display:block;width:100%;aspect-ratio:9/16;height:auto;object-fit:cover;border-radius:18px;background:#000;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 80px -40px rgba(0,0,0,.8)}
+.media-band .mb-text h2{margin-top:0}
+@media (max-width:980px){
+  .media-band .mb-grid{grid-template-columns:1fr 1fr;gap:18px}
+  .media-band .mb-text{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .media-band .mb-grid{grid-template-columns:1fr}
+  .media-band .mb-reel{max-width:320px;margin:0 auto;width:100%}
+}
