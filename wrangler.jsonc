@@ -12,7 +12,7 @@
     "run_worker_first": true
   },
   // daily keep-alive for the free Supabase database (06:17 UTC) and the Monday leads email (07:03 UTC)
-  "triggers": { "crons": ["17 6 * * *", "3 7 * * 1"] },
+  "triggers": { "crons": ["17 6 * * *", "3 7 * * MON"] },
   "observability": { "enabled": true },
   // website chat: max 12 messages a minute per connection, shared across all Cloudflare servers (worker/chat.js)
   // Cloudflare Workers AI: free backup for the website chat when Groq is busy or not set up

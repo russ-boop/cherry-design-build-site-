@@ -20,7 +20,7 @@ Marketing + lead-generation site for **Cherry Design & Build** (formerly Cherry 
   - `/owner` — private lead tracker (`worker/owner.js`), password login, HMAC cookie.
   - www → apex 301; noindex header on `*.workers.dev`; everything else → `env.ASSETS.fetch`.
   - Every real page view is counted in our own `visits` table (`worker/visits.js`); stats at `/owner/visitors`. No Google Analytics, no customer cookies. Bots, `/owner`, files, workers.dev and Russ's own browser (`cdb_me` cookie set at /owner login) are skipped.
-  - Crons: `17 6 * * *` keeps Supabase awake; `3 7 * * 1` Monday "leads to chase" email.
+  - Crons: `17 6 * * *` keeps Supabase awake; `3 7 * * MON` Monday "leads to chase" email (Cloudflare counts 1 = Sunday, so use MON). Contact-form pitches (SEO, VAs, web design...) get "[Likely spam]" in the email subject and no customer email; still saved.
 - Database: **Supabase** (`supabase/schema.sql`): tables `customers`, `projects`, `enquiries`, `visits`, `chats`, RLS on, accessed only with the service key from the Worker.
 - Email: **Resend** (free tier). Until the domain is verified it sends from `onboarding@resend.dev`.
 - `server/prices.js` is SERVER ONLY (listed in `.assetsignore`). **Its figures are placeholders, not Russ's real rates** — don't present them as real prices anywhere.

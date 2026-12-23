@@ -69,3 +69,15 @@
   if (document.querySelector('script[src^="/assets/chat.js"]')) return;
   const s = document.createElement("script"); s.src = "/assets/chat.js?v=1797446786"; s.defer = true; document.head.appendChild(s);
 })();
+/* Reels: play muted while on screen, pause when scrolled away (tap for sound via controls) */
+(() => {
+  const vids = document.querySelectorAll("video[data-autoplay]");
+  if (!vids.length || !("IntersectionObserver" in window)) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { if (v.preload === "none") v.preload = "auto"; v.play().catch(() => {}); }
+    else if (!v.paused) v.pause();
+  }), { threshold: 0.5 });
+  vids.forEach(v => io.observe(v));
+})();
