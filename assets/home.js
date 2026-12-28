@@ -27,16 +27,51 @@
 
   /* Calculator: hidden until a project is picked */
   const wrap = document.getElementById("calcwrap");
-  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll("[data-pick]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const other = document.getElementById("otherwrap");
+  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", e => {
+    e.preventDefault();   // "Something else" is a link to the contact page when scripts are off
+    document.querySelectorAll("[data-pick]").forEach(x => { if (x.tagName === "BUTTON") x.setAttribute("aria-pressed", x === b); else x.classList.toggle("on", x === b); });
+    const isOther = b.dataset.pick === "other";
     const seg = document.querySelector(`.seg[data-key="project"] button[data-v="${b.dataset.pick}"]`);
     if (seg) seg.click();
-    wrap.hidden = false;
-    setTimeout(() => wrap.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 60);
+    wrap.hidden = isOther; other.hidden = !isOther;
+    const box = isOther ? other : wrap;
+    setTimeout(() => box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 60);
   }));
-  /* links that open the right tool: /#price-ext and /#price-loft (add ?utm_source=... before the # as usual) */
+
+  /* "Something else": short form for jobs the calculator can't price */
+  const of = document.getElementById("oform"), oErr = document.getElementById("oErr");
+  const say = (n, msg) => { of.querySelector(`[data-err="${n}"]`).textContent = msg; of.querySelectorAll(`[name="${n}"]`).forEach(x => msg ? x.setAttribute("aria-invalid", "true") : x.removeAttribute("aria-invalid")); };
+  const check = {
+    project: () => of.querySelector("[name=project]:checked") ? "" : "Please pick one. Not sure yet is fine.",
+    postcode: () => /^[A-Z]{1,2}\d[A-Z\d]?(\s*\d[A-Z]{2})?$/i.test(of.postcode.value.trim()) ? "" : "Please check the postcode, like BS7 8AA.",
+    name: () => of.elements.name.value.trim() ? "" : "Please fill in your name.",
+    contact: () => of.contact.value.trim() && of.contact.checkValidity() ? "" : "Please give a phone number or an email address."
+  };
+  of.addEventListener("input", e => { const n = e.target.name; if (check[n] && e.target.getAttribute("aria-invalid") && !check[n]()) say(n, ""); });
+  of.addEventListener("submit", e => {
+    e.preventDefault();
+    const btn = of.querySelector("button[type=submit]"); if (btn.disabled) return;
+    let bad = null;
+    Object.keys(check).forEach(n => { const msg = check[n](); say(n, msg); if (msg && !bad) bad = of.querySelector(`[name="${n}"]`); });
+    oErr.textContent = "";
+    if (bad) { bad.focus(); return; }
+    btn.disabled = true; const label = btn.textContent; btn.textContent = "Sending…";
+    fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(of))) })
+      .then(r => r.json().then(d => { if (!r.ok) throw Object.assign(new Error(d.error), { known: true }); }))
+      .then(() => {
+        const first = of.elements.name.value.trim().split(/\s+/)[0], d = document.createElement("div");
+        d.className = "cform panel sent"; d.setAttribute("role", "status"); d.tabIndex = -1;
+        const h = document.createElement("h2"); h.textContent = `Thanks ${first}, Russ has your details`;
+        const p = document.createElement("p"); p.innerHTML = 'He\'ll get back to you within one working day. If it\'s urgent, ring <a href="tel:+447488557750">07488 557750</a>.';
+        d.append(h, p); of.replaceWith(d); d.focus({ preventScroll: true }); other.scrollIntoView({ block: "start" });
+      })
+      .catch(x => { oErr.textContent = x.known && x.message ? x.message : "That didn't send. Please try again, or call 07488 557750."; btn.disabled = false; btn.textContent = label; });
+  });
+  if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => document.body.classList.toggle("other-on", en.isIntersecting), { rootMargin: "-25% 0px -25% 0px" }).observe(of);
+  /* links that open the right tool: /#price-ext, /#price-loft, /#price-other (add ?utm_source=... before the # as usual) */
   const fromHash = () => { const m = /^#price-(\w+)$/.exec(location.hash), t = m && document.querySelector(`[data-pick="${m[1]}"]`); if (t) t.click(); return !!t; };
-  if (fromHash()) addEventListener("load", () => setTimeout(() => { if (Math.abs(wrap.getBoundingClientRect().top - 62) > 20 && !document.activeElement.closest("#calc")) wrap.scrollIntoView({ block: "start" }); }, 900));
+  if (fromHash()) addEventListener("load", () => setTimeout(() => { const box = wrap.hidden ? other : wrap; if (Math.abs(box.getBoundingClientRect().top - 80) > 40 && !document.activeElement.closest("#calc, #oform")) box.scrollIntoView({ block: "start" }); }, 900));
   addEventListener("hashchange", fromHash);
 
   /* Services: hover drops down on laptops, tap opens on phones */

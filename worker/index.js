@@ -272,18 +272,31 @@ async function handleEnquiry(request, env, ctx) {
   if (clean(b.company, 200)) return done(true);   // honeypot
 
   const form = clean(b["form-name"] || b.form || "contact", 40);
+  // one "Phone or email" box: work out which it is
+  const either = clean(b.contact, 200);
+  if (either) {
+    if (either.includes("@")) b.email = b.email || either;
+    else {
+      const n = either.replace(/\D/g, "").length;
+      if (n < 10 || n > 13) return done(false, "Please give a phone number or an email address.");
+      b.phone = b.phone || either;
+    }
+  }
+  const timing = clean(b.timing, 40);   // no column of its own in the database: kept as the first line of the message
   const e = {
     form,
     name: clean(b.name, 100), phone: clean(b.phone, 30), email: clean(b.email, 200).toLowerCase(),
     postcode: clean(b.postcode, 10).toUpperCase(), project: clean(b.project, 100),
-    message: cleanText(b.message, 4000), estimate: cleanText(b.estimate, 4000), page: clean(b.page, 100),
+    message: cleanText((timing ? `Wants to start: ${timing}\n` : "") + (b.message == null ? "" : b.message), 4000), estimate: cleanText(b.estimate, 4000), page: clean(b.page, 100),
     consent: b.consent === true || b.consent === "on" || b.consent === "true"
   };
   if (!e.name || (!e.phone && !e.email)) return done(false, "Please give your name and a phone number or email.");
   if (e.email && !EMAIL.test(e.email)) return done(false, "Please check your email address.");
 
-  const rows = [["Form", form === "estimate" ? "Calculator (backup copy)" : form === "chat" ? "Website chat" : "Contact page"], ["Name", e.name], ["Phone", e.phone],
-    ["Email", e.email], ["Postcode", e.postcode], ["Project", e.project], ["Message", e.message], ["Estimate", e.estimate], ["Page", e.page]];
+  const rows = [["Form", form === "estimate" ? "Calculator (backup copy)" : form === "chat" ? "Website chat" : e.page === "/#price-other" ? "Home page, Something else" : "Contact page"]];
+  // the three things Russ needs to judge a job come first
+  rows.unshift(["Project", e.project], ["Postcode", e.postcode], ["Wants to start", timing]);
+  rows.push(["Name", e.name], ["Phone", e.phone], ["Email", e.email], ["Message", cleanText(b.message, 4000)], ["Estimate", e.estimate], ["Page", e.page]);
 
   // the calculator's backup copy: the estimate itself is already saved and emailed by /api/estimate,
   // so only email this one when it carries a server error (price not sent)
@@ -308,7 +321,7 @@ async function handleEnquiry(request, env, ctx) {
 <p>Want a rough price in the meantime? Our <a href="${esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""))}/#price">online calculator</a> designs and prices an extension or loft in about 30 seconds.</p>`));
   }
   if (!isBackup || priceFailed || !saved) {
-    const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `${spam ? "[Likely spam] " : ""}${form === "chat" ? "New chat lead" : "New enquiry"}: ${e.name}${e.project ? `, ${e.project}` : ""}`;
+    const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `${spam ? "[Likely spam] " : ""}${form === "chat" ? "New chat lead" : "New enquiry"}: ${e.name}${e.project ? `, ${e.project}` : ""}${e.postcode ? `, ${e.postcode}` : ""}`;
     const sent = notify(env, subject, rows);
     ctx.waitUntil(sent);
     // nothing saved and nothing configured to email: tell the customer to ring rather than pretend
