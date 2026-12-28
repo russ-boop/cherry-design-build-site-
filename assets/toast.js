@@ -2,7 +2,7 @@
 (() => {
   let seen = false; try { seen = sessionStorage.getItem("cdbToast") === "1"; } catch (e) {}
   const onHome = location.pathname === "/" || location.pathname === "/index.html";
-  if (seen || onHome) return;   // the homepage has the calculator right there; keep it clean
+  if (seen || onHome || document.getElementById("calc")) return;   // pages with the calculator on them don't need it, and the homepage has the calculator right there; keep it clean
   const el = document.createElement("aside");
   el.className = "toast"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Free online price");
   el.innerHTML = `<button class="tx" aria-label="Close">×</button>

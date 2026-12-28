@@ -23,6 +23,7 @@ const $ = id => document.getElementById(id);
 const fmt = n => "£" + Math.round(n).toLocaleString("en-GB");
 const r500 = n => Math.round(n / 500) * 500;
 const m = v => v.toFixed(1) + " m";
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* the face the garden doors sit in, and the wall the opening is cut into */
@@ -403,7 +404,7 @@ function render(){
   $("dormerW").max = g0.inW.toFixed(1); $("dormerW").value = Math.min(S.dormerW, g0.inW); $("o-dormerW").textContent = m(g0.dW);
   $("loftHint").textContent = {small:"A smaller box dormer on the rear slope. Good value if you need one bedroom.", dormer:"Full-width box dormer on the rear slope, set in 300 mm from each side wall. The most popular option in Bristol.", hip:"The sloping hipped end is built up into a straight gable, then a rear dormer goes across. Best on semis and detached houses.", velux:"Rooflights in the existing roof slopes. Cheapest, but you only gain headroom where the roof is high enough."}[S.loftType];
   $("ctrlTitle").textContent = isLoft() ? "Your loft conversion" : "Your extension";
-  $("moreLabel").textContent = isLoft() ? "Add more details: access and planning" : "Add more details: opening, roof, doors, glazing";
+  $("moreLabel").textContent = isLoft() ? "More details (optional): en-suite, rooflights, house depth, access" : "More details (optional): exact width, opening, roof, doors, glazing";
   $("cap1").textContent = isLoft() ? "Section" : "Plan"; $("tab1").textContent = isLoft() ? "Section" : "Plan";
   $("houseW").value = S.houseW; $("o-houseW").textContent = m(S.houseW);
   $("houseD").value = S.houseD; $("o-houseD").textContent = m(S.houseD);
@@ -443,14 +444,25 @@ function render(){
   let html;
   if (quote && quote.lines && quote.lines.length){
     html = quote.lines.map(l=>`<tr><td>${esc(l.label)}${l.badge ? `<span class="badge">${esc(l.badge)}</span>` : ""}</td><td>${fmt(l.amount)}</td></tr>`).join("");
-    html += `<tr class="total"><td>Estimated budget${quote.ref ? ` <small>· ref ${esc(quote.ref)}</small>` : ""}</td><td>${fmt(quote.low)} – ${fmt(quote.high)}</td></tr>`;
+    html = `<tr class="total"><td colspan="2" class="sum">Estimated budget${quote.ref ? ` <small>· ref ${esc(quote.ref)}</small>` : ""}<span class="amt">${fmt(quote.low)} – ${fmt(quote.high)} <small>+ VAT</small></span></td></tr>` + html;
   } else {
     html = labels().map((l,i)=>`<tr><td>${esc(l)}${i === 5 ? `<span class="badge">SMSTS</span>` : ""}</td><td>£ ••,•••</td></tr>`).join("");
     html += `<tr class="total"><td>Estimated budget</td><td>£ ••,••• – £ ••,•••</td></tr>`;
   }
   $("priceTable").innerHTML = html;
   $("priceTable").style.opacity = quote && !fresh ? ".45" : "";
+  if (lead && quote && fresh) nextSteps();
   if (lead && quote && !fresh) reprice();
+}
+
+/* after the price: a WhatsApp message with the design already written (the visitor presses send), and a call link that knows the reference */
+function nextSteps(){
+  const ref = quote.ref ? ` (ref ${quote.ref})` : "";
+  const house = S.houseType === "semi" ? "semi-detached" : S.houseType;
+  const area = quote.area ? `, about ${Number(quote.area).toFixed(0)} m²` : "";
+  $("waNext").href = "https://wa.me/447488557750?text=" + encodeURIComponent(
+    `Hi Russ, I've just priced a ${quote.description} on your website${ref}.\n${house[0].toUpperCase() + house.slice(1)} house in ${lead.contact.postcode.toUpperCase()}${area}.\nEstimate: ${fmt(quote.low)} to ${fmt(quote.high)} + VAT.\nCan we talk it through?`);
+  $("bookNext").href = `/contact/?project=${isLoft() ? "loft" : "ext"}${quote.ref ? `&est=${encodeURIComponent(quote.ref)}` : ""}#cform`;
 }
 
 function summary(){
@@ -461,7 +473,7 @@ function summary(){
     `Estimated budget: ${fmt(quote.low)} – ${fmt(quote.high)} (ex VAT)`, `Planning: ${quote.planning}`, "", "Cherry Design & Build · 07488 557750"].join("\n");
 }
 
-/* anonymous count for our own stats: first real change = "used", details sent = "sent" (see worker/visits.js).
+/* anonymous count for our own stats: first real change, or asking for the price = "used", details sent = "sent" (see worker/visits.js).
    Sends no design choices or contact details. */
 const counted = {};
 function count(event){
@@ -498,13 +510,45 @@ function backup(fd){
   const o = { form: "estimate" }; fd.forEach((v, k) => { if (typeof v === "string") o[k] = v; });
   fetch("/api/enquiry", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(o), keepalive: true }).catch(()=>{});
 }
+/* form checks: the message sits under the field it is about. The server checks everything again. */
+const FIELD_CHECK = {
+  name: v => v.trim() ? "" : "Please fill in your name.",
+  phone: v => { const n = v.replace(/\D/g, "").length; return n >= 10 && n <= 13 ? "" : "Please check your phone number."; },
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Please check your email address.",
+  postcode: v => /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(v.trim()) ? "" : "Please enter a full postcode, like BS7 8AA.",
+  consent: (v, el) => el.checked ? "" : "Please tick the box so we can contact you."
+};
+const gateField = n => $("gate").querySelector(`[name="${n}"]`);
+function showFieldError(n, msg){
+  const el = gateField(n), box = $("e-" + n);
+  box.textContent = msg;
+  if (msg){ el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", box.id); }
+  else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
+}
+Object.keys(FIELD_CHECK).forEach((n, i, all) => {
+  const el = gateField(n);
+  const check = () => FIELD_CHECK[n](el.value, el);
+  el.addEventListener("input", () => { if (el.getAttribute("aria-invalid") && !check()) showFieldError(n, ""); });
+  el.addEventListener("blur", () => { if (el.type !== "checkbox" && el.value.trim()) showFieldError(n, check()); });
+  /* the phone keyboard's Next key moves to the next box instead of sending a half-filled form */
+  if (el.type !== "checkbox") el.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    const next = all.slice(i + 1).map(gateField).find(x => x.type === "checkbox" ? !x.checked : !x.value.trim());
+    if (next){ e.preventDefault(); next.focus(); }
+  });
+});
 $("gate").addEventListener("submit", e=>{
   e.preventDefault();
   const f = e.target, err = $("gateErr"), btn = f.querySelector("button[type=submit]");
   if (btn.disabled) return;
-  const bad = [...f.querySelectorAll("input[required]")].find(i => !i.checkValidity());
-  if (bad){ err.textContent = bad.name === "consent" ? "Please tick the box so we can contact you." : `Please fill in your ${bad.name}.`; bad.focus(); return; }
+  let firstBad = null;
+  Object.keys(FIELD_CHECK).forEach(n => {
+    const el = gateField(n), msg = FIELD_CHECK[n](el.value, el);
+    showFieldError(n, msg);
+    if (msg && !firstBad) firstBad = el;
+  });
   err.textContent = "";
+  if (firstBad){ firstBad.focus(); return; }
   const fd = new FormData(f), name = fd.get("name");
   lead = lead || { submissionId: newId() };
   lead.page = location.pathname; lead.company = fd.get("company") || "";
@@ -512,7 +556,9 @@ $("gate").addEventListener("submit", e=>{
   btn.disabled = true; const label = btn.textContent; btn.textContent = "Working out your price…";
   askServer(false).then(d => {
     $("priceBox").classList.remove("locked"); $("priceBox").classList.add("unlocked");
-    $("done").textContent = `Thanks ${name}, here's your full breakdown${d.ref ? ` (reference ${d.ref})` : ""}. We'll call you within one working day to talk it through.`;
+    $("done").textContent = `Thanks ${name}, here's your full breakdown${d.ref ? ` (reference ${d.ref})` : ""}. Russ will call you within one working day to talk it through. Want to get going sooner? Message or call him below.`;
+    $("stepLast").hidden = true;
+    $("priceBox").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" }); $("priceTitle").focus({ preventScroll: true });
     /* backup copy of the lead (saved separately, so it survives even if the main save failed) */
     fd.set("estimate", summary()); fd.set("page", location.pathname);
     backup(fd); count("used"); count("sent");
@@ -523,7 +569,10 @@ $("gate").addEventListener("submit", e=>{
       fd.set("estimate", "PRICE NOT SENT (server error). Design: " + JSON.stringify(S)); fd.set("page", location.pathname);
       backup(fd); count("used"); count("sent");
       err.textContent = "We couldn't work out your price just now, but we've got your details and will call you. You can also ring 07488 557750.";
-    } else err.textContent = ex.message;
+    } else {
+      const n = [["phone number","phone"],["email address","email"],["postcode","postcode"],["your name","name"],["tick the box","consent"]].find(([t]) => ex.message.includes(t));
+      if (n){ showFieldError(n[1], ex.message); gateField(n[1]).focus(); } else err.textContent = ex.message;
+    }
   }).finally(() => { btn.disabled = false; btn.textContent = label; });
 });
 $("copySum").addEventListener("click", ()=>{
@@ -531,9 +580,23 @@ $("copySum").addEventListener("click", ()=>{
   const fallback = ()=>{ const ta = $("sumText"); ta.value = t; ta.hidden = false; ta.select(); msg.textContent = "Select and copy the text below."; };
   try { navigator.clipboard.writeText(t).then(()=>{ msg.textContent = "Copied to your clipboard."; }, fallback); } catch (e) { fallback(); }
 });
-$("restart").addEventListener("click", ()=>{ document.querySelector(".controls").scrollIntoView({ behavior:"smooth", block:"start" }); });
+$("restart").addEventListener("click", ()=>{ $("calc").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block:"start" }); });
 $("moreBtn").addEventListener("click", e=>{ const box = $("moreBox"); box.hidden = !box.hidden; e.currentTarget.setAttribute("aria-expanded", String(!box.hidden)); });
-$("priceNow").addEventListener("click", ()=>{ $("priceBox").scrollIntoView({ behavior:"smooth", block:"start" }); });
+$("priceNow").addEventListener("click", ()=>{
+  count("used");   // happy with the typical sizes and wants the price: that is using it
+  document.body.classList.add("calc-form");   // unpin the drawing first, so the form has the whole screen
+  $("priceBox").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block:"start" });
+  if (!$("priceBox").classList.contains("unlocked")) gateField("name").focus({ preventScroll: true });
+});
+
+/* phones: while the calculator is on screen hide the floating buttons, and let go of the pinned drawing once the form or price is up */
+if ("IntersectionObserver" in window){
+  new IntersectionObserver(([en]) => document.body.classList.toggle("calc-on", en.isIntersecting), { rootMargin: "-25% 0px -25% 0px" }).observe($("calc"));
+  const formUp = () => { const t = $("priceBox").getBoundingClientRect().top; document.body.classList.toggle("calc-form", t < innerHeight * .6); };
+  let ticking = false, jump = 0;
+  $("priceNow").addEventListener("click", () => { jump = Date.now(); });
+  addEventListener("scroll", () => { if (ticking || Date.now() - jump < 900) return; ticking = true; requestAnimationFrame(() => { ticking = false; formUp(); }); }, { passive: true });
+}
 
 render();
 }

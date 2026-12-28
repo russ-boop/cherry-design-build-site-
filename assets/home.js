@@ -32,8 +32,12 @@
     const seg = document.querySelector(`.seg[data-key="project"] button[data-v="${b.dataset.pick}"]`);
     if (seg) seg.click();
     wrap.hidden = false;
-    setTimeout(() => wrap.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    setTimeout(() => wrap.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 60);
   }));
+  /* links that open the right tool: /#price-ext and /#price-loft (add ?utm_source=... before the # as usual) */
+  const fromHash = () => { const m = /^#price-(\w+)$/.exec(location.hash), t = m && document.querySelector(`[data-pick="${m[1]}"]`); if (t) t.click(); return !!t; };
+  if (fromHash()) addEventListener("load", () => setTimeout(() => { if (Math.abs(wrap.getBoundingClientRect().top - 62) > 20 && !document.activeElement.closest("#calc")) wrap.scrollIntoView({ block: "start" }); }, 900));
+  addEventListener("hashchange", fromHash);
 
   /* Services: hover drops down on laptops, tap opens on phones */
   document.querySelectorAll(".svc-h").forEach(h => h.addEventListener("click", () => {
