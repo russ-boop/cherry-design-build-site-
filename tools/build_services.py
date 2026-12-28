@@ -3,7 +3,7 @@ from lib import *
 
 PAGES = [
 dict(path="/extensions/rear/", parent=("Extensions", "/extensions/"), name="Rear extensions",
- title="Rear Extensions Bristol | Design, Planning & Build | Cherry Design & Build",
+ title="Rear Extensions Bristol | Cherry Design & Build",
  desc="Single-storey rear extensions in Bristol, designed and built by one team. Permitted development checks, drawings, building control and the build.",
  kicker="Kitchen-diners · Family rooms · Garden rooms that open up", h1="Rear extensions in Bristol",
  sub="The most common extension we build. We take the back of the house out, add a new room across the garden side and open it up into one space, usually a kitchen-diner with big doors onto the garden.",
@@ -19,13 +19,13 @@ dict(path="/extensions/rear/", parent=("Extensions", "/extensions/"), name="Rear
 <h2>Building regulations and party walls</h2>
 <p>Every rear extension needs building regulations approval, covering foundations, the steel, insulation, drainage and fire safety. If you share a wall with a neighbour, or dig foundations within 3 m of theirs, you will need to serve party wall notices. We do the drawings, structural calculations, building control application and notices for you.</p>
 <h2>How long it takes</h2>
-<p>Design, approvals and notices usually take 6 to 12 weeks before we start on site. A typical single-storey rear extension then takes 10 to 14 weeks to build, longer if the kitchen and the rest of the ground floor are being redone at the same time. You get a written programme before work starts.</p>""",
+<p>Design, approvals and notices usually take 6 to 12 weeks before we start on site. A typical single-storey rear extension then takes 10 to 14 weeks to build, longer if the kitchen and the rest of the ground floor are being redone at the same time. Our guide shows <a href="/guides/how-long-does-an-extension-take/">how long each stage takes</a>. You get a written programme before work starts.</p>""",
  faq=[("Do I need planning permission for a rear extension?", "Often not. Single-storey rear extensions up to 3 m deep on a terraced or semi-detached house (4 m detached) are usually permitted development, or up to 6 m and 8 m with prior approval. Conservation areas and flats need planning permission."),
       ("Can I stay in the house during a rear extension?", "Usually yes. We build the new structure first and only open up into the house near the end, so most families stay at home and lose the kitchen for a few weeks."),
       ("Do you do the drawings?", "Yes. We do the planning and building regulations drawings, arrange the structural engineer and act as Principal Designer, so one team is responsible from design to sign-off.")]),
 
 dict(path="/extensions/side-return/", parent=("Extensions", "/extensions/"), name="Side return extensions",
- title="Side Return Extensions Bristol | Victorian Terraces | Cherry Design & Build",
+ title="Side Return Extensions Bristol | Cherry Design & Build",
  desc="Side return extensions for Bristol terraces: fill the narrow side passage and turn a galley kitchen into a wide kitchen-diner. Design, approvals and build.",
  kicker="Victorian and Edwardian terraces", h1="Side return extensions in Bristol",
  sub="Most Bristol terraces have a narrow passage down the side of the back addition. Building into it turns a long, thin kitchen into a wide room with daylight from above.",
@@ -36,7 +36,7 @@ dict(path="/extensions/side-return/", parent=("Extensions", "/extensions/"), nam
 <h2>Side return or wrap-around?</h2>
 <p>A side return fills the passage only. A <a href="/extensions/wraparound/">wrap-around extension</a> fills the passage and also goes out past the back of the outrigger, making an L-shaped room. Wrap-arounds give more space but almost always need planning permission.</p>
 <h2>Planning permission</h2>
-<p>Some side return extensions can be built as permitted development, for example a single-storey side extension no more than 4 m high and no wider than half the width of the original house. Many terraces need a planning application because of the boundary wall height, the roof shape or a conservation area. We check the rules for your street before design starts.</p>
+<p>Some side return extensions can be built as permitted development, for example a single-storey side extension no more than 4 m high and no wider than half the width of the original house. Many terraces need a planning application because of the boundary wall height, the roof shape or a conservation area. We check the rules for your street before design starts. To check yours first, read <a href="/guides/side-return-extensions-bristol-terraces/">the two measurements that decide it</a>.</p>
 <h2>Party walls and structure</h2>
 <p>A side return almost always means building on or near the boundary, so you will need party wall notices, and often your neighbour's agreement about the boundary wall. Taking out the outrigger's side wall needs steels and padstones designed by a structural engineer. We arrange both.</p>
 <h2>How long it takes</h2>
@@ -46,7 +46,7 @@ dict(path="/extensions/side-return/", parent=("Extensions", "/extensions/"), nam
       ("How do you get light into a side return?", "With a glazed or part-glazed roof, long rooflights, or a roof lantern, as the new wall against the boundary usually cannot have windows.")]),
 
 dict(path="/extensions/wraparound/", parent=("Extensions", "/extensions/"), name="Wrap-around extensions",
- title="Wrap-Around Extensions Bristol | L-Shaped Kitchen Extensions | Cherry Design & Build",
+ title="Wrap-Around Extensions Bristol | Cherry Design & Build",
  desc="Wrap-around extensions in Bristol: side and rear combined into one L-shaped open-plan space. Planning, structural design, party walls and the build.",
  kicker="The biggest ground floor you can add", h1="Wrap-around extensions in Bristol",
  sub="A wrap-around combines a side return and a rear extension into one L-shaped room. On a terrace or semi it gives the largest open-plan kitchen, dining and living space you can add on the ground floor.",
@@ -66,7 +66,7 @@ dict(path="/extensions/wraparound/", parent=("Extensions", "/extensions/"), name
       ("Can you do the planning application?", "Yes. We do the drawings, submit the application, deal with the council and then do the building regulations drawings and the build.")]),
 
 dict(path="/extensions/double-storey/", parent=("Extensions", "/extensions/"), name="Two-storey extensions",
- title="Two-Storey Extensions Bristol | Double Storey Side & Rear | Cherry Design & Build",
+ title="Two-Storey Extensions Bristol | Cherry Design & Build",
  desc="Two-storey extensions in Bristol: add bedrooms and a bigger ground floor in one build. Design, planning, structure and building control from one team.",
  kicker="Extra bedrooms and a bigger ground floor", h1="Two-storey extensions in Bristol",
  sub="Building up as well as out adds a bedroom or bathroom upstairs and more living space downstairs, for far less than doing the two jobs separately.",
@@ -86,7 +86,7 @@ dict(path="/extensions/double-storey/", parent=("Extensions", "/extensions/"), n
       ("Can we live at home during the build?", "Usually. The new structure goes up outside first; we only break through into the house towards the end.")]),
 
 dict(path="/loft-conversions/dormer/", parent=("Loft conversions", "/loft-conversions/"), name="Dormer loft conversions",
- title="Dormer Loft Conversions Bristol | Rear Dormers | Cherry Design & Build",
+ title="Dormer Loft Conversions Bristol | Cherry Design & Build",
  desc="Rear dormer loft conversions in Bristol: a full-height bedroom and en-suite in the roof. Drawings, structure, building control, party walls and the build.",
  kicker="Bedroom and en-suite in the roof", h1="Dormer loft conversions in Bristol",
  sub="A rear dormer squares off the back slope of the roof to give full head height across most of the loft. It is the most popular loft conversion in Bristol and usually fits a double bedroom and an en-suite.",
@@ -102,13 +102,13 @@ dict(path="/loft-conversions/dormer/", parent=("Loft conversions", "/loft-conver
 <h2>Party walls</h2>
 <p>On a terrace or semi, steels usually bear on the party wall, so party wall notices need serving on the neighbours. We prepare and serve them.</p>
 <h2>How long it takes</h2>
-<p>A rear dormer usually takes 6 to 10 weeks on site. Most of the work is done from scaffolding at the back, and the stairs go in near the end, so you can live at home throughout.</p>""",
+<p>A rear dormer usually takes 6 to 10 weeks on site. Still deciding? Compare <a href="/guides/loft-conversion-or-extension/">a loft conversion and an extension</a>. Most of the work is done from scaffolding at the back, and the stairs go in near the end, so you can live at home throughout.</p>""",
  faq=[("Do dormer loft conversions need planning permission?", "Usually not. Most rear dormers are permitted development if they stay within 40 m³ (terrace) or 50 m³ (semi or detached), do not face the road and do not go above the ridge. Conservation areas and flats need planning."),
       ("How much head height do I need for a dormer?", "Around 2.2 m from the top of a ceiling joist to the underside of the ridge is a good starting point. We measure and confirm on a survey."),
       ("Can I stay at home during a loft conversion?", "Yes. Most of the work is done from the outside and the loft; the new stairs are connected near the end.")]),
 
 dict(path="/loft-conversions/hip-to-gable/", parent=("Loft conversions", "/loft-conversions/"), name="Hip-to-gable loft conversions",
- title="Hip-to-Gable Loft Conversions Bristol | Semis & Detached | Cherry Design & Build",
+ title="Hip-to-Gable Loft Conversions Bristol | Cherry Design & Build",
  desc="Hip-to-gable loft conversions in Bristol for 1930s semis and detached houses, often with a rear dormer. Design, structure, approvals and the build.",
  kicker="1930s semis · Detached houses · End terraces", h1="Hip-to-gable loft conversions in Bristol",
  sub="If your roof slopes down at the side (a hipped roof), there is not much loft to convert. A hip-to-gable builds the side wall up into a vertical gable, so the loft becomes long enough for a real room. Usually it is paired with a rear dormer.",
@@ -129,7 +129,7 @@ dict(path="/loft-conversions/hip-to-gable/", parent=("Loft conversions", "/loft-
       ("What does the new gable wall look like?", "It is built up from the existing side wall and finished to match the house, usually render or brick.")]),
 
 dict(path="/loft-conversions/mansard/", parent=("Loft conversions", "/loft-conversions/"), name="Mansard loft conversions",
- title="Mansard Loft Conversions Bristol | Terraces | Cherry Design & Build",
+ title="Mansard Loft Conversions Bristol | Cherry Design & Build",
  desc="Mansard loft conversions for Bristol terraces: the most space you can get from a roof. Planning applications, structure, party walls and the build.",
  kicker="The most space from a roof", h1="Mansard loft conversions in Bristol",
  sub="A mansard rebuilds the roof with a near-vertical back slope (about 72 degrees) and a flat top. It gives the most floor space and head height of any loft conversion, and it often suits Victorian terraces where a big box dormer would not get planning.",
@@ -167,7 +167,7 @@ dict(path="/loft-conversions/rooflight/", parent=("Loft conversions", "/loft-con
       ("Is a rooflight loft cheaper than a dormer?", "Usually, because the roof shape stays the same. It only works well when there is already enough head height.")]),
 
 dict(path="/garage-conversions/", parent=None, name="Garage conversions",
- title="Garage Conversions Bristol | Planning, Regs & Build | Cherry Design & Build",
+ title="Garage Conversions Bristol | Cherry Design & Build",
  desc="Garage conversions in Bristol: turn an attached or integral garage into a bedroom, office, playroom or bigger kitchen. Building regulations and the build.",
  kicker="Bedrooms · Home offices · Playrooms · Utility rooms", h1="Garage conversions in Bristol",
  sub="Turning a garage into a room is one of the quickest ways to add living space, because the walls and roof are already there. We take care of the building regulations and build it properly so it feels like part of the house.",

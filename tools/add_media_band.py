@@ -1,5 +1,5 @@
 """Adds one photo + one Reel band to each page (idempotent: replaces an existing media band).
-Run from the repo root: python3 tools/add_media_band.py"""
+Run from the repo root: python3 tools/add_media_band.py [page ...]   (no pages named = all)"""
 import re, sys
 V = "20261223"
 P = "/assets/projects"
@@ -70,6 +70,26 @@ PAGES = {
    "This job in six stages", "Dig, steel, walls, roof, insulate, finish.", "/#price", "Get an instant price"),
  "areas/westbury-on-trym": ("p022", f"{P}/falcondale-road/after-front", "Finished two-storey side extension at Falcondale Road, Westbury-on-Trym", "Falcondale Road, Westbury-on-Trym",
    "Falcondale Road, before and after", "The dining room in the new side extension, from bare plasterboard to finished.", "/projects/falcondale-road/", "See the project"),
+ "areas/henleaze": ("p018", f"{P}/falcondale-road/after-side", "Finished two-storey side extension at Falcondale Road, next to Henleaze", "Falcondale Road, Westbury-on-Trym",
+   "Going up two storeys?", "A two-storey side extension always needs a planning application. The film covers the other common question: two storeys on the back.", "/extensions/double-storey/", "Two-storey extensions"),
+ "areas/redland": ("p025", f"{P}/metford-place/during-roof", "Pitched roof going on the Metford Place extension in Redland, with a steel ridge beam", "Metford Place, the roof going on",
+   "Metford Place, stage by stage", "The red steel in the photo is the ridge beam. It carries the rafters, so the ceiling below can follow the slope.", "/projects/metford-place/", "See the project"),
+ "areas/bishopston": ("p017", f"{P}/beverley-gardens/after-kitchen-rooflights", "Kitchen extension with rooflights in a sloping roof at Beverley Gardens", "Beverley Gardens: rooflights in a sloping roof",
+   "Light from above", "This kitchen is in Westbury-on-Trym, but the idea suits a terrace: a sloping roof with rooflights brings daylight into the middle of the house.", "/extensions/side-return/", "Side return extensions"),
+ "areas/horfield": ("p021", "/assets/site/loft-3d-concept", "3D concept of a dormer loft conversion on a semi-detached house", "3D concept: dormer loft with a Juliet balcony",
+   "See the loft before you build it", "We model the roof in 3D first, so you can check the head height and where the stairs land.", "/loft-conversions/hip-to-gable/", "Hip-to-gable lofts"),
+ "areas/staple-hill": ("p016", f"{P}/brislington/after-rear", "Finished rear extension across the back of a house in Brislington", "Brislington rear extension",
+   "Out at the back", "This one is in Brislington, about 4 m deep and 9 m wide, with a flat roof and rooflights.", "/projects/brislington/", "See the project"),
+ "new-builds": ("p019", f"{P}/metford-place/during-blockwork", "Blockwork walls going up on a new insulated floor", "Blockwork on one of our Bristol sites",
+   "Checked on the drawing first", "The film follows one of our extensions from line drawing to finished build. A new home goes through the same steps, with more of them.", "/building-methods/", "How we build"),
+ "repairs": ("p024", f"{P}/beverley-gardens/after-extension", "New patio and rear wall at Beverley Gardens", "New patio at Beverley Gardens",
+   "People who came back", "Some clients start with a small job and call us again for the next one.", "/about/", "About us"),
+ "guides/how-long-does-an-extension-take": ("p025", f"{P}/brislington/during-ceiling", "Ceiling boarded and rooflights framed inside the Brislington extension", "Brislington: boarded and ready to plaster",
+   "The build in six stages", "Dig, steel, walls, roof, insulate, finish, all filmed on our Redland job.", "/projects/", "See our case studies"),
+ "guides/side-return-extensions-bristol-terraces": ("p023", f"{P}/beverley-gardens/during-plaster", "New extension plastered, with two openings knocked through and three rooflights above", "Beverley Gardens: plastered, openings knocked through",
+   "Before you start", "Even when an extension doesn't need a planning application, there are three things to sort out. The film covers them.", "/planning-design/", "Planning and drawings"),
+ "guides/loft-conversion-or-extension": ("p021", f"{P}/brislington/after-rear", "Brislington bungalow with a rear extension below and a loft dormer above", "Brislington: extension below, dormer above",
+   "How much a loft can add", "The film shows what 50 cubic metres can look like on a semi.", "/loft-conversions/", "Loft conversions"),
  "guides/extending-in-redland": ("p025", f"{P}/metford-place/after-living-kitchen", "Open-plan kitchen and living space in the Metford Place rear extension, Redland", "Metford Place, Redland",
    "A Redland extension in six stages", "Dig, steel, walls, roof, insulate, finish, all filmed on our Metford Place job.", "/projects/metford-place/", "See the project"),
 }
@@ -87,7 +107,7 @@ def band(page):
 </div></section>
 <!-- /media band -->
 '''
-for page in PAGES:
+for page in (sys.argv[1:] or PAGES):
     f = f"{page}/index.html" if page else "index.html"
     s = open(f).read()
     s = re.sub(r'<!-- media band \(tools/add_media_band.py\) -->.*?<!-- /media band -->\n', '', s, flags=re.S)
