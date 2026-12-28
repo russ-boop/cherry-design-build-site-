@@ -1,47 +1,6 @@
 """Builds the area page and the area guide from the garden-rooms page shell.
 Run from repo root, then tools/add_media_band.py."""
-import re, json, os
-shell = open("garden-rooms/index.html").read()
-head_end = shell.index('<main id="main">')
-foot = shell[shell.index("</main>"):]
-cta = re.search(r'<section class="cta">.*?</section>', shell, re.S).group(0)
-BASE = "https://cherrydesignandbuild.co.uk"
-
-def page(path, title, desc, crumbs, kicker, h1, sub, body, faqs, og):
-    h = shell[:head_end]
-    t = title.replace("&", "&amp;")
-    h = re.sub(r"<title>.*?</title>", f"<title>{t}</title>", h)
-    h = re.sub(r'(name="description" content=")[^"]*', lambda m: m.group(1) + desc, h)
-    h = re.sub(r'(property="og:description" content=")[^"]*', lambda m: m.group(1) + desc, h)
-    h = re.sub(r'(property="og:title" content=")[^"]*', lambda m: m.group(1) + t, h)
-    h = re.sub(r'(rel="canonical" href=")[^"]*', lambda m: m.group(1) + BASE + path, h)
-    h = re.sub(r'(property="og:url" content=")[^"]*', lambda m: m.group(1) + BASE + path, h)
-    h = re.sub(r'(property="og:image" content=")[^"]*', lambda m: m.group(1) + BASE + og, h)
-    ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1))
-    graph = [g for g in ld["@graph"] if g["@type"] == "HomeAndConstructionBusiness"]
-    items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"}]
-    for i, (n, u) in enumerate(crumbs, 2): items.append({"@type": "ListItem", "position": i, "name": n, "item": BASE + u})
-    graph.append({"@type": "BreadcrumbList", "itemListElement": items})
-    if faqs: graph.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in faqs]})
-    h = re.sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + "</script>", h, flags=re.S)
-    cr = '<a href="/">Home</a> <span>/</span> ' + " <span>/</span> ".join(
-        (f'<span aria-current="page">{n}</span>' if i == len(crumbs) - 1 else f'<a href="{u}">{n}</a>') for i, (n, u) in enumerate(crumbs))
-    faq_html = ""
-    if faqs:
-        faq_html = '<section class="band alt"><div class="in faq"><h2>Frequently asked questions</h2>' + "".join(
-            f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faqs) + "</div></section>\n"
-    main = f'''<main id="main">
-<section class="phero"><div class="in"><nav class="crumbs" aria-label="Breadcrumb">{cr}</nav><p class="kicker">{kicker}</p><h1>{h1}</h1><p class="sub">{sub}</p>
-  <div class="ctas"><a class="btn" href="/contact/">Book a free call</a><a class="btn ghost" href="/#price">Get an instant price</a></div></div></section>
-
-<section class="band"><div class="in prose">
-{body}
-</div></section>
-{faq_html}{cta}'''
-    os.makedirs(path.strip("/"), exist_ok=True)
-    open(path.strip("/") + "/index.html", "w").write(h + main + foot)
-    print("wrote", path)
-
+from page_shell import page
 CA_RULES = '''<ul>
     <li>a side extension</li>
     <li>a rear extension of more than one storey</li>
@@ -72,7 +31,7 @@ page("/areas/westbury-on-trym/",
 
   <h2>What we do in Westbury-on-Trym</h2>
   <p><a href="/extensions/">Extensions</a> (rear, side and two-storey), <a href="/loft-conversions/">loft conversions</a>, <a href="/garage-conversions/">garage conversions</a>, <a href="/refurbishments/">whole-house refurbishments</a>, and <a href="/planning-design/">planning and building regulations drawings</a> on their own if you already have a builder.</p>
-  <p>We also work across the neighbouring areas: Henleaze, Stoke Bishop, Westbury Park, Southmead, Brentry and Henbury.</p>''',
+  <p>We also work across the neighbouring areas: <a href="/areas/henleaze/">Henleaze</a>, Stoke Bishop, Westbury Park, Southmead, Brentry and Henbury.</p>''',
  [("Is my house in the Westbury-on-Trym Conservation Area?", "It covers the old village centre and the streets around it. Bristol City Council publishes the boundary map with the character appraisal. Tell us your address on a free call and we will check it for you."),
   ("Do I need planning permission for an extension in Westbury-on-Trym?", "Outside the conservation area, many single-storey rear extensions and lofts can go ahead under permitted development. Inside it, side extensions, two-storey rear extensions, dormers and cladding normally need a planning application."),
   ("How long does a planning application take in Bristol?", "Councils aim to decide householder applications within 8 weeks of validating them. Add a few weeks before that for the survey and drawings."),
@@ -82,7 +41,7 @@ page("/areas/westbury-on-trym/",
 page("/guides/extending-in-redland/",
  "Extending a House in Redland, Bristol | Cherry Design & Build",
  "Extending a house in Redland, Bristol: the Cotham and Redland Conservation Area, Article 4 rules on front walls and HMOs, party walls and building regs.",
- [("Guides", "/guides/extending-in-redland/"), ("Extending in Redland", "/guides/extending-in-redland/")][1:],
+ [("Guides", "/guides/"), ("Extending in Redland", "/guides/extending-in-redland/")],
  "Guide · Redland, Bristol",
  "Extending a house in Redland",
  "Redland has some of Bristol's best Victorian and Edwardian houses, and some of its tighter planning rules. This is what to check before you draw anything.",
@@ -113,7 +72,7 @@ page("/guides/extending-in-redland/",
     <li>Send party wall notices while the drawings are being done.</li>
     <li>Book the build once approvals are in.</li>
   </ol>
-  <p>If you'd like us to check your house, <a href="/contact/">book a free call</a>. It's a 15-minute phone call, and we'll tell you what applies to your address.</p>''',
+  <p>For what suits the houses here and our Metford Place job, see <a href="/areas/redland/">extensions in Redland</a>. If you'd like us to check your house, <a href="/contact/">book a free call</a>. It's a 15-minute phone call, and we'll tell you what applies to your address.</p>''',
  [("Is all of Redland in a conservation area?", "No, but much of it is in the Cotham and Redland Conservation Area. The council publishes the boundary with the character appraisal, and we can check your address on a free call."),
   ("Can I build a rear extension in Redland without planning permission?", "Often, if it is single-storey and within the normal size limits. Side extensions, two-storey rear extensions and dormers inside the conservation area normally need a planning application."),
   ("Can I take down my front wall to park a car?", "In the Cotham and Redland Conservation Area you need planning permission to demolish a front boundary wall or lay a hard standing, because of the Article 4 direction in force since 2012."),

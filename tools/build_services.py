@@ -19,7 +19,7 @@ dict(path="/extensions/rear/", parent=("Extensions", "/extensions/"), name="Rear
 <h2>Building regulations and party walls</h2>
 <p>Every rear extension needs building regulations approval, covering foundations, the steel, insulation, drainage and fire safety. If you share a wall with a neighbour, or dig foundations within 3 m of theirs, you will need to serve party wall notices. We do the drawings, structural calculations, building control application and notices for you.</p>
 <h2>How long it takes</h2>
-<p>Design, approvals and notices usually take 6 to 12 weeks before we start on site. A typical single-storey rear extension then takes 10 to 14 weeks to build, longer if the kitchen and the rest of the ground floor are being redone at the same time. You get a written programme before work starts.</p>""",
+<p>Design, approvals and notices usually take 6 to 12 weeks before we start on site. A typical single-storey rear extension then takes 10 to 14 weeks to build, longer if the kitchen and the rest of the ground floor are being redone at the same time. Our guide shows <a href="/guides/how-long-does-an-extension-take/">how long each stage takes</a>. You get a written programme before work starts.</p>""",
  faq=[("Do I need planning permission for a rear extension?", "Often not. Single-storey rear extensions up to 3 m deep on a terraced or semi-detached house (4 m detached) are usually permitted development, or up to 6 m and 8 m with prior approval. Conservation areas and flats need planning permission."),
       ("Can I stay in the house during a rear extension?", "Usually yes. We build the new structure first and only open up into the house near the end, so most families stay at home and lose the kitchen for a few weeks."),
       ("Do you do the drawings?", "Yes. We do the planning and building regulations drawings, arrange the structural engineer and act as Principal Designer, so one team is responsible from design to sign-off.")]),
@@ -36,7 +36,7 @@ dict(path="/extensions/side-return/", parent=("Extensions", "/extensions/"), nam
 <h2>Side return or wrap-around?</h2>
 <p>A side return fills the passage only. A <a href="/extensions/wraparound/">wrap-around extension</a> fills the passage and also goes out past the back of the outrigger, making an L-shaped room. Wrap-arounds give more space but almost always need planning permission.</p>
 <h2>Planning permission</h2>
-<p>Some side return extensions can be built as permitted development, for example a single-storey side extension no more than 4 m high and no wider than half the width of the original house. Many terraces need a planning application because of the boundary wall height, the roof shape or a conservation area. We check the rules for your street before design starts.</p>
+<p>Some side return extensions can be built as permitted development, for example a single-storey side extension no more than 4 m high and no wider than half the width of the original house. Many terraces need a planning application because of the boundary wall height, the roof shape or a conservation area. We check the rules for your street before design starts. To check yours first, read <a href="/guides/side-return-extensions-bristol-terraces/">the two measurements that decide it</a>.</p>
 <h2>Party walls and structure</h2>
 <p>A side return almost always means building on or near the boundary, so you will need party wall notices, and often your neighbour's agreement about the boundary wall. Taking out the outrigger's side wall needs steels and padstones designed by a structural engineer. We arrange both.</p>
 <h2>How long it takes</h2>
@@ -102,7 +102,7 @@ dict(path="/loft-conversions/dormer/", parent=("Loft conversions", "/loft-conver
 <h2>Party walls</h2>
 <p>On a terrace or semi, steels usually bear on the party wall, so party wall notices need serving on the neighbours. We prepare and serve them.</p>
 <h2>How long it takes</h2>
-<p>A rear dormer usually takes 6 to 10 weeks on site. Most of the work is done from scaffolding at the back, and the stairs go in near the end, so you can live at home throughout.</p>""",
+<p>A rear dormer usually takes 6 to 10 weeks on site. Still deciding? Compare <a href="/guides/loft-conversion-or-extension/">a loft conversion and an extension</a>. Most of the work is done from scaffolding at the back, and the stairs go in near the end, so you can live at home throughout.</p>""",
  faq=[("Do dormer loft conversions need planning permission?", "Usually not. Most rear dormers are permitted development if they stay within 40 m³ (terrace) or 50 m³ (semi or detached), do not face the road and do not go above the ridge. Conservation areas and flats need planning."),
       ("How much head height do I need for a dormer?", "Around 2.2 m from the top of a ceiling joist to the underside of the ridge is a good starting point. We measure and confirm on a survey."),
       ("Can I stay at home during a loft conversion?", "Yes. Most of the work is done from the outside and the loft; the new stairs are connected near the end.")]),
