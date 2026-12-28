@@ -51,7 +51,7 @@ CA_RULES = '''<ul>
   </ul>'''
 
 page("/areas/westbury-on-trym/",
- "Extensions and Loft Conversions in Westbury-on-Trym | Cherry Design & Build",
+ "Extensions & Lofts, Westbury-on-Trym | Cherry Design & Build",
  "Extensions, lofts and garage conversions in Westbury-on-Trym, Bristol: local planning rules, the conservation area, and two of our finished jobs.",
  [("Areas", "/areas/westbury-on-trym/"), ("Westbury-on-Trym", "/areas/westbury-on-trym/")][1:],
  "Extensions · Lofts · Garage conversions · Planning",
