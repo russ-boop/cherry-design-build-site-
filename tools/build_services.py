@@ -196,5 +196,9 @@ for p in PAGES:
     page += f'<section class="band"><div class="in prose">\n{p["body"]}\n<p>Want a budget figure first? Use our <a href="{p["calc"]}">instant price calculator</a>, then we confirm a fixed price after a free survey.</p>\n</div></section>\n\n'
     page += pcards(p["work"], "More of our work in Bristol" if p.get("other") else "Recent work")
     page += "\n" + REVIEWS + faq_html + TAIL
+    if p["path"] == "/garage-conversions/":   # the calculator can't price garages: point to the "Something else" form and pre-pick the job
+        page = page.replace('<a class="btn" href="/contact/">Book', '<a class="btn" href="/contact/?project=garage#cform">Book')
+        page = page.replace('href="/#price">Price it in 2 minutes', 'href="/#price-other">Ask Russ about your garage')
+        page = page.replace('<p>Want a budget figure first? Use our <a href="/#price">instant price calculator</a>, then we confirm a fixed price after a free survey.</p>', "<p>Want an idea of cost first? <a href="/#price-other">Tell Russ about your garage</a> and he'll get back to you within one working day. We confirm a fixed price after a free survey.</p>")
     wr(p["path"].strip("/") + "/index.html", page)
 print(len(PAGES), "pages")

@@ -4,7 +4,8 @@ import re, json, os
 shell = open("garden-rooms/index.html").read()
 head_end = shell.index('<main id="main">')
 foot = shell[shell.index("</main>"):]
-cta = re.search(r'<section class="cta">.*?</section>', shell, re.S).group(0)
+cta = re.search(r'<section class="cta">.*?</section>', shell, re.S).group(0).replace("/contact/?project=garden#cform", "/contact/")
+JOB = {"/new-builds/": "newbuild", "/repairs/": "repairs"}   # contact links on these pages pre-pick the job
 BASE = "https://cherrydesignandbuild.co.uk"
 
 BOTH = '<a class="btn" href="/contact/">Book a free call</a><a class="btn ghost" href="/#price">Get an instant price</a>'
@@ -43,6 +44,7 @@ def page(path, title, desc, crumbs, kicker, h1, sub, body, faqs, og, ctas=BOTH, 
 {body}
 </div></section>
 {faq_html}{cta}'''
+    if path in JOB: main = main.replace('<a class="btn" href="/contact/">', f'<a class="btn" href="/contact/?project={JOB[path]}#cform">')
     os.makedirs(path.strip("/"), exist_ok=True)
     open(path.strip("/") + "/index.html", "w").write(h + main + foot)
     print("wrote", path)

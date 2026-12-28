@@ -44,6 +44,8 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - `assets/style.css` is one file; newer sections are appended at the end with a comment header. Keep that pattern.
 - Look and feel: dark, minimal, "glass" buttons/chips (backdrop-filter, soft top highlight). Brand colours: teal `#1a9a8e`/`#00736A`, wine `#6C0023`, cream `#EDECE7`. Font: Manrope (self-hosted in `assets/fonts`).
 - Homepage hero: full-screen background loop (`assets/video/loop.mp4` laptop, `flick-m.mp4` phone), still frame shown first from CSS (`hero-d.jpg`/`hero-m.jpg`), film starts after page load (`assets/home.js`). Glass CTAs: instant price / book a free call / WhatsApp + 5★ Google badge.
+- Links that open the right tool: `/#price-ext`, `/#price-loft`, `/#price-other` ("Something else" form). `/contact/?project=garage|garden|refurb|newbuild|repairs#cform` pre-picks the job.
+- New area, service and guide pages: `tools/page_shell.py` + `build_local_pages.py` / `build_guides.py`; footer links via `tools/patch_footer.py all`.
 - WhatsApp floating button is injected on every page by `assets/glow.js`.
 - Calculator logic: `assets/app.js` (client) — prices are always confirmed server-side.
 - Mobile: calculator drawing stays pinned while scrolling options (`@media (max-width:980px)` block).
@@ -68,9 +70,6 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - `assets/reviews.js` and `netlify/functions/google-reviews.js` are unused; reviews on pages are static cards.
 
 ## Open to-dos
-- New Builds page (backs the Google "Custom home builder" category; there is a past new-build client review with photo).
-- Area pages: Westbury-on-Trym, Henleaze, Redland, Bishopston, Horfield (+ Staple Hill).
-- Repairs / smaller jobs page.
 - The calculator no longer promises to email a concept drawing (nothing sends one). Add the promise back only if a drawing email is built.
 - Verify cherrydesignandbuild.co.uk in Resend → set `CUSTOMER_EMAILS=on`, `CUSTOMER_FROM`, then `BOOKING_URL`.
 - Google Workspace alias for info@/leads@ the new domain → update `NOTIFY_TO` and site email addresses.
