@@ -3,6 +3,7 @@
 
      POST /api/estimate   calculator: works out the price, saves the lead, emails Russ
      POST /api/enquiry    contact form and calculator backup copy: saves it, emails Russ
+     POST /api/count      calculator used / details sent: anonymous count (worker/visits.js)
      every page view      counted in our own visits table (worker/visits.js), stats at /owner/visitors
      daily at 06:17 UTC   keeps the Supabase database awake (free projects pause after a quiet week)
 
@@ -27,7 +28,7 @@
 import { estimate } from "../server/pricing.js";
 import PRICES from "../server/prices.js";
 import { handleOwner, weeklyDigest } from "./owner.js";
-import { countVisit } from "./visits.js";
+import { countVisit, countCalc } from "./visits.js";
 import { handleChat } from "./chat.js";
 
 const MAX_PER_HOUR = 5;   // new calculator leads per connection per hour
@@ -344,6 +345,10 @@ export default {
     if (path === "/api/enquiry") {
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleEnquiry(request, env, ctx);
+    }
+    if (path === "/api/count") {
+      if (request.method !== "POST") return json(405, { error: "Method not allowed" });
+      return countCalc(request, env, ctx, db);   // anonymous calculator counts (worker/visits.js)
     }
     if (path === "/api/chat") return handleChat(request, env, ctx, db);   // website chat assistant (worker/chat.js)
     if (path === "/owner" || path.startsWith("/owner/")) return handleOwner(request, env, db);
