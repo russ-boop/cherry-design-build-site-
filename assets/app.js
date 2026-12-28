@@ -461,6 +461,19 @@ function summary(){
     `Estimated budget: ${fmt(quote.low)} – ${fmt(quote.high)} (ex VAT)`, `Planning: ${quote.planning}`, "", "Cherry Design & Build · 07488 557750"].join("\n");
 }
 
+/* anonymous count for our own stats: first real change = "used", details sent = "sent" (see worker/visits.js).
+   Sends no design choices or contact details. */
+const counted = {};
+function count(event){
+  if (counted[event]) return;
+  counted[event] = true;
+  fetch("/api/count", { method:"POST", headers:{ "Content-Type":"application/json" }, keepalive: true,
+    body: JSON.stringify({ event, page: location.pathname + location.search, referrer: document.referrer }) }).catch(()=>{});
+}
+const controls = document.querySelector(".controls");
+controls.addEventListener("click", e=>{ if (e.isTrusted && e.target.closest(".seg[data-key] button")) count("used"); });
+controls.addEventListener("input", e=>{ if (e.isTrusted && !e.target.closest("#gate")) count("used"); });
+
 /* events */
 document.querySelectorAll(".seg[data-key]").forEach(seg=>{
   seg.addEventListener("click", e=>{
@@ -502,13 +515,13 @@ $("gate").addEventListener("submit", e=>{
     $("done").textContent = `Thanks ${name}, here's your full breakdown${d.ref ? ` (reference ${d.ref})` : ""}. We'll call you within one working day to talk it through.`;
     /* backup copy of the lead (saved separately, so it survives even if the main save failed) */
     fd.set("estimate", summary()); fd.set("page", location.pathname);
-    backup(fd);
+    backup(fd); count("used"); count("sent");
   }).catch(ex => {
     lead = null;
     if (!ex.check){
       /* price server failed: still get the details to Russ (saved and emailed as an urgent enquiry) */
       fd.set("estimate", "PRICE NOT SENT (server error). Design: " + JSON.stringify(S)); fd.set("page", location.pathname);
-      backup(fd);
+      backup(fd); count("used"); count("sent");
       err.textContent = "We couldn't work out your price just now, but we've got your details and will call you. You can also ring 07488 557750.";
     } else err.textContent = ex.message;
   }).finally(() => { btn.disabled = false; btn.textContent = label; });

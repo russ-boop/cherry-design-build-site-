@@ -140,3 +140,23 @@ create index if not exists chats_updated_at on chats (updated_at desc);
 alter table chats enable row level security;   -- only the server key can read or write
 grant all on table chats to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- ============================================================
+-- Calculator use (Dec 2026): anonymous counts for /owner/visitors. One row the first time a visitor changes
+-- an option ('used') and one when they send their details ('sent'). Safe to run more than once.
+-- ============================================================
+create table if not exists calc_events (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  event       text not null check (event in ('used', 'sent')),
+  page        text,
+  source      text,          -- instagram, facebook, youtube, google, direct... (same names as visits.source)
+  device      text,
+  visitor     text not null, -- same one-way daily hash as visits.visitor
+  unique (visitor, event)    -- at most one of each per visitor per day
+);
+create index if not exists calc_events_created_at on calc_events (created_at desc);
+alter table calc_events enable row level security;   -- only the server key can read or write
+revoke all on table calc_events from anon, authenticated;
+grant all on table calc_events to service_role;
+grant usage, select on all sequences in schema public to service_role;
