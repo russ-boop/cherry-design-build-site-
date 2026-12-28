@@ -37,7 +37,7 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 .openbtn{width:100%;min-height:64px;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-radius:16px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:20px;font-weight:800;cursor:pointer}
 .openbtn:hover{border-color:var(--teal)}
 .openbtn span,.morebtn span{transition:transform .2s;color:var(--teal)}
-.openbtn[aria-expanded=true] span,.morebtn[aria-expanded=true] span{transform:rotate(180deg)}
+.openbtn[aria-expanded=true] span,.morebtn[aria-expanded=true] span[aria-hidden]{transform:rotate(180deg)}
 .morebtn{width:100%;min-height:52px;margin:4px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;border:1px dashed #3a3a3a;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-align:left}
 .morebtn:hover{border-color:var(--teal)}
 #priceNow{margin-top:18px}
