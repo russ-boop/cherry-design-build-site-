@@ -32,7 +32,10 @@ import { countVisit, countCalc } from "./visits.js";
 import { handleChat } from "./chat.js";
 
 const MAX_PER_HOUR = 5;   // new calculator leads per connection per hour
+const MAX_EMAILS_EACH = 3;   // estimate emails to the same address per day, so the form can't be used to pester anyone
+const MAX_EMAILS_DAY = 60;   // estimate emails per day in total (Resend's free plan stops at 100, and lead emails to Russ need room)
 const MAX_UPDATES = 40;   // re-prices per lead after the reveal
+const DAY = 86400e3;
 const PHONE = "07488 557750";
 
 const json = (status, body) => new Response(JSON.stringify(body), {
@@ -62,22 +65,42 @@ async function sha256(text) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+/* The calculator only asks for an email. Name, phone and postcode are kept if an older copy of the page sends them. */
 function checkContact(b) {
-  const c = {
-    name: clean(b.name, 100),
-    phone: clean(b.phone, 30),
-    email: clean(b.email, 200).toLowerCase(),
-    postcode: clean(b.postcode, 10).toUpperCase(),
-    consent: b.consent === true || b.consent === "on" || b.consent === "true"
-  };
-  const digits = c.phone.replace(/[^\d]/g, "");
-  if (!c.name) return { error: "Please fill in your name." };
-  if (digits.length < 10 || digits.length > 13) return { error: "Please check your phone number." };
-  if (!EMAIL.test(c.email)) return { error: "Please check your email address." };
-  if (!POSTCODE.test(c.postcode)) return { error: "Please check your postcode." };
-  if (!c.consent) return { error: "Please tick the box so we can contact you." };
-  c.postcode = c.postcode.replace(/\s*(\d[A-Z]{2})$/, " $1");
+  const email = clean(b.email, 200).toLowerCase();
+  if (!EMAIL.test(email)) return { error: "Please check your email address." };
+  const c = { email }, digits = clean(b.phone, 30).replace(/\D/g, "");
+  if (clean(b.name, 100)) c.name = clean(b.name, 100);
+  if (digits.length >= 10 && digits.length <= 13) c.phone = clean(b.phone, 30);
+  if (POSTCODE.test(clean(b.postcode, 10))) c.postcode = clean(b.postcode, 10).toUpperCase().replace(/\s*(\d[A-Z]{2})$/, " $1");
+  if (b.consent === true || b.consent === "on" || b.consent === "true") c.consent = true;
   return { contact: c };
+}
+
+/* Does this address look made up? Doubtful ones still get their price and are still saved: they are only
+   labelled, so Russ can go through them. dead = the address can't receive mail at all. */
+const THROWAWAY = /(^|\.)(mailinator|guerrillamail|sharklasers|10minutemail|temp-mail|tempmail|tempmailo|yopmail|trashmail|getnada|maildrop|dispostable|throwawaymail|fakeinbox|moakt|mohmal|emailondeck|mintemail|grr)\.[a-z.]+$/;
+const MADE_UP_NAME = /^(test\w{0,3}|testing|tester|fake\w*|asdf\w*|qwerty\w*|none|nope|no|noone|nobody|abc|abcd?123|xxx+|a+|x+|z+|\d{1,6}|noemail|notreal|example|user|email|me)$/;
+const MADE_UP_DOMAIN = /(^|\.)(example\.(com|org|net|co\.uk)|test\.(com|co\.uk)|fake\.com|asdf\.com|email\.com|none\.com|no\.com|[a-z.]*\.(test|invalid|example|localhost))$/;
+async function checkAddress(env, email) {
+  const [who, domain] = email.split("@");
+  try {
+    const ask = async type => {
+      const r = await fetch(`${env.DNS_URL || "https://cloudflare-dns.com/dns-query"}?name=${encodeURIComponent(domain)}&type=${type}`, { headers: { Accept: "application/dns-json" }, signal: AbortSignal.timeout(1500) });
+      if (!r.ok) throw new Error("DNS " + r.status);
+      return r.json();
+    };
+    const mx = await ask("MX");
+    if (mx.Status === 3) return { dead: true, reason: "that email domain doesn't exist" };
+    const has = (d, t) => (d.Answer || []).some(x => x.type === t && !/^0 \.?$/.test(x.data));
+    // no mail server listed: mail falls back to the domain's own address, so check that too
+    if (mx.Status === 0 && !has(mx, 15) && ((mx.Answer || []).some(x => x.type === 15) || !has(await ask("A"), 1)))
+      return { dead: true, reason: "that email domain can't receive mail" };
+  } catch (e) { /* lookup down or slow: carry on without it */ }
+  if (THROWAWAY.test(domain)) return { reason: "throwaway email service" };
+  if (MADE_UP_DOMAIN.test(domain)) return { reason: "the email looks made up" };
+  if (MADE_UP_NAME.test(who.replace(/[.+_-]/g, ""))) return { reason: "the email looks made up" };
+  return {};
 }
 
 /* minimal Supabase REST client: no extra packages */
@@ -119,10 +142,12 @@ async function notify(env, subject, rows, extraHtml = "") {
   } catch (e) { console.error("Resend failed:", e.message); return false; }
 }
 
+const customerEmailsOn = env => env.CUSTOMER_EMAILS === "on" && !!env.RESEND_API_KEY && !!(env.CUSTOMER_FROM || env.NOTIFY_FROM);
+
 /* Confirmation email to the customer. Only runs when CUSTOMER_EMAILS is "on" (needs a verified domain in Resend).
    Never throws: returns true if sent. */
 async function emailCustomer(env, to, subject, inner) {
-  if (env.CUSTOMER_EMAILS !== "on" || !env.RESEND_API_KEY || !(env.CUSTOMER_FROM || env.NOTIFY_FROM) || !EMAIL.test(to || "")) return false;
+  if (!customerEmailsOn(env) || !EMAIL.test(to || "")) return false;
   const site = (env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, "");
   const button = (href, text, bg) => `<a href="${esc(href)}" style="display:block;background:${bg};color:#ffffff;padding:14px 20px;border-radius:999px;text-decoration:none;font-weight:700;text-align:center;margin:0 0 10px">${text}</a>`;
   const book = env.BOOKING_URL
@@ -141,6 +166,7 @@ ${inner}${book}
     const res = await fetch(env.RESEND_URL || "https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(6000),
       body: JSON.stringify({ from: env.CUSTOMER_FROM || env.NOTIFY_FROM, to: [to], ...(env.NOTIFY_TO ? { reply_to: String(env.NOTIFY_TO).split(",")[0].trim() } : {}), subject, html })
     });
     if (!res.ok) { console.error("Customer email", res.status, (await res.text()).slice(0, 300)); return false; }
@@ -180,7 +206,9 @@ async function handleEstimate(request, env, ctx) {
     ["Estimate", `${gbp(est.low)} to ${gbp(est.high)}`], ["Area", est.area ? `${Number(est.area).toFixed(1)} m²` : ""],
     ["Planning", est.planning], ["Page", page]
   ];
-  const emailNew = ref => ctx.waitUntil(notify(env, `New calculator lead: ${contact.name}, ${contact.postcode} (${gbp(est.low)}–${gbp(est.high)})`, leadRows(ref), linesHtml(est.lines)));
+  let check = {};
+  const emailNew = (ref, emailed) => ctx.waitUntil(notify(env, `${check.reason ? "[May be fake] " : ""}New calculator lead: ${contact.name || contact.email}, ${est.description} (${gbp(est.low)}–${gbp(est.high)})`,
+    [...leadRows(ref), ["Customer copy", emailed ? "Estimate emailed to them" : "Not emailed to them"], ["Check", check.reason ? `May be fake: ${check.reason}` : ""]], linesHtml(est.lines)));
 
   const store = db(env);
   if (!store) {
@@ -193,7 +221,7 @@ async function handleEstimate(request, env, ctx) {
     const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "";
     const ipHash = await sha256(ip + (env.IP_SALT || "cdb"));
 
-    const existing = await store.call(`projects?submission_id=eq.${b.submissionId}&select=ref,update_count`);
+    const existing = await store.call(`projects?submission_id=eq.${b.submissionId}&select=ref,update_count,customer_emailed_at`);
     if (existing && existing.length) {
       // customer changed their design after the reveal: re-price the same lead, don't make a new one
       if (b.update === true) {
@@ -209,7 +237,7 @@ async function handleEstimate(request, env, ctx) {
         });
       }
       // otherwise it's a double tap or retry: return the first one
-      return json(200, { ...reply, ref: existing[0].ref, saved: true });
+      return json(200, { ...reply, ref: existing[0].ref, saved: true, emailed: !!existing[0].customer_emailed_at });
     }
     if (b.update === true) return json(400, { error: "Please enter your details again." });
 
@@ -218,11 +246,24 @@ async function handleEstimate(request, env, ctx) {
     const recent = await store.call(`projects?ip_hash=eq.${ipHash}&created_at=gte.${since}&select=id`);
     if (recent && recent.length >= MAX_PER_HOUR) return json(429, { error: `Too many estimates from this connection. Please call us on ${PHONE}.` });
 
-    const cust = await store.call("customers?on_conflict=email", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-      body: JSON.stringify(contact)
-    });
+    check = await checkAddress(env, contact.email);
+    // most likely a typo, and the estimate could never reach them: ask once more rather than lose a real person
+    if (check.dead && b.sure !== true) return json(400, { error: "We can't find that email address. Check the spelling, or press the button again if it's right." });
+
+    // someone who has been in touch before keeps the name, phone and postcode we already have
+    const byEmail = `customers?email=eq.${encodeURIComponent(contact.email)}`;
+    let cust = await store.call(`${byEmail}&select=id,name,phone,postcode`);
+    if (cust && cust.length) {
+      const { email, ...given } = contact;
+      if (Object.keys(given).length) await store.call(byEmail, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(given) });
+      for (const k of ["name", "phone", "postcode"]) contact[k] = contact[k] || cust[0][k];
+    } else {
+      cust = await store.call("customers?on_conflict=email", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify({ name: "", phone: "", postcode: "", ...contact })
+      });
+    }
     const proj = await store.call("projects", {
       method: "POST",
       headers: { Prefer: "return=representation" },
@@ -231,23 +272,26 @@ async function handleEstimate(request, env, ctx) {
         project_type: est.selections.project, description: est.description, house_type: est.selections.houseType,
         selections: est.selections, lines: est.lines, area_m2: est.area,
         estimate_low: est.low, estimate_high: est.high, estimate_total: est.total,
-        planning: est.planning, page, ip_hash: ipHash
+        planning: est.planning, page, ip_hash: ipHash,
+        ...(check.reason ? { notes: `May be fake: ${check.reason}` } : {})
       })
     });
-    emailNew(proj[0].ref);
-    const first = contact.name.split(/\s+/)[0];
     const row = (k, v) => `<tr><td style="padding:7px 12px 7px 0;color:#6b6963;border-top:1px solid #e4e2db;vertical-align:top">${k}</td><td style="padding:7px 0;border-top:1px solid #e4e2db;text-align:right">${v}</td></tr>`;
-    ctx.waitUntil(emailCustomer(env, contact.email, `Your ${est.description} estimate (${proj[0].ref})`,
-      `<p style="margin:0 0 14px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Here's the estimate for the ${esc(est.description)} you designed on our website.</p>
+    const day = encodeURIComponent(new Date(Date.now() - DAY).toISOString());
+    const sentToday = customerEmailsOn(env) && !check.dead ? await store.call(`projects?customer_emailed_at=gte.${day}&select=customer_id&limit=${MAX_EMAILS_DAY}`).catch(() => null) : null;
+    const allowed = sentToday && sentToday.length < MAX_EMAILS_DAY && sentToday.filter(p => p.customer_id === cust[0].id).length < MAX_EMAILS_EACH;
+    const emailed = !!allowed && await emailCustomer(env, contact.email, `Your ${est.description} estimate (${proj[0].ref})`,
+      `<p style="margin:0 0 14px">Hi,</p><p style="margin:0 0 16px">Here's the estimate for the ${esc(est.description)} you designed on our website.</p>
 <p style="margin:0;color:#6b6963;font-size:14px">Estimated total</p>
-<p style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700">${gbp(est.low)} to ${gbp(est.high)} <span style="font-size:15px;white-space:nowrap">+ VAT</span></p>
+<p style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700">${gbp(est.low)} to ${gbp(est.high)} <span style="font-size:15px;white-space:nowrap">+ VAT if applicable</span></p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${row("Reference", esc(proj[0].ref))}${est.area ? row("Size", `about ${Number(est.area).toFixed(1)} m²`) : ""}${est.planning ? row("Planning", esc(est.planning)) : ""}</table>
 <h3 style="margin:22px 0 6px;font-size:16px">What's in it</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${est.lines.filter(l => l.amount > 0).map(l => row(esc(l.label), gbp(l.amount))).join("")}</table>
-<p style="margin:16px 0 0;padding:12px 14px;background:#f3f2ee;border-radius:10px;font-size:14px"><b>This is an estimate, not a quote.</b> Kitchen, flooring and decoration aren't included. Russ gives you a written quote once he's seen the house and the design is agreed.</p>
-<p style="margin:16px 0 0">Russ will call you within one working day to talk it through. If you'd rather not wait, use the button below or reply to this email.</p>`)
-      .then(sent => sent ? store.call(`projects?ref=eq.${encodeURIComponent(proj[0].ref)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ customer_emailed_at: new Date().toISOString() }) }).catch(() => {}) : null));
-    return json(200, { ...reply, ref: proj[0].ref, saved: true });
+<p style="margin:16px 0 0;padding:12px 14px;background:#f3f2ee;border-radius:10px;font-size:14px"><b>This is an estimate, not a quote.</b> It covers the basic build in the list above. A finished job normally costs more. Not included: kitchen, tiles, flooring, underfloor heating, decoration, and extra groundworks or complicated access. The final price depends on a site survey and a formal written quote.</p>
+<p style="margin:16px 0 0">Want to take it further? Reply to this email with your phone number and postcode, or use the button below. Russ will talk it through with you and arrange the survey.</p>`);
+    emailNew(proj[0].ref, emailed);
+    if (emailed) ctx.waitUntil(store.call(`projects?ref=eq.${encodeURIComponent(proj[0].ref)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ customer_emailed_at: new Date().toISOString() }) }).catch(() => {}));
+    return json(200, { ...reply, ref: proj[0].ref, saved: true, emailed });
   } catch (e) {
     // two taps arriving at the same moment: the database's unique rule rejects the second, so return the first
     if (/Supabase 409/.test(e.message)) {
@@ -301,7 +345,8 @@ async function handleEnquiry(request, env, ctx) {
     message: cleanText((timing ? `Wants to start: ${timing}\n` : "") + (b.message == null ? "" : b.message), 4000), estimate: cleanText(b.estimate, 4000), page: clean(b.page, 100),
     consent: b.consent === true || b.consent === "on" || b.consent === "true"
   };
-  if (!e.name || (!e.phone && !e.email)) return done(false, "Please give your name and a phone number or email.");
+  // the calculator only asks for an email, so its backup copy has no name
+  if ((!e.name && form !== "estimate") || (!e.phone && !e.email)) return done(false, "Please give your name and a phone number or email.");
   if (e.email && !EMAIL.test(e.email)) return done(false, "Please check your email address.");
 
   const rows = [["Form", form === "estimate" ? "Calculator (backup copy)" : form === "chat" ? "Website chat" : e.page === "/#price-other" ? "Home page, Something else" : "Contact page"]];
@@ -332,7 +377,7 @@ async function handleEnquiry(request, env, ctx) {
 ${/^(Extension|Loft conversion)$/.test(e.project) ? `<p style="margin:0">Want a rough price in the meantime? Our <a href="${esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""))}/#price-${e.project === "Extension" ? "ext" : "loft"}" style="color:#00736A">online calculator</a> draws and prices your ${e.project.toLowerCase()} on screen.</p>` : ""}`));
   }
   if (!isBackup || priceFailed || !saved) {
-    const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `${spam ? "[Likely spam] " : ""}${form === "chat" ? "New chat lead" : "New enquiry"}: ${e.name}${e.project ? `, ${e.project}` : ""}${e.postcode ? `, ${e.postcode}` : ""}`;
+    const subject = isBackup ? `Calculator lead (price failed, reply to them): ${e.name || e.email}` : `${spam ? "[Likely spam] " : ""}${form === "chat" ? "New chat lead" : "New enquiry"}: ${e.name}${e.project ? `, ${e.project}` : ""}${e.postcode ? `, ${e.postcode}` : ""}`;
     const sent = notify(env, subject, rows);
     ctx.waitUntil(sent);
     // nothing saved and nothing configured to email: tell the customer to ring rather than pretend
@@ -364,6 +409,8 @@ export default {
     }
     const path = url.pathname.replace(/\/+$/, "");
     if (path === "/api/estimate" || path === "/.netlify/functions/submit-estimate") {
+      // the page asks whether we can email estimates yet, so it never promises an email that won't come
+      if (request.method === "GET") return json(200, { emails: customerEmailsOn(env) });
       if (request.method !== "POST") return json(405, { error: "Method not allowed" });
       return handleEstimate(request, env, ctx);
     }
