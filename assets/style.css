@@ -981,8 +981,9 @@ table.price .total td.sum{text-align:left;font-family:inherit;padding-left:0;whi
 /* the scroll-in effect adds class "in", which is also the page-width class: keep the step cards' own spacing */
 .steps li.in{padding:16px 18px 16px 56px;margin:0;max-width:none}
 
-/* ---------- calculator: email only, and the "estimate, not a quote" line ---------- */
+/* ---------- calculator: email only, and the short line under the price ---------- */
 .gate>label{margin:0 0 12px}
-.estnote{display:none;margin:12px 0 18px;padding:12px 14px;border:1px solid rgba(26,154,142,.45);border-radius:12px;font-size:14px;line-height:1.5}
-.unlocked .estnote{display:block}
+.estnote{display:block;margin-top:8px;font-size:14px;font-weight:500;color:var(--ink)}
+.estmore{font-size:13px;font-weight:400;color:var(--muted)}
+.estmore summary{padding:6px 0;cursor:pointer;color:var(--teal)}
 .price .total .amt small{display:block;margin-top:2px}

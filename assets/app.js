@@ -444,7 +444,7 @@ function render(){
   let html;
   if (quote && quote.lines && quote.lines.length){
     html = quote.lines.map(l=>`<tr><td>${esc(l.label)}${l.badge ? `<span class="badge">${esc(l.badge)}</span>` : ""}</td><td>${fmt(l.amount)}</td></tr>`).join("");
-    html = `<tr class="total"><td colspan="2" class="sum">Estimated budget${quote.ref ? ` <small>· ref ${esc(quote.ref)}</small>` : ""}<span class="amt">${fmt(quote.low)} – ${fmt(quote.high)} <small>+ VAT if applicable</small></span></td></tr>` + html;
+    html = `<tr class="total"><td colspan="2" class="sum">Estimated budget${quote.ref ? ` <small>· ref ${esc(quote.ref)}</small>` : ""}<span class="amt">${fmt(quote.low)} – ${fmt(quote.high)} <small>+ VAT if applicable</small></span><span class="estnote">Guide price for the basic build. Full quote after a site survey.</span><details class="estmore"><summary>What's not included?</summary>Kitchen, tiles, flooring, underfloor heating, decoration, and extra groundworks or difficult access. A finished job costs more.</details></td></tr>` + html;
   } else {
     html = labels().map((l,i)=>`<tr><td>${esc(l)}${i === 5 ? `<span class="badge">SMSTS</span>` : ""}</td><td>£ ••,•••</td></tr>`).join("");
     html += `<tr class="total"><td>Estimated budget</td><td>£ ••,••• – £ ••,•••</td></tr>`;
@@ -470,7 +470,7 @@ function summary(){
   return [`Cherry Design & Build: ${isLoft() ? "loft conversion" : "extension"} estimate${quote.ref ? " · ref " + quote.ref : ""}`,
     `${quote.description}, ${S.houseType === "semi" ? "semi-detached" : S.houseType} house`,
     "", ...quote.lines.filter(l=>l.amount > 0).map(l=>`${l.label}: ${fmt(l.amount)}`),
-    `Estimated budget: ${fmt(quote.low)} – ${fmt(quote.high)} + VAT if applicable`, `Planning: ${quote.planning}`, "", "This is an estimate for the basic build, not a quote. Kitchen, tiles, flooring, underfloor heating and decoration are extra. The final price depends on a site survey and a formal written quote.", "Cherry Design & Build · 07488 557750"].join("\n");
+    `Estimated budget: ${fmt(quote.low)} – ${fmt(quote.high)} + VAT if applicable`, `Planning: ${quote.planning}`, "", "Guide price for the basic build. Full quote after a site survey.", "Cherry Design & Build · 07488 557750"].join("\n");
 }
 
 /* anonymous count for our own stats: first real change, or asking for the price = "used", details sent = "sent" (see worker/visits.js).
