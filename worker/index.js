@@ -197,7 +197,7 @@ async function handleEstimate(request, env, ctx) {
   const reply = {
     ok: true, ref: null, saved: false,
     description: est.description, planning: est.planning, area: est.area,
-    lines: est.lines, low: est.low, high: est.high
+    lines: est.lines, low: est.low, high: est.high, notIncluded: est.notIncluded
   };
   const page = clean(b.page, 100);
   const leadRows = ref => [
@@ -287,7 +287,7 @@ async function handleEstimate(request, env, ctx) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${row("Reference", esc(proj[0].ref))}${est.area ? row("Size", `about ${Number(est.area).toFixed(1)} m²`) : ""}${est.planning ? row("Planning", esc(est.planning)) : ""}</table>
 <h3 style="margin:22px 0 6px;font-size:16px">What's in it</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${est.lines.filter(l => l.amount > 0).map(l => row(esc(l.label), gbp(l.amount))).join("")}</table>
-<p style="margin:16px 0 0;padding:12px 14px;background:#f3f2ee;border-radius:10px;font-size:14px"><b>Guide price for the basic build. Full quote after a site survey.</b><br><span style="color:#6b6963">Not included: kitchen, tiles, flooring, underfloor heating, decoration, extra groundworks or difficult access.</span></p>
+<p style="margin:16px 0 0;padding:12px 14px;background:#f3f2ee;border-radius:10px;font-size:14px"><b>Guide price for the basic build. Full quote after a site survey.</b><br><span style="color:#6b6963">Not included: ${esc(est.notIncluded)}.</span></p>
 <p style="margin:16px 0 0">Want to take it further? Reply to this email with your phone number and postcode, or use the button below. Russ will talk it through with you and arrange the survey.</p>`);
     emailNew(proj[0].ref, emailed);
     if (emailed) ctx.waitUntil(store.call(`projects?ref=eq.${encodeURIComponent(proj[0].ref)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ customer_emailed_at: new Date().toISOString() }) }).catch(() => {}));

@@ -7,14 +7,17 @@ const S = {
   existingOpening:"keep", openW:3.0,
   roof:"flat", doors:"bifold", doorW:3.6, flatLights:"2", pitchLights:"2",
   access:"normal", ground:"level", conservation:false,
-  storeys:"1", project: document.body.dataset.project === "loft" ? "loft" : "ext", loftType:"dormer", dormerW:2.5, ensuite:true, frontLights:"2"
+  storeys:"1", project: document.body.dataset.project || "ext", loftType:"dormer", dormerW:2.5, ensuite:true, frontLights:"2",
+  gUse:"office", gW:5.0, gD:3.0, gRoof:"flat", gHeight:2.5, gDist:"mid", gLed:false
 };
 const isLoft = () => S.project === "loft";
+const isGarden = () => S.project === "garden";
+const flatRoof = () => isGarden() ? S.gRoof === "flat" : S.roof === "flat";
 const dbl = () => S.storeys === "2";
 const rx = () => S.type === "rear" ? (S.houseW - S.extW) / 2 : 0;
 const hasRear = () => S.type !== "side";
 const hasSide = () => S.type !== "rear";
-const lightsSel = () => S.roof === "flat" ? S.flatLights : S.pitchLights;
+const lightsSel = () => flatRoof() ? S.flatLights : S.pitchLights;
 const lightCount = () => { const v = lightsSel(); return v.startsWith("L") ? Number(v.slice(1)) : (isNaN(+v) ? 0 : +v); };
 const T = 0.3;
 const TEAL = "#00736a", CHERRY = "#6c0023", GLASS = "#2f6f9a", WALL = "#1d1d1d";
@@ -27,7 +30,7 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* the face the garden doors sit in, and the wall the opening is cut into */
-const doorFace = () => S.type === "rear" ? S.extW : S.type === "side" ? S.sideW : S.houseW + S.sideW;
+const doorFace = () => isGarden() ? S.gW : S.type === "rear" ? S.extW : S.type === "side" ? S.sideW : S.houseW + S.sideW;
 const openWallLen = () => S.type === "side" ? S.sideD : S.extW;
 const openMax = () => Math.max(1.5, openWallLen() - 0.9);
 
@@ -41,6 +44,7 @@ function applyRules(){
   return maxDoor;
 }
 function area(){
+  if (isGarden()) return S.gW * S.gD;
   let a = 0;
   if (hasRear()) a += S.extW * S.extD;
   if (hasSide()) a += S.sideW * S.sideD + (S.type === "wrap" ? S.sideW * S.extD : 0);
@@ -65,6 +69,7 @@ const L = () => {
 const LOFT_NAME = { small:"small dormer loft conversion", dormer:"full rear dormer loft conversion", hip:"hip-to-gable and rear dormer loft conversion", velux:"rooflight loft conversion" };
 function planning(){
   if (isLoft()) return loftPlanning();
+  if (isGarden()) return gardenCheck();
   const bad = (t,n) => ({ c:"var(--bad)", bg:"rgba(239,106,126,.12)", t, n });
   const ok = (t,n) => ({ c:"var(--good)", bg:"rgba(76,195,138,.12)", t, n });
   const mid = (t,n) => ({ c:"var(--warn)", bg:"rgba(224,176,74,.12)", t, n });
@@ -125,6 +130,63 @@ function wallV(y1,y2,x,t,gaps){
 }
 const steelH = (a,b,y) => `<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${CHERRY}" stroke-width="3" stroke-dasharray="10 4"/><rect x="${a-5}" y="${y-5}" width="9" height="10" fill="${CHERRY}"/><rect x="${b-4}" y="${y-5}" width="9" height="10" fill="${CHERRY}"/>`;
 const steelV = (a,b,x) => `<line x1="${x}" y1="${a}" x2="${x}" y2="${b}" stroke="${CHERRY}" stroke-width="3" stroke-dasharray="10 4"/><rect x="${x-5}" y="${a-5}" width="10" height="9" fill="${CHERRY}"/><rect x="${x-5}" y="${b-4}" width="10" height="9" fill="${CHERRY}"/>`;
+
+/* ---------- garden room ---------- */
+/* garden room planning check (England, Class E outbuildings; checked on Planning Portal 29 Dec 2026). Same rules in server/pricing.js: change both. */
+function gardenPlanning() {
+  const flat = S.gRoof === "flat", near = S.gDist !== "far", h = S.gHeight, over = 2.5 + 1e-9;
+  if (S.gUse === "sleep") return ["bad", "Planning permission likely needed", "Permitted development doesn't cover sleeping or living in a garden building."];
+  if (near && h > over) return ["bad", "Planning permission likely needed", `Within 2 m of a boundary the limit is 2.5 m high. Yours is ${m(h)}.`];
+  if (h > (flat ? 3 : 4) + 1e-9) return ["bad", "Planning permission likely needed", `The limit is ${flat ? "3 m with a flat roof" : "4 m with a pitched roof"}. Yours is ${m(h)}.`];
+  if (S.conservation) return ["mid", "Check with us first", "Listed buildings always need permission. In a conservation area it depends where in the garden it sits."];
+  if (flat && h > over) return ["mid", "Check with us first", "Over 2 m from a boundary, up to 3 m is allowed, but the eaves can't be above 2.5 m."];
+  return ["ok", "Likely permitted development", `${near ? "2.5 m or under, so it can sit near the boundary" : `Within the ${flat ? "2.5 m eaves" : "4 m"} limit, over 2 m from a boundary`}. It must be behind the house front and leave half the garden clear.`];
+}
+/* building regulations: up to 15 m² is normally exempt, 15 to 30 m² if it is at least 1 m from the boundary, never with sleeping */
+const gardenRegs = () => S.gUse === "sleep" || area() > 30 || (area() > 15 && S.gDist === "near");
+function gardenCheck(){
+  const [k, t, n] = gardenPlanning(), C = { bad:["var(--bad)","rgba(239,106,126,.12)"], ok:["var(--good)","rgba(76,195,138,.12)"], mid:["var(--warn)","rgba(224,176,74,.12)"] }[k];
+  return { c:C[0], bg:C[1], t, n: n + (gardenRegs() ? " Building regulations approval is needed too." : "") };
+}
+const GDIST = { near:0.6, mid:1.5, far:3 };
+function drawGardenPlan(){
+  const VW = 620, VH = 500, W = S.gW, D = S.gD, d = GDIST[S.gDist];
+  const s = Math.min((VW - 190) / (W + d), 270 / (D + d), 60), t = Math.max(6, 0.2 * s);
+  const bx = VW - 60, by = VH - 40, x2 = bx - d * s, y2 = by - d * s, x1 = x2 - W * s, y1 = y2 - D * s, cx = (x1 + x2) / 2, dw = S.doorW * s, d1 = cx - dw / 2, d2 = cx + dw / 2;
+  let g = `<rect x="0" y="0" width="${VW}" height="${VH}" fill="#eef3ea"/>`;
+  g += `<rect x="60" y="0" width="${bx - 60}" height="70" fill="#f3f1ec"/><rect x="60" y="62" width="${bx - 60}" height="9" fill="${WALL}"/><text x="${VW/2}" y="38" text-anchor="middle" font-size="12" fill="#62615c" font-family="Manrope,sans-serif" font-weight="700" letter-spacing="2">YOUR HOUSE</text>`;
+  g += `<path d="M60,70 V${by} H${bx} V70" fill="none" stroke="#4f6b47" stroke-width="2.5" stroke-dasharray="9 5"/><text x="${VW/2}" y="${by + 24}" text-anchor="middle" font-size="11" fill="#4f6b47" font-family="Manrope,sans-serif" font-weight="700" letter-spacing="2">GARDEN BOUNDARY</text>`;
+  g += `<text x="${VW/2}" y="112" text-anchor="middle" font-size="11" fill="#4f6b47" font-family="Manrope,sans-serif" font-weight="700" letter-spacing="2">GARDEN</text>`;
+  g += `<rect x="${x1}" y="${y1}" width="${W*s}" height="${D*s}" fill="#fbf8f2"/>`;
+  g += wallH(x1, x2, y1, t, [{a:d1, b:d2}]) + `<rect x="${x1}" y="${y2-t}" width="${W*s}" height="${t}" fill="${WALL}"/><rect x="${x1}" y="${y1}" width="${t}" height="${D*s}" fill="${WALL}"/><rect x="${x2-t}" y="${y1}" width="${t}" height="${D*s}" fill="${WALL}"/>`;
+  if (S.doors === "bifold"){ const n = Math.max(2, Math.round(S.doorW/0.9)); let p = ""; for (let i=0;i<=n;i++) p += `${d1 + i*dw/n},${y1 - (i%2 ? 12 : 0)} `; g += `<polyline points="${p}" fill="none" stroke="${GLASS}" stroke-width="2"/>`; }
+  else if (S.doors === "sliding") g += `<rect x="${d1}" y="${y1}" width="${dw*0.55}" height="${t*0.45}" fill="#d4e6f2" stroke="${GLASS}"/><rect x="${d2-dw*0.55}" y="${y1+t*0.5}" width="${dw*0.55}" height="${t*0.45}" fill="#d4e6f2" stroke="${GLASS}"/>`;
+  else { const r = dw/2; g += `<path d="M${d1},${y1} V${y1-r} A${r},${r} 0 0 1 ${cx},${y1} M${d2},${y1} V${y1-r} A${r},${r} 0 0 0 ${cx},${y1}" fill="none" stroke="${GLASS}" stroke-width="1.4"/>`; }
+  const lv = lightsSel(), glass = (w, h, x) => `<rect x="${x - w*s/2}" y="${y1 + D*s*0.38 - h*s/2}" width="${w*s}" height="${h*s}" fill="#d4e6f2" fill-opacity=".6" stroke="${GLASS}" stroke-dasharray="5 3"/>`;
+  if (lv.startsWith("lantern")) g += glass(Math.min(W*(lv === "lanternL" ? .6 : .42), W-.8), Math.min(D*.4, lv === "lanternL" ? 1.8 : 1.2), cx);
+  else { const n = lightCount(), big = lv.startsWith("L"); for (let i=0;i<n;i++) g += glass(big ? 1.1 : .75, Math.min(big ? 1.3 : .95, D*.42), x1 + (i+1)*W*s/(n+1)); }
+  g += `<text x="${cx}" y="${y1 + D*s*0.74}" text-anchor="middle" font-size="12" font-weight="800" fill="#161616" font-family="Manrope,sans-serif">NEW GARDEN ROOM</text><text x="${cx}" y="${y1 + D*s*0.74 + 15}" text-anchor="middle" font-size="11" fill="#62615c" font-family="IBM Plex Mono">${area().toFixed(1)} m² footprint</text>`;
+  g += dimH(x1, x2, y1 - Math.max(34, S.doors === "french" ? dw/2 + 14 : 0), m(W)) + dimV(x1 - 34, y1, y2, m(D));
+  const lab = { near:"under 1 m", mid:"1 to 2 m", far:"over 2 m" }[S.gDist];
+  g += `<g stroke="${CHERRY}" stroke-width="1.4"><line x1="${x2}" y1="${(y1+y2)/2}" x2="${bx}" y2="${(y1+y2)/2}"/><line x1="${x2}" y1="${(y1+y2)/2-5}" x2="${x2}" y2="${(y1+y2)/2+5}"/><line x1="${bx}" y1="${(y1+y2)/2-5}" x2="${bx}" y2="${(y1+y2)/2+5}"/></g><text transform="translate(${bx+18},${(y1+y2)/2}) rotate(-90)" text-anchor="middle" font-size="12" font-weight="700" fill="${CHERRY}" font-family="IBM Plex Mono,monospace">${lab}</text>`;
+  return `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concept plan of the garden room, ${m(W)} by ${m(D)}, ${lab} from the boundary">${WM("wmP")}${g}${WMRECT("wmP")}</svg>`;
+}
+function drawGardenElev(){
+  const VW = 620, VH = 330, W = S.gW, H = S.gHeight, flat = S.gRoof === "flat", line = "#1d1d1d", gy = 280;
+  const s = Math.min((VW - 190) / W, 215 / Math.max(H, 3), 62), x0 = (VW - W*s)/2 - 10, x1 = x0 + W*s, top = gy - H*s, eave = flat ? top : gy - Math.min(2.4, H - 0.4)*s, lim = gy - 2.5*s;
+  let g = `<rect x="0" y="${gy}" width="${VW}" height="${VH-gy}" fill="#eef3ea"/>`;
+  g += `<rect x="${x0}" y="${eave}" width="${W*s}" height="${gy-eave}" fill="#b98f63" stroke="${line}" stroke-width="1.4"/>`;
+  for (let x = x0 + 9; x < x1 - 2; x += 9) g += `<line x1="${x}" y1="${eave}" x2="${x}" y2="${gy}" stroke="#8f6a45" stroke-width=".7"/>`;
+  g += flat ? `<rect x="${x0-6}" y="${top}" width="${W*s+12}" height="${0.2*s}" fill="#2b2b2b"/>` : `<polygon points="${x0-0.2*s},${eave} ${x1+0.2*s},${eave} ${(x0+x1)/2},${top}" fill="#5f5a57" stroke="${line}"/>`;
+  const dw = S.doorW*s, dh = Math.min(2.05, (gy-eave)/s - 0.25)*s, o = (x0+x1)/2 - dw/2, n = S.doors === "french" ? 2 : S.doors === "sliding" ? Math.max(2, Math.round(S.doorW/2)) : Math.max(2, Math.round(S.doorW/0.9));
+  g += `<rect x="${o}" y="${gy-dh}" width="${dw}" height="${dh}" fill="#d4e6f2" stroke="${line}" stroke-width="1.6"/>`;
+  for (let i=1;i<n;i++) g += `<line x1="${o+i*dw/n}" y1="${gy-dh}" x2="${o+i*dw/n}" y2="${gy}" stroke="${line}" stroke-width="1.3"/>`;
+  if (S.gLed) g += `<line x1="${x0+4}" y1="${eave+0.24*s}" x2="${x1-4}" y2="${eave+0.24*s}" stroke="#ffc861" stroke-width="7" stroke-opacity=".35"/><line x1="${x0+4}" y1="${eave+0.24*s}" x2="${x1-4}" y2="${eave+0.24*s}" stroke="#ffd98a" stroke-width="2.5"/>`;
+  const col = S.gDist === "far" ? "#7a786f" : CHERRY;
+  g += `<line x1="24" y1="${lim}" x2="${VW-24}" y2="${lim}" stroke="${col}" stroke-width="1.2" stroke-dasharray="7 4"/><text x="24" y="${lim - 6}" font-size="11" font-weight="700" fill="${col}" font-family="IBM Plex Mono,monospace">2.5 m</text>`;
+  g += `<line x1="0" y1="${gy}" x2="${VW}" y2="${gy}" stroke="${line}" stroke-width="1.6"/>` + dimV(x1 + 26, top, gy, m(H)) + dimH(o, o+dw, gy + 24, "doors " + m(S.doorW));
+  return `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concept front elevation of the garden room, ${m(H)} high">${WM("wmE")}${g}${WMRECT("wmE")}</svg>`;
+}
 
 function drawPlan(){
   const VW = 620, VH = 640;
@@ -352,6 +414,10 @@ function drawLoftSection(){
 
 const TYPE_NAME = { rear:"rear extension", side:"side extension", wrap:"wrap-around extension" };
 function labels(){
+  if (isGarden()) return [
+    `Build: ${area().toFixed(1)} m² garden room, ${S.gRoof === "flat" ? "flat roof" : "pitched roof"}`,
+    {bifold:"Bi-fold doors", sliding:"Sliding doors", french:"French doors"}[S.doors] + (S.doors === "french" ? "" : ` (${m(S.doorW)})`),
+    lightCount() || lightsSel().startsWith("lantern") ? "Roof glazing" : "", S.gLed ? "LED feature lighting" : "", "Site management", gardenRegs() ? "Drawings and building control" : ""].filter(Boolean);
   if (isLoft()) return [
     `Build: ${L().area.toFixed(0)} m² ${LOFT_NAME[S.loftType]}`, "Steel beams for the new floor", "En-suite shower room",
     `Front rooflights × ${S.frontLights}`, "Scaffold access and site logistics", "Site management",
@@ -393,19 +459,24 @@ function reprice(){
 function render(){
   const maxDoor = applyRules();
   const show = (id, on) => { $(id).style.display = on ? "" : "none"; };
-  document.querySelectorAll("[data-for]").forEach(el => { el.style.display = el.dataset.for === S.project ? "" : "none"; });
-  show("houseDStep", true);
-  show("sideStep", !isLoft() && hasSide());
-  show("extWStep", !isLoft() && S.type === "rear");
-  show("extDStep", !isLoft() && hasRear());
+  document.querySelectorAll("[data-for]").forEach(el => { el.style.display = el.dataset.for.split(" ").includes(S.project) ? "" : "none"; });
+  show("houseDStep", !isGarden());
+  const isExt = S.project === "ext";
+  show("sideStep", isExt && hasSide());
+  show("extWStep", isExt && S.type === "rear");
+  show("extDStep", isExt && hasRear());
   $("ensuite").checked = S.ensuite;
   const g0 = L();
   $("dormerWWrap").style.display = isLoft() && S.loftType === "small" ? "block" : "none";
   $("dormerW").max = g0.inW.toFixed(1); $("dormerW").value = Math.min(S.dormerW, g0.inW); $("o-dormerW").textContent = m(g0.dW);
   $("loftHint").textContent = {small:"A smaller box dormer on the rear slope. Good value if you need one bedroom.", dormer:"Full-width box dormer on the rear slope, set in 300 mm from each side wall. The most popular option in Bristol.", hip:"The sloping hipped end is built up into a straight gable, then a rear dormer goes across. Best on semis and detached houses.", velux:"Rooflights in the existing roof slopes. Cheapest, but you only gain headroom where the roof is high enough."}[S.loftType];
-  $("ctrlTitle").textContent = isLoft() ? "Your loft conversion" : "Your extension";
-  $("moreLabel").textContent = isLoft() ? "More details (optional): en-suite, rooflights, house depth, access" : "More details (optional): exact width, opening, roof, doors, glazing";
+  $("ctrlTitle").textContent = isGarden() ? "Your garden room" : isLoft() ? "Your loft conversion" : "Your extension";
+  $("ctrlLede").textContent = `We've started you with a typical ${isGarden() ? "garden office" : "semi"}. Change what's different, then see your price.`;
+  $("moreLabel").textContent = isGarden() ? "More details (optional): doors, glazing, LED lighting, access" : isLoft() ? "More details (optional): en-suite, rooflights, house depth, access" : "More details (optional): exact width, opening, roof, doors, glazing";
   $("cap1").textContent = isLoft() ? "Section" : "Plan"; $("tab1").textContent = isLoft() ? "Section" : "Plan";
+  $("cap2").textContent = $("tab2").textContent = isGarden() ? "Front elevation" : "Rear elevation";
+  ["gW","gD","gHeight"].forEach(k => { $(k).value = S[k]; $("o-" + k).textContent = m(S[k]); });
+  $("gLed").checked = S.gLed;
   $("houseW").value = S.houseW; $("o-houseW").textContent = m(S.houseW);
   $("houseD").value = S.houseD; $("o-houseD").textContent = m(S.houseD);
   $("sideW").value = S.sideW; $("o-sideW").textContent = m(S.sideW);
@@ -420,8 +491,8 @@ function render(){
     const k = seg.dataset.key;
     seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(S[k]) === b.dataset.v));
   });
-  $("flatLightsSeg").style.display = S.roof === "flat" ? "flex" : "none";
-  $("pitchLightsSeg").style.display = S.roof === "flat" ? "none" : "flex";
+  $("flatLightsSeg").style.display = flatRoof() ? "flex" : "none";
+  $("pitchLightsSeg").style.display = flatRoof() ? "none" : "flex";
   $("openWWrap").style.display = S.existingOpening === "widen" ? "block" : "none";
   $("openW").max = openMax().toFixed(1); $("openW").value = S.openW; $("o-openW").textContent = m(S.openW);
   const wallName = S.type === "side" ? "side wall" : "back wall";
@@ -430,10 +501,10 @@ function render(){
     widen: `Part of the ${wallName} comes out. A steel beam carries the house above.`,
     full: `The ${wallName} is opened up (${m(openMax())}) with a steel beam and piers at each end.`
   }[S.existingOpening];
-  document.querySelector(".titleblock span").textContent = isLoft() ? `Cherry Design & Build · Concept L-01 · ${LOFT_NAME[S.loftType]}` : `Cherry Design & Build · Concept C-01 · ${dbl() ? "Two-storey" : "Single-storey"} ${TYPE_NAME[S.type]}`;
+  document.querySelector(".titleblock span").textContent = isGarden() ? "Cherry Design & Build · Concept G-01 · Garden room" : isLoft() ? `Cherry Design & Build · Concept L-01 · ${LOFT_NAME[S.loftType]}` : `Cherry Design & Build · Concept C-01 · ${dbl() ? "Two-storey" : "Single-storey"} ${TYPE_NAME[S.type]}`;
 
-  $("plan").innerHTML = isLoft() ? drawLoftSection() : drawPlan();
-  $("elev").innerHTML = isLoft() ? drawLoftElev() : drawElev();
+  $("plan").innerHTML = isGarden() ? drawGardenPlan() : isLoft() ? drawLoftSection() : drawPlan();
+  $("elev").innerHTML = isGarden() ? drawGardenElev() : isLoft() ? drawLoftElev() : drawElev();
 
   const p = planning();
   $("pd").style.background = p.bg; $("pd").querySelector(".dot").style.background = p.c;
@@ -444,9 +515,9 @@ function render(){
   let html;
   if (quote && quote.lines && quote.lines.length){
     html = quote.lines.map(l=>`<tr><td>${esc(l.label)}${l.badge ? `<span class="badge">${esc(l.badge)}</span>` : ""}</td><td>${fmt(l.amount)}</td></tr>`).join("");
-    html = `<tr class="total"><td colspan="2" class="sum">Estimated budget${quote.ref ? ` <small>· ref ${esc(quote.ref)}</small>` : ""}<span class="amt">${fmt(quote.low)} – ${fmt(quote.high)} <small>+ VAT if applicable</small></span><span class="estnote">Guide price for the basic build. Full quote after a site survey.</span><details class="estmore"><summary>What's not included?</summary>Kitchen, tiles, flooring, underfloor heating, decoration, and extra groundworks or difficult access. A finished job costs more.</details></td></tr>` + html;
+    html = `<tr class="total"><td colspan="2" class="sum">Estimated budget${quote.ref ? ` <small>· ref ${esc(quote.ref)}</small>` : ""}<span class="amt">${fmt(quote.low)} – ${fmt(quote.high)} <small>+ VAT if applicable</small></span><span class="estnote">Guide price for the basic build. Full quote after a site survey.</span><details class="estmore"><summary>What's not included?</summary>${esc((quote.notIncluded || "")[0]?.toUpperCase() + (quote.notIncluded || "").slice(1))}. A finished job costs more.</details></td></tr>` + html;
   } else {
-    html = labels().map((l,i)=>`<tr><td>${esc(l)}${i === 5 ? `<span class="badge">SMSTS</span>` : ""}</td><td>£ ••,•••</td></tr>`).join("");
+    html = labels().map((l,i)=>`<tr><td>${esc(l)}${l === "Site management" ? `<span class="badge">SMSTS</span>` : ""}</td><td>£ ••,•••</td></tr>`).join("");
     html += `<tr class="total"><td>Estimated budget</td><td>£ ••,••• – £ ••,•••</td></tr>`;
   }
   $("priceTable").innerHTML = html;
@@ -461,14 +532,14 @@ function nextSteps(){
   const house = S.houseType === "semi" ? "semi-detached" : S.houseType;
   const area = quote.area ? `, about ${Number(quote.area).toFixed(0)} m²` : "";
   $("waNext").href = "https://wa.me/447488557750?text=" + encodeURIComponent(
-    `Hi Russ, I've just priced a ${quote.description} on your website${ref}.\n${house[0].toUpperCase() + house.slice(1)} house${area}.\nEstimate: ${fmt(quote.low)} to ${fmt(quote.high)} + VAT if applicable.\nCan we talk it through?`);
-  $("bookNext").href = `/contact/?project=${isLoft() ? "loft" : "ext"}${quote.ref ? `&est=${encodeURIComponent(quote.ref)}` : ""}#cform`;
+    `Hi Russ, I've just priced a ${quote.description} on your website${ref}.\n${isGarden() ? `${m(S.gW)} x ${m(S.gD)}` : `${house[0].toUpperCase() + house.slice(1)} house`}${area}.\nEstimate: ${fmt(quote.low)} to ${fmt(quote.high)} + VAT if applicable.\nCan we talk it through?`);
+  $("bookNext").href = `/contact/?project=${isGarden() ? "garden" : isLoft() ? "loft" : "ext"}${quote.ref ? `&est=${encodeURIComponent(quote.ref)}` : ""}#cform`;
 }
 
 function summary(){
   if (!quote) return "";
-  return [`Cherry Design & Build: ${isLoft() ? "loft conversion" : "extension"} estimate${quote.ref ? " · ref " + quote.ref : ""}`,
-    `${quote.description}, ${S.houseType === "semi" ? "semi-detached" : S.houseType} house`,
+  return [`Cherry Design & Build: ${isGarden() ? "garden room" : isLoft() ? "loft conversion" : "extension"} estimate${quote.ref ? " · ref " + quote.ref : ""}`,
+    isGarden() ? `${m(S.gW)} x ${m(S.gD)}, ${m(S.gHeight)} high` : `${quote.description}, ${S.houseType === "semi" ? "semi-detached" : S.houseType} house`,
     "", ...quote.lines.filter(l=>l.amount > 0).map(l=>`${l.label}: ${fmt(l.amount)}`),
     `Estimated budget: ${fmt(quote.low)} – ${fmt(quote.high)} + VAT if applicable`, `Planning: ${quote.planning}`, "", "Guide price for the basic build. Full quote after a site survey.", "Cherry Design & Build · 07488 557750"].join("\n");
 }
@@ -496,9 +567,10 @@ document.querySelectorAll(".seg[data-key]").forEach(seg=>{
   });
 });
 $("ensuite").addEventListener("change", e=>{ S.ensuite = e.target.checked; render(); });
-[["dormerW","dormerW"],["houseW","houseW"],["houseD","houseD"],["sideW","sideW"],["sideD","sideD"],["extW","extW"],["extD","extD"],["doorW","doorW"],["openW","openW"]]
+[["gW","gW"],["gD","gD"],["gHeight","gHeight"],["dormerW","dormerW"],["houseW","houseW"],["houseD","houseD"],["sideW","sideW"],["sideD","sideD"],["extW","extW"],["extD","extD"],["doorW","doorW"],["openW","openW"]]
   .forEach(([id,k]) => $(id).addEventListener("input", e=>{ S[k] = +e.target.value; render(); }));
 $("fullW").addEventListener("change", e=>{ S.fullW = e.target.checked; render(); });
+$("gLed").addEventListener("change", e=>{ S.gLed = e.target.checked; render(); });
 $("conservation").addEventListener("change", e=>{ S.conservation = e.target.checked; render(); });
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click", ()=>{
   document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed", x === b));

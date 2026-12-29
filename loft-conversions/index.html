@@ -9,8 +9,8 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Cherry Design &amp; Build">
 <meta property="og:title" content="Loft Conversions Bristol | Cherry Design &amp; Build"><meta property="og:description" content="Loft conversions in Bristol: small dormers, full rear dormers, hip-to-gable and rooflight lofts. See your loft drawn in section and get an instant budget price."><meta property="og:image" content="https://cherrydesignandbuild.co.uk/assets/projects/falcondale-road/after-dusk.jpg?v=20261202"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://cherrydesignandbuild.co.uk/loft-conversions/"><meta property="og:locale" content="en_GB">
 <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
-<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts.css?v=1798510172">
-<link rel="stylesheet" href="/assets/style.css?v=1798510172">
+<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts.css?v=1798563556">
+<link rel="stylesheet" href="/assets/style.css?v=1798563556">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "HomeAndConstructionBusiness", "@id": "https://cherrydesignandbuild.co.uk/#business", "name": "Cherry Design & Build", "alternateName": "Cherry CPS", "url": "https://cherrydesignandbuild.co.uk/", "telephone": "+447488557750", "email": "russ@cherrycps.com", "foundingDate": "2016", "image": "https://cherrydesignandbuild.co.uk/assets/icon.svg", "address": {"@type": "PostalAddress", "addressLocality": "Bristol", "addressRegion": "Bristol", "addressCountry": "GB"}, "areaServed": [{"@type": "City", "name": "Bristol"}, {"@type": "AdministrativeArea", "name": "South Gloucestershire"}]}, {"@type": "Service", "name": "Loft conversions in Bristol", "serviceType": "Loft conversions", "provider": {"@id": "https://cherrydesignandbuild.co.uk/#business"}, "areaServed": {"@type": "City", "name": "Bristol"}, "url": "https://cherrydesignandbuild.co.uk/loft-conversions/"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long does a loft conversion take?", "acceptedAnswer": {"@type": "Answer", "text": "Most dormer lofts take 7 to 9 weeks on site, and hip-to-gable lofts 8 to 12 weeks. Most of the work happens from scaffolding until the new stairs go in."}}, {"@type": "Question", "name": "Is my loft suitable?", "acceptedAnswer": {"@type": "Answer", "text": "As a guide, you need around 2.2 m from the top of the ceiling joists to the underside of the ridge. We check this at the free site visit."}}, {"@type": "Question", "name": "Do I need steel beams for a loft?", "acceptedAnswer": {"@type": "Answer", "text": "Almost always. The existing ceiling joists are not designed to be a floor, so steel beams and new joists carry the new room."}}, {"@type": "Question", "name": "Do I need building regulations for a loft?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every loft conversion needs building regulations approval for structure, fire safety, stairs and insulation."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cherrydesignandbuild.co.uk/"}, {"@type": "ListItem", "position": 2, "name": "Loft conversions", "item": "https://cherrydesignandbuild.co.uk/loft-conversions/"}]}]}</script>
 </head>
 <body data-project="loft">
@@ -35,6 +35,44 @@
       <div class="seg" data-key="project">
         <button type="button" data-v="ext">Extension</button>
         <button type="button" data-v="loft">Loft conversion</button>
+        <button type="button" data-v="garden">Garden room</button>
+      </div>
+    </div>
+
+    <div class="step" data-for="garden">
+      <div class="title">What will you use it for?</div>
+      <div class="seg" data-key="gUse">
+        <button type="button" data-v="office">Office</button>
+        <button type="button" data-v="gym">Gym</button>
+        <button type="button" data-v="studio">Studio or hobby room</button>
+        <button type="button" data-v="sleep">Guest room or annexe</button>
+      </div>
+    </div>
+
+    <div class="step" data-for="garden">
+      <label class="title" for="gW">Width <output id="o-gW"></output></label>
+      <input type="range" id="gW" min="2.5" max="10" step="0.1">
+      <label class="title" for="gD" style="margin-top:14px">Depth <output id="o-gD"></output></label>
+      <input type="range" id="gD" min="2" max="6" step="0.1">
+    </div>
+
+    <div class="step" data-for="garden">
+      <div class="title">Roof</div>
+      <div class="seg" data-key="gRoof">
+        <button type="button" data-v="flat">Flat roof</button>
+        <button type="button" data-v="dual">Pitched roof</button>
+      </div>
+      <label class="title" for="gHeight" style="margin-top:14px">Overall height <output id="o-gHeight"></output></label>
+      <input type="range" id="gHeight" min="2.2" max="4.5" step="0.1">
+      <div class="hint">Over 2.5 m can bring in planning rules.</div>
+    </div>
+
+    <div class="step" data-for="garden">
+      <div class="title">Distance to the nearest boundary</div>
+      <div class="seg" data-key="gDist">
+        <button type="button" data-v="near">Under 1 m</button>
+        <button type="button" data-v="mid">1 to 2 m</button>
+        <button type="button" data-v="far">Over 2 m</button>
       </div>
     </div>
 
@@ -62,7 +100,7 @@
       </div>
     </div>
 
-    <div class="step">
+    <div class="step" data-for="ext loft">
       <div class="title">House type</div>
       <div class="seg" data-key="houseType">
         <button type="button" data-v="terraced">Terraced</button>
@@ -71,7 +109,7 @@
       </div>
     </div>
 
-    <div class="step">
+    <div class="step" data-for="ext loft">
       <label class="title" for="houseW">Width of your house <output id="o-houseW"></output></label>
       <input type="range" id="houseW" min="4" max="10" step="0.1">
       <div class="hint">Measure across the back of the house, outside wall to outside wall.</div>
@@ -146,7 +184,7 @@
       </div>
     </div>
 
-    <div class="step" data-for="ext">
+    <div class="step" data-for="ext garden">
       <div class="title">Garden doors</div>
       <div class="seg" data-key="doors">
         <button type="button" data-v="bifold">Bi-fold</button>
@@ -159,7 +197,13 @@
       </div>
     </div>
 
-    <div class="step" data-for="ext">
+    <div class="step" data-for="garden">
+      <div class="title">Lighting</div>
+      <label class="check"><input type="checkbox" id="gLed"> Add LED feature lighting</label>
+      <div class="hint">LED strips under the roof edge. Standard ceiling lights are included.</div>
+    </div>
+
+    <div class="step" data-for="ext garden">
       <div class="title">Roof glazing</div>
       <div class="seg" data-key="flatLights" id="flatLightsSeg">
         <button type="button" data-v="0">None</button>
@@ -204,11 +248,11 @@
     <section class="panel drawing" aria-label="Live concept drawing">
       <div class="tabs">
         <button type="button" data-tab="plan" aria-pressed="true" id="tab1">Plan</button>
-        <button type="button" data-tab="elev" aria-pressed="false">Rear elevation</button>
+        <button type="button" data-tab="elev" aria-pressed="false" id="tab2">Rear elevation</button>
       </div>
       <div class="views">
         <div class="view" id="v-plan"><div class="cap"><span id="cap1">Plan</span><span>Concept · not to scale</span></div><div id="plan"></div></div>
-        <div class="view" id="v-elev"><div class="cap"><span>Rear elevation</span><span>Concept · not to scale</span></div><div id="elev"></div></div>
+        <div class="view" id="v-elev"><div class="cap"><span id="cap2">Rear elevation</span><span>Concept · not to scale</span></div><div id="elev"></div></div>
       </div>
       <div class="pd" id="pd"><span class="dot"></span><div><span id="pdText"></span><small id="pdNote"></small></div></div>
       <div class="titleblock"><span>Cherry Design &amp; Build · Concept C-01 · Single-storey rear extension</span><span id="tbArea"></span></div>
@@ -284,9 +328,9 @@
   <nav class="flinks" aria-label="Areas"><a href="/areas/westbury-on-trym/">Westbury-on-Trym</a><a href="/areas/henleaze/">Henleaze</a><a href="/areas/redland/">Redland</a><a href="/areas/bishopston/">Bishopston</a><a href="/areas/horfield/">Horfield</a><a href="/areas/staple-hill/">Staple Hill</a></nav>
   <p class="useful"><a href="/planning-design/#track">Track your planning application</a> · <a href="https://interactive.planningportal.co.uk/" target="_blank" rel="noopener">Planning Portal</a> · <a href="https://www.nhbc.co.uk/builders/products-and-services/techzone/nhbc-standards" target="_blank" rel="noopener">NHBC Standards</a> · <a href="https://www.howdens.com/kitchens" target="_blank" rel="noopener">Howdens Kitchens</a></p>
 </div><p class="legal">© 2026 Cherry Design &amp; Build · Bristol · Estimates exclude VAT and are confirmed in writing after a site visit. · <a href="/privacy/">Privacy policy</a></p></footer>
-<script src="/assets/app.js?v=1798510172" defer></script>
-<script src="/assets/reveal.js?v=1798510172" defer></script>
-<script src="/assets/toast.js?v=1798510172" defer></script>
-<script src="/assets/glow.js?v=1798510172" defer></script>
+<script src="/assets/app.js?v=1798563556" defer></script>
+<script src="/assets/reveal.js?v=1798563556" defer></script>
+<script src="/assets/toast.js?v=1798563556" defer></script>
+<script src="/assets/glow.js?v=1798563556" defer></script>
 </body>
 </html>
