@@ -927,3 +927,56 @@ body.loop-on .bgfix .bgl{opacity:1}
   .media-band .mb-grid{grid-template-columns:1fr}
   .media-band .mb-reel{max-width:320px;margin:0 auto;width:100%}
 }
+
+/* ===== Calculator: fewer steps, price button in reach, form with errors beside the field (28 Dec 2026) ===== */
+.stepno{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.steplede{margin:-6px 0 16px}
+#priceTitle:focus{outline:none}
+.calc-form #calc .drawing{position:static}
+.unlocked table.price tr.total td{padding:0 0 14px;border-bottom:1px solid var(--line)}
+.pricebar{margin-top:18px}
+#priceNow{margin-top:0}
+#priceNow,.gate .btn{background:linear-gradient(160deg,rgba(26,154,142,.9),rgba(0,105,96,.9));color:#fff;border-color:rgba(26,154,142,.9)}
+.gate label{align-content:start}
+.gate label.consent{min-height:44px;align-items:center;cursor:pointer}
+.gate label.consent input{flex:none;width:24px;height:24px;min-height:24px;margin:0;padding:0;accent-color:var(--teal)}
+.gate input[aria-invalid=true]{border-color:var(--bad)}
+.ferrmsg{color:var(--bad);font-size:13px;font-weight:600}
+.ferrmsg:empty{display:none}
+.gate .gateerr{color:var(--bad);margin:8px 0 0;font-weight:600}
+.gate .gateerr:empty{display:none}
+.gate .gatefoot{margin:12px 0 0;font-size:13px}
+.next .btn.wa-btn{background:linear-gradient(160deg,rgba(37,190,100,.95),rgba(20,130,65,.95));border-color:rgba(255,255,255,.3);color:#fff}
+.price .total small{font-weight:500;color:var(--muted);font-size:13px}
+table.price .total td.sum{text-align:left;font-family:inherit;padding-left:0;white-space:normal;font-size:15px}
+.price .total .amt{display:block;margin-top:2px;font-size:clamp(23px,6.6vw,30px);font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+@media (max-width:980px){
+  .pricebar{position:sticky;bottom:10px;z-index:7;margin:18px -6px 0;padding:6px;border-radius:999px;background:rgba(12,12,12,.9);border:1px solid rgba(255,255,255,.12)}
+  .locked .price tr:not(.total){display:none}
+  .calc-on .wa,.calc-on .cbot-btn,.other-on .wa,.other-on .cbot-btn{opacity:0;pointer-events:none;visibility:hidden}
+  .calc-on .mbar.on,.other-on .mbar.on{transform:translateY(120%);visibility:hidden}
+  .next .btn{flex-basis:100%}
+}
+
+/* ===== "Something else" form on the home page, shorter contact form (28 Dec 2026) ===== */
+.pick{grid-template-columns:repeat(3,minmax(0,280px))}
+.ptile{text-decoration:none;text-align:center;align-content:start}
+.ptile.on{border-color:var(--teal);background:rgba(0,115,106,.1)}
+.otherwrap{max-width:720px;margin:28px auto 0;padding:0 16px 40px}
+.pills{border:0;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pills legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.cform .pills label{display:block;margin:0;position:relative;color:var(--ink);cursor:pointer}
+.cform .pills input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.pills label span{display:grid;place-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--glass-line);border-radius:999px;font-size:14px;font-weight:500}
+.pills input:checked+span{background:rgba(26,154,142,.18);border-color:var(--teal);color:#fff}
+.pills input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
+.pills .ferrmsg{flex-basis:100%}
+.cform input[aria-invalid=true]{border-color:var(--bad)}
+.cform .gateerr{margin:0 0 8px;color:var(--bad);font-weight:600}
+.cform .gateerr:empty{display:none}
+.cform select option{color:#111}
+.cform .btn,.phero .btn.wa-btn{color:#fff}
+.phero .ctas .btn.wa-btn{background:linear-gradient(160deg,rgba(37,190,100,.95),rgba(20,130,65,.95));border-color:rgba(255,255,255,.3)}
+@media (max-width:760px){.pick{grid-template-columns:1fr 1fr}.ptile-other{grid-column:1/-1;padding:16px 12px}}
+/* the scroll-in effect adds class "in", which is also the page-width class: keep the step cards' own spacing */
+.steps li.in{padding:16px 18px 16px 56px;margin:0;max-width:none}

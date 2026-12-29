@@ -124,12 +124,19 @@ async function notify(env, subject, rows, extraHtml = "") {
 async function emailCustomer(env, to, subject, inner) {
   if (env.CUSTOMER_EMAILS !== "on" || !env.RESEND_API_KEY || !(env.CUSTOMER_FROM || env.NOTIFY_FROM) || !EMAIL.test(to || "")) return false;
   const site = (env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, "");
+  const button = (href, text, bg) => `<a href="${esc(href)}" style="display:block;background:${bg};color:#ffffff;padding:14px 20px;border-radius:999px;text-decoration:none;font-weight:700;text-align:center;margin:0 0 10px">${text}</a>`;
   const book = env.BOOKING_URL
-    ? `<p style="margin:22px 0"><a href="${esc(env.BOOKING_URL)}" style="background:#111;color:#fff;padding:13px 20px;border-radius:999px;text-decoration:none;font-weight:700">Book a quick call</a></p><p style="color:#666;font-size:13px">A 15-minute phone call to talk through your project. If it suits, we then arrange a free site visit.</p>`
-    : `<p>We'll call you within one working day. If you'd rather call us, ring <a href="tel:+447488557750">${PHONE}</a>.</p>`;
-  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#111;max-width:560px">${inner}${book}
-<p style="margin-top:26px">Russ<br>Cherry Design &amp; Build<br><a href="tel:+447488557750">${PHONE}</a> · <a href="${site}">${site.replace(/^https?:\/\//, "")}</a></p>
-<p style="color:#999;font-size:12px;margin-top:22px">You're getting this because you asked for a price or got in touch on our website. We only use your details to reply to your enquiry. <a href="${site}/privacy/" style="color:#999">Privacy policy</a></p></div>`;
+    ? `<div style="margin:22px 0 0">${button(env.BOOKING_URL, "Book a free 15-minute call", "#00736A")}</div>`
+    : `<div style="margin:22px 0 0">${button("tel:+447488557750", `Call Russ on ${PHONE}`, "#00736A")}</div>`;
+  const html = `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#f3f2ee">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f2ee"><tr><td align="center" style="padding:20px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px"><tr><td style="padding:26px 22px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;color:#161616">
+<p style="margin:0 0 20px;padding:0 0 14px;border-bottom:3px solid #00736A;font-size:18px;font-weight:700">Cherry Design &amp; Build</p>
+${inner}${book}
+<p style="margin:22px 0 0">Russ<br>Cherry Design &amp; Build<br><a href="tel:+447488557750" style="color:#00736A">${PHONE}</a> · <a href="https://wa.me/447488557750" style="color:#00736A">WhatsApp</a> · <a href="${site}" style="color:#00736A">${site.replace(/^https?:\/\//, "")}</a></p>
+<p style="margin:22px 0 0;padding:14px 0 0;border-top:1px solid #e4e2db;color:#6b6963;font-size:13px">You're getting this because you asked for a price or got in touch on our website. We only use your details to reply to your enquiry. <a href="${site}/privacy/" style="color:#6b6963">Privacy policy</a></p>
+</td></tr></table></td></tr></table></body></html>`;
   try {
     const res = await fetch(env.RESEND_URL || "https://api.resend.com/emails", {
       method: "POST",
@@ -229,14 +236,16 @@ async function handleEstimate(request, env, ctx) {
     });
     emailNew(proj[0].ref);
     const first = contact.name.split(/\s+/)[0];
+    const row = (k, v) => `<tr><td style="padding:7px 12px 7px 0;color:#6b6963;border-top:1px solid #e4e2db;vertical-align:top">${k}</td><td style="padding:7px 0;border-top:1px solid #e4e2db;text-align:right">${v}</td></tr>`;
     ctx.waitUntil(emailCustomer(env, contact.email, `Your ${est.description} estimate (${proj[0].ref})`,
-      `<p>Hi ${esc(first)},</p><p>Thanks for designing your ${esc(est.description)} with us. Here's what you priced:</p>
-<table style="border-collapse:collapse;margin:8px 0 4px"><tr><td style="padding:4px 14px 4px 0;color:#666">Reference</td><td><b>${esc(proj[0].ref)}</b></td></tr>
-<tr><td style="padding:4px 14px 4px 0;color:#666">Estimate</td><td><b>${gbp(est.low)} to ${gbp(est.high)}</b> + VAT</td></tr>
-${est.area ? `<tr><td style="padding:4px 14px 4px 0;color:#666">Size</td><td>${Number(est.area).toFixed(1)} m²</td></tr>` : ""}
-${est.planning ? `<tr><td style="padding:4px 14px 4px 0;color:#666">Planning</td><td>${esc(est.planning)}</td></tr>` : ""}</table>
-<p style="color:#666;font-size:13px">This is a guide price from your design. We confirm it in writing after a site visit, once we've seen the house, access and ground.</p>
-<p>The next step is a quick call so we can understand what you want and whether it's a good fit.</p>`)
+      `<p style="margin:0 0 14px">Hi ${esc(first)},</p><p style="margin:0 0 16px">Here's the estimate for the ${esc(est.description)} you designed on our website.</p>
+<p style="margin:0;color:#6b6963;font-size:14px">Estimated total</p>
+<p style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700">${gbp(est.low)} to ${gbp(est.high)} <span style="font-size:15px;white-space:nowrap">+ VAT</span></p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${row("Reference", esc(proj[0].ref))}${est.area ? row("Size", `about ${Number(est.area).toFixed(1)} m²`) : ""}${est.planning ? row("Planning", esc(est.planning)) : ""}</table>
+<h3 style="margin:22px 0 6px;font-size:16px">What's in it</h3>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${est.lines.filter(l => l.amount > 0).map(l => row(esc(l.label), gbp(l.amount))).join("")}</table>
+<p style="margin:16px 0 0;padding:12px 14px;background:#f3f2ee;border-radius:10px;font-size:14px"><b>This is an estimate, not a quote.</b> Kitchen, flooring and decoration aren't included. Russ gives you a written quote once he's seen the house and the design is agreed.</p>
+<p style="margin:16px 0 0">Russ will call you within one working day to talk it through. If you'd rather not wait, use the button below or reply to this email.</p>`)
       .then(sent => sent ? store.call(`projects?ref=eq.${encodeURIComponent(proj[0].ref)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ customer_emailed_at: new Date().toISOString() }) }).catch(() => {}) : null));
     return json(200, { ...reply, ref: proj[0].ref, saved: true });
   } catch (e) {
@@ -256,6 +265,8 @@ ${est.planning ? `<tr><td style="padding:4px 14px 4px 0;color:#666">Planning</td
 
 /* ---------- POST /api/enquiry ----------
    Accepts JSON (from our scripts) or a normal form post (contact page works even without JavaScript). */
+const PROJECT_TEXT = { "Extension": "your extension", "Loft conversion": "your loft conversion", "Garage conversion": "your garage conversion", "Garden room": "your garden room",
+  "Refurbishment": "your refurbishment", "New build": "your new build", "Repairs or small job": "your repairs", "Planning drawings / Principal Designer": "planning drawings", "HMO or development": "your development" };
 async function handleEnquiry(request, env, ctx) {
   const type = request.headers.get("Content-Type") || "";
   const isForm = !type.includes("application/json");
@@ -272,18 +283,31 @@ async function handleEnquiry(request, env, ctx) {
   if (clean(b.company, 200)) return done(true);   // honeypot
 
   const form = clean(b["form-name"] || b.form || "contact", 40);
+  // one "Phone or email" box: work out which it is
+  const either = clean(b.contact, 200);
+  if (either) {
+    if (either.includes("@")) b.email = b.email || either;
+    else {
+      const n = either.replace(/\D/g, "").length;
+      if (n < 10 || n > 13) return done(false, "Please give a phone number or an email address.");
+      b.phone = b.phone || either;
+    }
+  }
+  const timing = clean(b.timing, 40);   // no column of its own in the database: kept as the first line of the message
   const e = {
     form,
     name: clean(b.name, 100), phone: clean(b.phone, 30), email: clean(b.email, 200).toLowerCase(),
     postcode: clean(b.postcode, 10).toUpperCase(), project: clean(b.project, 100),
-    message: cleanText(b.message, 4000), estimate: cleanText(b.estimate, 4000), page: clean(b.page, 100),
+    message: cleanText((timing ? `Wants to start: ${timing}\n` : "") + (b.message == null ? "" : b.message), 4000), estimate: cleanText(b.estimate, 4000), page: clean(b.page, 100),
     consent: b.consent === true || b.consent === "on" || b.consent === "true"
   };
   if (!e.name || (!e.phone && !e.email)) return done(false, "Please give your name and a phone number or email.");
   if (e.email && !EMAIL.test(e.email)) return done(false, "Please check your email address.");
 
-  const rows = [["Form", form === "estimate" ? "Calculator (backup copy)" : form === "chat" ? "Website chat" : "Contact page"], ["Name", e.name], ["Phone", e.phone],
-    ["Email", e.email], ["Postcode", e.postcode], ["Project", e.project], ["Message", e.message], ["Estimate", e.estimate], ["Page", e.page]];
+  const rows = [["Form", form === "estimate" ? "Calculator (backup copy)" : form === "chat" ? "Website chat" : e.page === "/#price-other" ? "Home page, Something else" : "Contact page"]];
+  // the three things Russ needs to judge a job come first
+  rows.unshift(["Project", e.project], ["Postcode", e.postcode], ["Wants to start", timing]);
+  rows.push(["Name", e.name], ["Phone", e.phone], ["Email", e.email], ["Message", cleanText(b.message, 4000)], ["Estimate", e.estimate], ["Page", e.page]);
 
   // the calculator's backup copy: the estimate itself is already saved and emailed by /api/estimate,
   // so only email this one when it carries a server error (price not sent)
@@ -304,11 +328,11 @@ async function handleEnquiry(request, env, ctx) {
   if (!isBackup && e.email && !spam) {
     const first = e.name.split(/\s+/)[0];
     ctx.waitUntil(emailCustomer(env, e.email, "Thanks for getting in touch with Cherry Design & Build",
-      `<p>Hi ${esc(first)},</p><p>Thanks for your enquiry${e.project ? ` about your ${esc(e.project.toLowerCase())}` : ""}. We've got your details and Russ will be in touch within one working day.</p>
-<p>Want a rough price in the meantime? Our <a href="${esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""))}/#price">online calculator</a> designs and prices an extension or loft in about 30 seconds.</p>`));
+      `<p style="margin:0 0 14px">Hi ${esc(first)},</p><p style="margin:0 0 14px">Thanks for getting in touch${e.project && !/^(Something else|Not sure yet|Speak to a previous client)$/.test(e.project) ? ` about ${esc(PROJECT_TEXT[e.project] || "your project")}` : ""}. We've got your details and Russ will get back to you within one working day.</p>
+${/^(Extension|Loft conversion)$/.test(e.project) ? `<p style="margin:0">Want a rough price in the meantime? Our <a href="${esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""))}/#price-${e.project === "Extension" ? "ext" : "loft"}" style="color:#00736A">online calculator</a> draws and prices your ${e.project.toLowerCase()} on screen.</p>` : ""}`));
   }
   if (!isBackup || priceFailed || !saved) {
-    const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `${spam ? "[Likely spam] " : ""}${form === "chat" ? "New chat lead" : "New enquiry"}: ${e.name}${e.project ? `, ${e.project}` : ""}`;
+    const subject = isBackup ? `Calculator lead (price failed, call them): ${e.name}` : `${spam ? "[Likely spam] " : ""}${form === "chat" ? "New chat lead" : "New enquiry"}: ${e.name}${e.project ? `, ${e.project}` : ""}${e.postcode ? `, ${e.postcode}` : ""}`;
     const sent = notify(env, subject, rows);
     ctx.waitUntil(sent);
     // nothing saved and nothing configured to email: tell the customer to ring rather than pretend
@@ -332,9 +356,10 @@ async function keepAlive(env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    // one address for Google: www. goes permanently to the main domain
-    if (url.hostname === "www.cherrydesignandbuild.co.uk") {
+    // one address for Google: www. and plain http go permanently to https on the main domain
+    if (url.hostname === "www.cherrydesignandbuild.co.uk" || (url.hostname === "cherrydesignandbuild.co.uk" && url.protocol === "http:")) {
       url.hostname = "cherrydesignandbuild.co.uk";
+      url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
     const path = url.pathname.replace(/\/+$/, "");

@@ -9,8 +9,8 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Cherry Design &amp; Build">
 <meta property="og:title" content="House Extensions Bristol | Cherry Design &amp; Build"><meta property="og:description" content="Rear, side and wrap-around house extensions in Bristol, single or two storey. Design yours online with a live drawing, planning check and instant budget price."><meta property="og:image" content="https://cherrydesignandbuild.co.uk/assets/projects/falcondale-road/after-dusk.jpg?v=20261202"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://cherrydesignandbuild.co.uk/extensions/"><meta property="og:locale" content="en_GB">
 <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
-<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts.css?v=1796207108">
-<link rel="stylesheet" href="/assets/style.css?v=1798471785">
+<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts.css?v=1798494511">
+<link rel="stylesheet" href="/assets/style.css?v=1798494511">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "HomeAndConstructionBusiness", "@id": "https://cherrydesignandbuild.co.uk/#business", "name": "Cherry Design & Build", "alternateName": "Cherry CPS", "url": "https://cherrydesignandbuild.co.uk/", "telephone": "+447488557750", "email": "russ@cherrycps.com", "foundingDate": "2016", "image": "https://cherrydesignandbuild.co.uk/assets/icon.svg", "address": {"@type": "PostalAddress", "addressLocality": "Bristol", "addressRegion": "Bristol", "addressCountry": "GB"}, "areaServed": [{"@type": "City", "name": "Bristol"}, {"@type": "AdministrativeArea", "name": "South Gloucestershire"}]}, {"@type": "Service", "name": "House extensions in Bristol", "serviceType": "House extensions", "provider": {"@id": "https://cherrydesignandbuild.co.uk/#business"}, "areaServed": {"@type": "City", "name": "Bristol"}, "url": "https://cherrydesignandbuild.co.uk/extensions/"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long does a single-storey extension take to build?", "acceptedAnswer": {"@type": "Answer", "text": "Most single-storey rear extensions take 10 to 14 weeks on site, after 4 to 8 weeks for drawings, approvals and party wall notices."}}, {"@type": "Question", "name": "Why is the extension 300 mm in from the side walls?", "acceptedAnswer": {"@type": "Answer", "text": "Setting the extension in from each side keeps the new walls, foundations and gutters on your side of the boundary and avoids awkward junctions with the existing corners."}}, {"@type": "Question", "name": "Can I stay at home during the build?", "acceptedAnswer": {"@type": "Answer", "text": "Usually, yes. We plan a temporary kitchen with you for the weeks when the back wall is opened up."}}, {"@type": "Question", "name": "Do I need a party wall agreement?", "acceptedAnswer": {"@type": "Answer", "text": "If you build on or near a shared wall, cut into it for a steel beam or dig close to a neighbour's foundations, the Party Wall etc. Act 1996 applies. We serve the notices for you."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cherrydesignandbuild.co.uk/"}, {"@type": "ListItem", "position": 2, "name": "Extensions", "item": "https://cherrydesignandbuild.co.uk/extensions/"}]}]}</script>
 </head>
 <body data-project="ext">
@@ -26,7 +26,9 @@
   <div class="ctas"><a class="btn" href="#calc">Price my project</a><a class="btn ghost" href="tel:+447488557750">Call 07488 557750</a></div></div></section>
 <section class="band calcband" aria-label="Price calculator"><div class="in"><h2>Design your extension and see the price</h2><p class="lede">Set your sizes and options. The drawing updates as you go, with a planning check and an itemised budget.</p></div><div class="wrap" id="calc">
   <section class="panel controls" aria-label="Your options">
+    <p class="stepno">Step 1 of 2</p>
     <h2 id="ctrlTitle">Your project</h2>
+    <p class="hint steplede" id="ctrlLede">We've started you with a typical semi. Change what's different, then see your price.</p>
 
     <div class="step">
       <div class="title">What are you planning?</div>
@@ -48,18 +50,6 @@
       <div id="dormerWWrap" style="margin-top:12px">
         <label class="title" for="dormerW" style="font-weight:600">Dormer width <output id="o-dormerW"></output></label>
         <input type="range" id="dormerW" min="1.5" max="4" step="0.1">
-      </div>
-    </div>
-
-    <div class="step" data-for="loft">
-      <div class="title">In the new room</div>
-      <label class="check"><input type="checkbox" id="ensuite"> Add an en-suite shower room</label>
-      <div class="title" style="margin-top:12px">Rooflights on the front slope</div>
-      <div class="seg" data-key="frontLights">
-        <button type="button" data-v="0">None</button>
-        <button type="button" data-v="1">1</button>
-        <button type="button" data-v="2">2</button>
-        <button type="button" data-v="3">3</button>
       </div>
     </div>
 
@@ -95,24 +85,12 @@
       </div>
     </div>
 
-    <div class="step" id="houseDStep">
-      <label class="title" for="houseD">Depth of your house <output id="o-houseD"></output></label>
-      <input type="range" id="houseD" min="5" max="12" step="0.1">
-      <div class="hint">Front wall to back wall.</div>
-    </div>
-
     <div class="step" id="sideStep" data-for="ext">
       <label class="title" for="sideW">Side extension width <output id="o-sideW"></output></label>
       <input type="range" id="sideW" min="1.5" max="4.5" step="0.1">
       <label class="title" for="sideD" style="margin-top:14px">Side extension length <output id="o-sideD"></output></label>
       <input type="range" id="sideD" min="2" max="12" step="0.1">
       <div class="hint">Set back 300 mm from the front corner to allow for the walls.</div>
-    </div>
-
-    <div class="step" id="extWStep" data-for="ext">
-      <label class="title" for="extW">Extension width <output id="o-extW"></output></label>
-      <input type="range" id="extW" min="2.5" max="9.4" step="0.1">
-      <label class="check"><input type="checkbox" id="fullW"> Full width (300 mm in from each side wall)</label>
     </div>
 
     <div class="step" id="extDStep" data-for="ext">
@@ -122,6 +100,30 @@
 
     <button type="button" class="morebtn" id="moreBtn" aria-expanded="false"><span id="moreLabel">Add more details: opening, roof, doors, glazing</span> <span aria-hidden="true">▾</span></button>
     <div class="more" id="moreBox" hidden>
+    <div class="step" data-for="loft">
+      <div class="title">In the new room</div>
+      <label class="check"><input type="checkbox" id="ensuite"> Add an en-suite shower room</label>
+      <div class="title" style="margin-top:12px">Rooflights on the front slope</div>
+      <div class="seg" data-key="frontLights">
+        <button type="button" data-v="0">None</button>
+        <button type="button" data-v="1">1</button>
+        <button type="button" data-v="2">2</button>
+        <button type="button" data-v="3">3</button>
+      </div>
+    </div>
+
+    <div class="step" id="houseDStep">
+      <label class="title" for="houseD">Depth of your house <output id="o-houseD"></output></label>
+      <input type="range" id="houseD" min="5" max="12" step="0.1">
+      <div class="hint">Front wall to back wall.</div>
+    </div>
+
+    <div class="step" id="extWStep" data-for="ext">
+      <label class="title" for="extW">Extension width <output id="o-extW"></output></label>
+      <input type="range" id="extW" min="2.5" max="9.4" step="0.1">
+      <label class="check"><input type="checkbox" id="fullW"> Full width (300 mm in from each side wall)</label>
+    </div>
+
     <div class="step" data-for="ext">
       <div class="title">Opening into the house</div>
       <div class="seg" data-key="existingOpening">
@@ -195,7 +197,7 @@
       <label class="check"><input type="checkbox" id="conservation"> Conservation area or listed building</label>
     </div>
     </div>
-    <button type="button" class="btn" id="priceNow">Price it now</button>
+    <div class="pricebar"><button type="button" class="btn" id="priceNow">See my price</button></div>
   </section>
 
   <div class="right">
@@ -213,26 +215,31 @@
     </section>
 
     <section class="panel price-box locked" id="priceBox" aria-label="Estimate">
-      <h2>Your estimate</h2>
+      <p class="stepno" id="stepLast">Step 2 of 2</p>
+      <h2 tabindex="-1" id="priceTitle">Your estimate</h2>
       <div class="figures"><table class="price" id="priceTable"></table></div>
 
       <form class="gate" id="gate" name="estimate" method="POST" novalidate>
         <input type="hidden" name="form-name" value="estimate"><input type="hidden" name="estimate"><input type="hidden" name="page"><p hidden><label>Leave blank<input name="company"></label></p>
-        <h3>Reveal your full price</h3>
-        <p>Enter your details to see your full breakdown. We'll call you within one working day to talk it through.</p>
+        <h3>Last step to see your price</h3>
+        <p>Fill this in and the full breakdown shows here straight away. Russ will then call you within one working day to talk it through. There's nothing to pay and no obligation.</p>
         <div class="grid">
-          <label>Name<input required name="name" autocomplete="name"></label>
-          <label>Phone<input required name="phone" type="tel" autocomplete="tel"></label>
-          <label class="full">Email<input required name="email" type="email" autocomplete="email"></label>
-          <label class="full">Postcode<input required name="postcode" autocomplete="postal-code"></label>
-          <label class="consent"><input type="checkbox" required name="consent"> I'm happy for Cherry Design &amp; Build to contact me about this estimate.</label>
+          <label>Name<input required name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="100"><span class="ferrmsg" id="e-name"></span></label>
+          <label>Phone<input required name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" maxlength="30"><span class="ferrmsg" id="e-phone"></span></label>
+          <label>Email<input required name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" maxlength="200"><span class="ferrmsg" id="e-email"></span></label>
+          <label>Postcode of the house<input required name="postcode" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" enterkeyhint="done" maxlength="10"><span class="ferrmsg" id="e-postcode"></span></label>
+          <div class="full"><label class="consent"><input type="checkbox" required name="consent"><span>I'm happy for Cherry Design &amp; Build to contact me about this estimate.</span></label><span class="ferrmsg" id="e-consent"></span></div>
         </div>
-        <p id="gateErr" style="color:var(--bad);margin:8px 0 0;font-weight:600" role="alert"></p>
-        <button type="submit" class="btn">Reveal my price</button>
+        <p id="gateErr" class="gateerr" role="alert"></p>
+        <button type="submit" class="btn">Show my price</button>
+        <p class="gatefoot">We only use your details for this enquiry (<a href="/privacy/" target="_blank" rel="noopener">privacy policy</a>). Rather talk? <a href="tel:+447488557750">Call 07488 557750</a></p>
       </form>
       <div class="done" id="done"></div>
       <div class="next">
-        <button type="button" class="btn" id="copySum">Copy my estimate</button>
+        <a class="btn wa-btn" id="waNext" href="https://wa.me/447488557750" target="_blank" rel="noopener">Send it to Russ on WhatsApp</a>
+        <a class="btn" id="bookNext" href="/contact/">Book a free call</a>
+        <a class="btn" href="tel:+447488557750">Call 07488 557750</a>
+        <button type="button" class="btn ghost" id="copySum">Copy my estimate</button>
         <button type="button" class="btn ghost" id="restart">Change my design</button>
       </div>
       <p class="copymsg" id="copyMsg" aria-live="polite"></p>
@@ -289,13 +296,14 @@
   <p class="fsub">Serving Bristol since 2016 · formerly Cherry CPS</p>
   <p class="fcontact"><a href="tel:+447488557750">07488 557750</a> · <a href="mailto:russ@cherrycps.com">russ@cherrycps.com</a></p>
   <div class="soc"><a href="https://www.instagram.com/cherry.cps/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg></a><a href="https://www.facebook.com/cherrycompletepropertysolutions/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a></div>
-  <p class="fareas">Extensions, loft conversions, planning drawings and refurbishments across Bristol and South Gloucestershire: Henleaze, Westbury-on-Trym, Stoke Bishop, Redland, Bishopston, Horfield, Southmead, Brentry, Henbury, Lockleaze, Filton, Fishponds, Bedminster, Knowle and Keynsham.</p>
-  <nav class="flinks"><a href="/extensions/">Extensions</a><a href="/loft-conversions/">Lofts</a><a href="/planning-design/">Planning</a><a href="/garden-rooms/">Garden rooms</a><a href="/refurbishments/">Refurbs</a><a href="/garage-conversions/">Garage conversions</a><a href="/developers/">Developers</a><a href="/projects/">Projects</a><a href="/contact/">Contact</a><a href="/about/">About</a><a href="/areas/westbury-on-trym/">Westbury-on-Trym</a><a href="/guides/extending-in-redland/">Extending in Redland</a><a href="/building-methods/">Building methods</a><a href="/real-cost-of-building/">The real cost of building</a><a href="/estate-agents/">For agents</a><a href="/press/">Press</a></nav>
+  <p class="fareas">Extensions, loft conversions, planning drawings and refurbishments across Bristol and South Gloucestershire: Henleaze, Westbury-on-Trym, Stoke Bishop, Redland, Bishopston, Horfield, Southmead, Brentry, Henbury, Lockleaze, Filton, Fishponds, Staple Hill, Bedminster, Knowle and Keynsham.</p>
+  <nav class="flinks"><a href="/extensions/">Extensions</a><a href="/loft-conversions/">Lofts</a><a href="/planning-design/">Planning</a><a href="/garden-rooms/">Garden rooms</a><a href="/refurbishments/">Refurbs</a><a href="/garage-conversions/">Garage conversions</a><a href="/developers/">Developers</a><a href="/projects/">Projects</a><a href="/contact/">Contact</a><a href="/about/">About</a><a href="/new-builds/">New builds</a><a href="/repairs/">Repairs</a><a href="/guides/">Guides</a><a href="/building-methods/">Building methods</a><a href="/real-cost-of-building/">The real cost of building</a><a href="/estate-agents/">For agents</a><a href="/press/">Press</a></nav>
+  <nav class="flinks" aria-label="Areas"><a href="/areas/westbury-on-trym/">Westbury-on-Trym</a><a href="/areas/henleaze/">Henleaze</a><a href="/areas/redland/">Redland</a><a href="/areas/bishopston/">Bishopston</a><a href="/areas/horfield/">Horfield</a><a href="/areas/staple-hill/">Staple Hill</a></nav>
   <p class="useful"><a href="/planning-design/#track">Track your planning application</a> · <a href="https://interactive.planningportal.co.uk/" target="_blank" rel="noopener">Planning Portal</a> · <a href="https://www.nhbc.co.uk/builders/products-and-services/techzone/nhbc-standards" target="_blank" rel="noopener">NHBC Standards</a> · <a href="https://www.howdens.com/kitchens" target="_blank" rel="noopener">Howdens Kitchens</a></p>
 </div><p class="legal">© 2026 Cherry Design &amp; Build · Bristol · Estimates exclude VAT and are confirmed in writing after a site visit. · <a href="/privacy/">Privacy policy</a></p></footer>
-<script src="/assets/app.js?v=1798471718" defer></script>
-<script src="/assets/reveal.js?v=1796207108" defer></script>
-<script src="/assets/toast.js?v=1796647993" defer></script>
-<script src="/assets/glow.js?v=1798027235" defer></script>
+<script src="/assets/app.js?v=1798494511" defer></script>
+<script src="/assets/reveal.js?v=1798494511" defer></script>
+<script src="/assets/toast.js?v=1798494511" defer></script>
+<script src="/assets/glow.js?v=1798494511" defer></script>
 </body>
 </html>
