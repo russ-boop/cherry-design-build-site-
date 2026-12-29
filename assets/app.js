@@ -369,7 +369,7 @@ function labels(){
 }
 
 /* ---------- estimate from the server ---------- */
-let lead = null;      // { submissionId, contact, page } once the customer has sent their details
+let lead = null;      // { submissionId, contact, page } once the customer has given their email
 let quote = null;     // last price the server sent back
 let quotedKey = "";   // which design that price was for
 const designKey = () => JSON.stringify(S);
@@ -378,7 +378,7 @@ function askServer(update){
   const key = designKey();
   return fetch("/api/estimate", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ submissionId: lead.submissionId, contact: lead.contact, page: lead.page, selections: S, update: !!update, company: lead.company })
+    body: JSON.stringify({ submissionId: lead.submissionId, contact: lead.contact, page: lead.page, selections: S, update: !!update, sure: !!lead.sure, company: lead.company })
   }).then(r => r.json().then(d => ({ ok: r.ok, d }))).then(({ ok, d }) => {
     if (!ok) { const er = new Error(d.error || "Something went wrong."); er.check = true; throw er; }
     quote = d; quotedKey = key; render(); return d;
@@ -444,7 +444,7 @@ function render(){
   let html;
   if (quote && quote.lines && quote.lines.length){
     html = quote.lines.map(l=>`<tr><td>${esc(l.label)}${l.badge ? `<span class="badge">${esc(l.badge)}</span>` : ""}</td><td>${fmt(l.amount)}</td></tr>`).join("");
-    html = `<tr class="total"><td colspan="2" class="sum">Estimated budget${quote.ref ? ` <small>· ref ${esc(quote.ref)}</small>` : ""}<span class="amt">${fmt(quote.low)} – ${fmt(quote.high)} <small>+ VAT</small></span></td></tr>` + html;
+    html = `<tr class="total"><td colspan="2" class="sum">Estimated budget${quote.ref ? ` <small>· ref ${esc(quote.ref)}</small>` : ""}<span class="amt">${fmt(quote.low)} – ${fmt(quote.high)} <small>+ VAT if applicable</small></span><span class="estnote">Guide price for the basic build. Full quote after a site survey.</span><details class="estmore"><summary>What's not included?</summary>Kitchen, tiles, flooring, underfloor heating, decoration, and extra groundworks or difficult access. A finished job costs more.</details></td></tr>` + html;
   } else {
     html = labels().map((l,i)=>`<tr><td>${esc(l)}${i === 5 ? `<span class="badge">SMSTS</span>` : ""}</td><td>£ ••,•••</td></tr>`).join("");
     html += `<tr class="total"><td>Estimated budget</td><td>£ ••,••• – £ ••,•••</td></tr>`;
@@ -461,7 +461,7 @@ function nextSteps(){
   const house = S.houseType === "semi" ? "semi-detached" : S.houseType;
   const area = quote.area ? `, about ${Number(quote.area).toFixed(0)} m²` : "";
   $("waNext").href = "https://wa.me/447488557750?text=" + encodeURIComponent(
-    `Hi Russ, I've just priced a ${quote.description} on your website${ref}.\n${house[0].toUpperCase() + house.slice(1)} house in ${lead.contact.postcode.toUpperCase()}${area}.\nEstimate: ${fmt(quote.low)} to ${fmt(quote.high)} + VAT.\nCan we talk it through?`);
+    `Hi Russ, I've just priced a ${quote.description} on your website${ref}.\n${house[0].toUpperCase() + house.slice(1)} house${area}.\nEstimate: ${fmt(quote.low)} to ${fmt(quote.high)} + VAT if applicable.\nCan we talk it through?`);
   $("bookNext").href = `/contact/?project=${isLoft() ? "loft" : "ext"}${quote.ref ? `&est=${encodeURIComponent(quote.ref)}` : ""}#cform`;
 }
 
@@ -470,7 +470,7 @@ function summary(){
   return [`Cherry Design & Build: ${isLoft() ? "loft conversion" : "extension"} estimate${quote.ref ? " · ref " + quote.ref : ""}`,
     `${quote.description}, ${S.houseType === "semi" ? "semi-detached" : S.houseType} house`,
     "", ...quote.lines.filter(l=>l.amount > 0).map(l=>`${l.label}: ${fmt(l.amount)}`),
-    `Estimated budget: ${fmt(quote.low)} – ${fmt(quote.high)} (ex VAT)`, `Planning: ${quote.planning}`, "", "Cherry Design & Build · 07488 557750"].join("\n");
+    `Estimated budget: ${fmt(quote.low)} – ${fmt(quote.high)} + VAT if applicable`, `Planning: ${quote.planning}`, "", "Guide price for the basic build. Full quote after a site survey.", "Cherry Design & Build · 07488 557750"].join("\n");
 }
 
 /* anonymous count for our own stats: first real change, or asking for the price = "used", details sent = "sent" (see worker/visits.js).
@@ -510,53 +510,44 @@ function backup(fd){
   const o = { form: "estimate" }; fd.forEach((v, k) => { if (typeof v === "string") o[k] = v; });
   fetch("/api/enquiry", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(o), keepalive: true }).catch(()=>{});
 }
-/* form checks: the message sits under the field it is about. The server checks everything again. */
-const FIELD_CHECK = {
-  name: v => v.trim() ? "" : "Please fill in your name.",
-  phone: v => { const n = v.replace(/\D/g, "").length; return n >= 10 && n <= 13 ? "" : "Please check your phone number."; },
-  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Please check your email address.",
-  postcode: v => /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(v.trim()) ? "" : "Please enter a full postcode, like BS7 8AA.",
-  consent: (v, el) => el.checked ? "" : "Please tick the box so we can contact you."
-};
-const gateField = n => $("gate").querySelector(`[name="${n}"]`);
-function showFieldError(n, msg){
-  const el = gateField(n), box = $("e-" + n);
-  box.textContent = msg;
-  if (msg){ el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", box.id); }
-  else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
+/* the form asks for an email and nothing else. The server checks it again. */
+const emailBox = $("gate").querySelector('[name="email"]');
+const TYPOS = { "gmial.com":"gmail.com", "gmai.com":"gmail.com", "gmail.co":"gmail.com", "gmail.con":"gmail.com", "gmail.co.uk":"gmail.com", "gamil.com":"gmail.com", "gnail.com":"gmail.com", "hotmial.com":"hotmail.com", "hotmail.con":"hotmail.com", "hotmai.com":"hotmail.com", "hotmail.co":"hotmail.com", "outlook.con":"outlook.com", "outlok.com":"outlook.com", "yahoo.con":"yahoo.com", "yaho.com":"yahoo.com", "iclould.com":"icloud.com", "icloud.con":"icloud.com", "icloud.co.uk":"icloud.com" };
+let notFound = "";    // an address the server could not find: pressing the button again sends it anyway
+let typoAsked = "";   // ask about a likely typo once; pressing the button again sends it as typed
+function emailProblem(){
+  const v = emailBox.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "Please check your email address.";
+  const [who, at] = v.split("@"), fix = TYPOS[at.toLowerCase()];
+  if (fix && typoAsked !== v){ typoAsked = v; return `Did you mean ${who}@${fix}? If it's right as it is, press the button again.`; }
+  return "";
 }
-Object.keys(FIELD_CHECK).forEach((n, i, all) => {
-  const el = gateField(n);
-  const check = () => FIELD_CHECK[n](el.value, el);
-  el.addEventListener("input", () => { if (el.getAttribute("aria-invalid") && !check()) showFieldError(n, ""); });
-  el.addEventListener("blur", () => { if (el.type !== "checkbox" && el.value.trim()) showFieldError(n, check()); });
-  /* the phone keyboard's Next key moves to the next box instead of sending a half-filled form */
-  if (el.type !== "checkbox") el.addEventListener("keydown", e => {
-    if (e.key !== "Enter" || e.isComposing) return;
-    const next = all.slice(i + 1).map(gateField).find(x => x.type === "checkbox" ? !x.checked : !x.value.trim());
-    if (next){ e.preventDefault(); next.focus(); }
-  });
-});
+function showEmailError(msg){
+  $("e-email").textContent = msg;
+  if (msg){ emailBox.setAttribute("aria-invalid", "true"); emailBox.setAttribute("aria-describedby", "e-email"); }
+  else { emailBox.removeAttribute("aria-invalid"); emailBox.removeAttribute("aria-describedby"); }
+}
+emailBox.addEventListener("input", () => showEmailError(""));
+/* only promise a copy by email when the server can send one */
+fetch("/api/estimate").then(r => r.json()).then(d => {
+  if (d.emails) $("gateLede").textContent = "Just your email. Your price and the full breakdown show here straight away, and we'll email you a copy.";
+}).catch(() => {});
 $("gate").addEventListener("submit", e=>{
   e.preventDefault();
   const f = e.target, err = $("gateErr"), btn = f.querySelector("button[type=submit]");
   if (btn.disabled) return;
-  let firstBad = null;
-  Object.keys(FIELD_CHECK).forEach(n => {
-    const el = gateField(n), msg = FIELD_CHECK[n](el.value, el);
-    showFieldError(n, msg);
-    if (msg && !firstBad) firstBad = el;
-  });
   err.textContent = "";
-  if (firstBad){ firstBad.focus(); return; }
-  const fd = new FormData(f), name = fd.get("name");
+  const bad = emailProblem();
+  showEmailError(bad);
+  if (bad){ emailBox.focus(); return; }
+  const fd = new FormData(f), email = emailBox.value.trim();
   lead = lead || { submissionId: newId() };
   lead.page = location.pathname; lead.company = fd.get("company") || "";
-  lead.contact = { name, phone: fd.get("phone"), email: fd.get("email"), postcode: fd.get("postcode"), consent: !!fd.get("consent") };
+  lead.contact = { email }; lead.sure = notFound === email;
   btn.disabled = true; const label = btn.textContent; btn.textContent = "Working out your price…";
   askServer(false).then(d => {
     $("priceBox").classList.remove("locked"); $("priceBox").classList.add("unlocked");
-    $("done").textContent = `Thanks ${name}, here's your full breakdown${d.ref ? ` (reference ${d.ref})` : ""}. Russ will call you within one working day to talk it through. Want to get going sooner? Message or call him below.`;
+    $("done").textContent = `Here's your full breakdown${d.ref ? ` (reference ${d.ref})` : ""}.${d.emailed ? ` We've emailed a copy to ${email}. If it's not there in a few minutes, check your junk folder.` : ""} When you're ready for the next step, message or call Russ below.`;
     $("stepLast").hidden = true;
     $("priceBox").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" }); $("priceTitle").focus({ preventScroll: true });
     /* backup copy of the lead (saved separately, so it survives even if the main save failed) */
@@ -565,14 +556,12 @@ $("gate").addEventListener("submit", e=>{
   }).catch(ex => {
     lead = null;
     if (!ex.check){
-      /* price server failed: still get the details to Russ (saved and emailed as an urgent enquiry) */
+      /* price server failed: still get the email to Russ (saved and emailed as an urgent enquiry) */
       fd.set("estimate", "PRICE NOT SENT (server error). Design: " + JSON.stringify(S)); fd.set("page", location.pathname);
       backup(fd); count("used"); count("sent");
-      err.textContent = "We couldn't work out your price just now, but we've got your details and will call you. You can also ring 07488 557750.";
-    } else {
-      const n = [["phone number","phone"],["email address","email"],["postcode","postcode"],["your name","name"],["tick the box","consent"]].find(([t]) => ex.message.includes(t));
-      if (n){ showFieldError(n[1], ex.message); gateField(n[1]).focus(); } else err.textContent = ex.message;
-    }
+      err.textContent = "We couldn't work out your price just now, but we've got your email and will send it to you. You can also ring 07488 557750.";
+    } else if (/email address/.test(ex.message)){ notFound = email; showEmailError(ex.message); emailBox.focus(); }
+    else err.textContent = ex.message;
   }).finally(() => { btn.disabled = false; btn.textContent = label; });
 });
 $("copySum").addEventListener("click", ()=>{
@@ -586,7 +575,7 @@ $("priceNow").addEventListener("click", ()=>{
   count("used");   // happy with the typical sizes and wants the price: that is using it
   document.body.classList.add("calc-form");   // unpin the drawing first, so the form has the whole screen
   $("priceBox").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block:"start" });
-  if (!$("priceBox").classList.contains("unlocked")) gateField("name").focus({ preventScroll: true });
+  if (!$("priceBox").classList.contains("unlocked")) emailBox.focus({ preventScroll: true });
 });
 
 /* phones: while the calculator is on screen hide the floating buttons, and let go of the pinned drawing once the form or price is up */

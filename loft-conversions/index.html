@@ -9,8 +9,8 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Cherry Design &amp; Build">
 <meta property="og:title" content="Loft Conversions Bristol | Cherry Design &amp; Build"><meta property="og:description" content="Loft conversions in Bristol: small dormers, full rear dormers, hip-to-gable and rooflight lofts. See your loft drawn in section and get an instant budget price."><meta property="og:image" content="https://cherrydesignandbuild.co.uk/assets/projects/falcondale-road/after-dusk.jpg?v=20261202"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://cherrydesignandbuild.co.uk/loft-conversions/"><meta property="og:locale" content="en_GB">
 <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
-<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts.css?v=1798494511">
-<link rel="stylesheet" href="/assets/style.css?v=1798494511">
+<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts.css?v=1798510172">
+<link rel="stylesheet" href="/assets/style.css?v=1798510172">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "HomeAndConstructionBusiness", "@id": "https://cherrydesignandbuild.co.uk/#business", "name": "Cherry Design & Build", "alternateName": "Cherry CPS", "url": "https://cherrydesignandbuild.co.uk/", "telephone": "+447488557750", "email": "russ@cherrycps.com", "foundingDate": "2016", "image": "https://cherrydesignandbuild.co.uk/assets/icon.svg", "address": {"@type": "PostalAddress", "addressLocality": "Bristol", "addressRegion": "Bristol", "addressCountry": "GB"}, "areaServed": [{"@type": "City", "name": "Bristol"}, {"@type": "AdministrativeArea", "name": "South Gloucestershire"}]}, {"@type": "Service", "name": "Loft conversions in Bristol", "serviceType": "Loft conversions", "provider": {"@id": "https://cherrydesignandbuild.co.uk/#business"}, "areaServed": {"@type": "City", "name": "Bristol"}, "url": "https://cherrydesignandbuild.co.uk/loft-conversions/"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long does a loft conversion take?", "acceptedAnswer": {"@type": "Answer", "text": "Most dormer lofts take 7 to 9 weeks on site, and hip-to-gable lofts 8 to 12 weeks. Most of the work happens from scaffolding until the new stairs go in."}}, {"@type": "Question", "name": "Is my loft suitable?", "acceptedAnswer": {"@type": "Answer", "text": "As a guide, you need around 2.2 m from the top of the ceiling joists to the underside of the ridge. We check this at the free site visit."}}, {"@type": "Question", "name": "Do I need steel beams for a loft?", "acceptedAnswer": {"@type": "Answer", "text": "Almost always. The existing ceiling joists are not designed to be a floor, so steel beams and new joists carry the new room."}}, {"@type": "Question", "name": "Do I need building regulations for a loft?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every loft conversion needs building regulations approval for structure, fire safety, stairs and insulation."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cherrydesignandbuild.co.uk/"}, {"@type": "ListItem", "position": 2, "name": "Loft conversions", "item": "https://cherrydesignandbuild.co.uk/loft-conversions/"}]}]}</script>
 </head>
 <body data-project="loft">
@@ -221,18 +221,12 @@
 
       <form class="gate" id="gate" name="estimate" method="POST" novalidate>
         <input type="hidden" name="form-name" value="estimate"><input type="hidden" name="estimate"><input type="hidden" name="page"><p hidden><label>Leave blank<input name="company"></label></p>
-        <h3>Last step to see your price</h3>
-        <p>Fill this in and the full breakdown shows here straight away. Russ will then call you within one working day to talk it through. There's nothing to pay and no obligation.</p>
-        <div class="grid">
-          <label>Name<input required name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="100"><span class="ferrmsg" id="e-name"></span></label>
-          <label>Phone<input required name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" maxlength="30"><span class="ferrmsg" id="e-phone"></span></label>
-          <label>Email<input required name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" maxlength="200"><span class="ferrmsg" id="e-email"></span></label>
-          <label>Postcode of the house<input required name="postcode" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" enterkeyhint="done" maxlength="10"><span class="ferrmsg" id="e-postcode"></span></label>
-          <div class="full"><label class="consent"><input type="checkbox" required name="consent"><span>I'm happy for Cherry Design &amp; Build to contact me about this estimate.</span></label><span class="ferrmsg" id="e-consent"></span></div>
-        </div>
+        <h3>Where should we send your estimate?</h3>
+        <p id="gateLede">Just your email. Your price and the full breakdown show here straight away.</p>
+        <label>Email<input required name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="go" maxlength="200"><span class="ferrmsg" id="e-email" aria-live="polite"></span></label>
         <p id="gateErr" class="gateerr" role="alert"></p>
         <button type="submit" class="btn">Show my price</button>
-        <p class="gatefoot">We only use your details for this enquiry (<a href="/privacy/" target="_blank" rel="noopener">privacy policy</a>). Rather talk? <a href="tel:+447488557750">Call 07488 557750</a></p>
+        <p class="gatefoot">Guide price. Full quote after a site survey. We only use your email for this estimate (<a href="/privacy/" target="_blank" rel="noopener">privacy policy</a>).</p>
       </form>
       <div class="done" id="done"></div>
       <div class="next">
@@ -290,9 +284,9 @@
   <nav class="flinks" aria-label="Areas"><a href="/areas/westbury-on-trym/">Westbury-on-Trym</a><a href="/areas/henleaze/">Henleaze</a><a href="/areas/redland/">Redland</a><a href="/areas/bishopston/">Bishopston</a><a href="/areas/horfield/">Horfield</a><a href="/areas/staple-hill/">Staple Hill</a></nav>
   <p class="useful"><a href="/planning-design/#track">Track your planning application</a> · <a href="https://interactive.planningportal.co.uk/" target="_blank" rel="noopener">Planning Portal</a> · <a href="https://www.nhbc.co.uk/builders/products-and-services/techzone/nhbc-standards" target="_blank" rel="noopener">NHBC Standards</a> · <a href="https://www.howdens.com/kitchens" target="_blank" rel="noopener">Howdens Kitchens</a></p>
 </div><p class="legal">© 2026 Cherry Design &amp; Build · Bristol · Estimates exclude VAT and are confirmed in writing after a site visit. · <a href="/privacy/">Privacy policy</a></p></footer>
-<script src="/assets/app.js?v=1798494511" defer></script>
-<script src="/assets/reveal.js?v=1798494511" defer></script>
-<script src="/assets/toast.js?v=1798494511" defer></script>
-<script src="/assets/glow.js?v=1798494511" defer></script>
+<script src="/assets/app.js?v=1798510172" defer></script>
+<script src="/assets/reveal.js?v=1798510172" defer></script>
+<script src="/assets/toast.js?v=1798510172" defer></script>
+<script src="/assets/glow.js?v=1798510172" defer></script>
 </body>
 </html>

@@ -980,3 +980,10 @@ table.price .total td.sum{text-align:left;font-family:inherit;padding-left:0;whi
 @media (max-width:760px){.pick{grid-template-columns:1fr 1fr}.ptile-other{grid-column:1/-1;padding:16px 12px}}
 /* the scroll-in effect adds class "in", which is also the page-width class: keep the step cards' own spacing */
 .steps li.in{padding:16px 18px 16px 56px;margin:0;max-width:none}
+
+/* ---------- calculator: email only, and the short line under the price ---------- */
+.gate>label{margin:0 0 12px}
+.estnote{display:block;margin-top:8px;font-size:14px;font-weight:500;color:var(--ink)}
+.estmore{font-size:13px;font-weight:400;color:var(--muted)}
+.estmore summary{padding:6px 0;cursor:pointer;color:var(--teal)}
+.price .total .amt small{display:block;margin-top:2px}

@@ -61,6 +61,9 @@ async function loadLeads(store) {
   return [...a, ...b].sort((x, y) => (y.created_at || "").localeCompare(x.created_at || ""));
 }
 
+/* the calculator writes this at the start of the notes when an address looks made up (worker/index.js) */
+const FAKE_NOTE = /^May be fake/;
+
 /* which leads need chasing */
 export function flags(l, now = Date.now()) {
   const open = OPEN.has(l.status);
@@ -165,13 +168,16 @@ export async function weeklyDigest(env, db, notify) {
   const now = Date.now();
   const weekAgo = now - 7 * DAY;
   const fresh = leads.filter(l => Date.parse(l.created_at) >= weekAgo);
-  const chase = leads.map(l => ({ l, f: flags(l, now) })).filter(x => x.f.untouched || x.f.overdue || x.f.quoteCold);
+  const doubtful = l => l.status === "New enquiry" && FAKE_NOTE.test(l.notes);
+  const fakes = leads.filter(doubtful).length;
+  const chase = leads.filter(l => !doubtful(l)).map(l => ({ l, f: flags(l, now) })).filter(x => x.f.untouched || x.f.overdue || x.f.quoteCold);
   const openCount = leads.filter(l => OPEN.has(l.status)).length;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const row = (l, why) => `<tr><td style="padding:6px 10px 6px 0"><b>${esc(l.name)}</b><br><span style="color:#666">${esc(l.what || l.source)}${l.price ? " · " + esc(l.price) : ""}</span></td><td style="padding:6px 10px 6px 0"><a href="tel:${esc(l.phone)}">${esc(l.phone)}</a><br><span style="color:#666">${esc(l.postcode)}</span></td><td style="padding:6px 0;color:#b00">${esc(why)}</td></tr>`;
+  const row = (l, why) => `<tr><td style="padding:6px 10px 6px 0"><b>${esc(l.name || l.email)}</b><br><span style="color:#666">${esc(l.what || l.source)}${l.price ? " · " + esc(l.price) : ""}</span></td><td style="padding:6px 10px 6px 0">${l.phone ? `<a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>` : `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>`}<br><span style="color:#666">${esc(l.postcode)}</span></td><td style="padding:6px 0;color:#b00">${esc(why)}</td></tr>`;
   const why = f => [f.untouched && "Not contacted yet", f.overdue && "Follow-up date passed", f.quoteCold && "Quote, no reply in 2 weeks"].filter(Boolean).join(", ");
   const html = `<p><b>${chase.length}</b> lead${chase.length === 1 ? "" : "s"} to chase · <b>${fresh.length}</b> new this week · <b>${openCount}</b> open in total.</p>`
     + (chase.length ? `<h3>Chase these</h3><table>${chase.slice(0, 40).map(x => row(x.l, why(x.f))).join("")}</table>` : "<p>Nothing overdue. Nice.</p>")
+    + (fakes ? `<p style="color:#666">${fakes} more look${fakes === 1 ? "s" : ""} fake and ${fakes === 1 ? "isn't" : "aren't"} listed. Search "fake" in the tracker to go through them.</p>` : "")
     + `<p style="margin-top:18px"><a href="${esc((env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""))}/owner" style="background:#2bb3a3;color:#041;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700">Open the lead tracker</a></p>`;
   const chats = await chatSummary(store, weekAgo, esc, env);
   await notify(env, `Monday leads: ${chase.length} to chase, ${fresh.length} new this week`, [], html + chats);
@@ -230,12 +236,12 @@ $("#stats").innerHTML=[["chase","To chase",c.chase,c.chase?" red":""],["open","O
 document.querySelectorAll(".stat").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()})}
 function draw(){stats();const q=$("#q").value.trim().toLowerCase();
 let L=ALL.filter(l=>view==="all"||(view==="open"&&OPEN.has(l.status))||(view==="won"&&l.status==="Won")||(view==="chase"&&hot(l)));
-if(q)L=L.filter(l=>[l.name,l.phone,l.email,l.postcode,l.ref,l.what].join(" ").toLowerCase().includes(q));
+if(q)L=L.filter(l=>[l.name,l.phone,l.email,l.postcode,l.ref,l.what,l.notes].join(" ").toLowerCase().includes(q));
 if(!L.length){$("#list").innerHTML='<p class="empty">Nothing here.</p>';return}
 $("#list").innerHTML=L.map((l,i)=>'<article class="lead'+(hot(l)?" hot":"")+(OPEN.has(l.status)?"":" closed")+'" data-i="'+ALL.indexOf(l)+'">'
-+'<div><div class="nm">'+esc(l.name)+'</div><div class="mut"><span class="tag">'+esc(l.source)+'</span>'+esc(l.ref||"")+' '+when(l.created_at)+'</div>'
++'<div><div class="nm">'+esc(l.name||l.email)+(/^May be fake/.test(l.notes)?' <span class="tag">May be fake</span>':'')+'</div><div class="mut"><span class="tag">'+esc(l.source)+'</span>'+esc(l.ref||"")+' '+when(l.created_at)+'</div>'
 +(hot(l)?'<div class="flag">● '+why(l.flags)+'</div>':"")+'<div class="msg">'+esc([l.what,l.price].filter(Boolean).join(" · "))+(l.message?"\\n"+esc(l.message):"")+'</div></div>'
-+'<div><div><a href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a></div><div><a href="mailto:'+esc(l.email)+'">'+esc(l.email)+'</a></div><div class="mut">'+esc(l.postcode)+'</div>'
++'<div>'+(l.phone?'<div><a href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a></div>':'')+'<div><a href="mailto:'+esc(l.email)+'">'+esc(l.email)+'</a></div><div class="mut">'+esc(l.postcode)+'</div>'
 +(l.last_contacted_at?'<div class="mut">Last contact: '+when(l.last_contacted_at)+'</div>':"")+'</div>'
 +'<div class="ctl"><div class="row"><select data-k="status">'+ST.map(s=>'<option'+(s===l.status?" selected":"")+'>'+s+'</option>').join("")+'</select>'
 +'<label class="mut">Next contact <input type="date" data-k="next_contact" value="'+esc(l.next_contact||"")+'"></label></div>'
