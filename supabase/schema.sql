@@ -21,7 +21,7 @@ create table if not exists projects (
   created_at     timestamptz not null default now(),
   submission_id  uuid not null unique,          -- stops double submissions
   customer_id    bigint not null references customers(id),
-  project_type   text not null,                 -- 'ext' or 'loft'
+  project_type   text not null,                 -- 'ext', 'loft' or 'garden'
   description    text not null,                 -- e.g. 'single-storey rear extension'
   house_type     text,
   selections     jsonb not null,                -- every calculator choice, after server checks

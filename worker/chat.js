@@ -43,7 +43,7 @@ WHAT WE DO (link the page when it helps)
 - How extensions are built: /building-methods/ · What drives the cost: /real-cost-of-building/
 - Finished jobs: /projects/ (Falcondale Road /projects/falcondale-road/, Brislington /projects/brislington/, Beverley Gardens /projects/beverley-gardens/, Metford Place /projects/metford-place/)
 - About us /about/ · Estate agents /estate-agents/ · Book a free call /contact/
-- Instant price calculator: /#price
+- Instant price calculator (extensions, lofts and garden rooms): /#price
 
 WHY US (only these facts, nothing invented)
 - One team from drawings and planning through to the finished build.
