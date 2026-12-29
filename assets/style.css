@@ -991,3 +991,13 @@ table.price .total td.sum{text-align:left;font-family:inherit;padding-left:0;whi
 /* ---------- homepage: four tiles now that garden rooms have a price ---------- */
 @media (min-width:761px){.pick{grid-template-columns:repeat(4,minmax(0,250px))}}
 @media (max-width:760px){.pick .ptile[data-pick="garden"]{grid-column:1/-1;padding:16px 12px}}
+
+/* 3D render behind the calculator (home page): fades in with the pick, clear gap above the panels to see it */
+.home .bgfix .rview{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .9s ease}
+.home .bgfix .rview.on{opacity:1}
+.home .bgfix .rview[data-clip="rear"]{top:-14vh}
+.home .bgfix .rview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.home .bgfix .rview video.on{opacity:1}
+.home .calcwrap{padding-top:42vh;padding-top:42svh}
+.home.render-on .top{background:rgba(5,5,5,.78)}
+@media (max-width:760px){.home .calcwrap{padding-top:26vh;padding-top:26svh}.home .bgfix .rview{top:-6vh}.home .bgfix .rview[data-clip="rear"]{top:-9vh}}

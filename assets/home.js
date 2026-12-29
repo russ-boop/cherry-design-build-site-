@@ -13,14 +13,21 @@
   const startFilm = () => { if (v.src) return; v.preload = "auto"; v.src = phone ? "/assets/video/flick-m.mp4?v=20261207b" : "/assets/video/loop.mp4?v=20261207"; v.loop = true; go(); };
   if (document.readyState === "complete") setTimeout(startFilm, 300); else addEventListener("load", () => setTimeout(startFilm, 300));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const go = () => { if (reduce) return; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  const go = () => { if (reduce || renderOn) return; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
   v.addEventListener("canplay", go);
   v.addEventListener("playing", () => v.classList.add("on"));
   ["touchstart", "scroll", "pointermove"].forEach(e => addEventListener(e, () => { if (v.paused) go(); }, { passive: true, once: true }));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) go(); });
+  const rview = document.getElementById("rview"), rvid = document.getElementById("rvid");
+  let renderOn = false;
   const shade = () => {
     const hero = Math.min(1, scrollY / (innerHeight * .8));
-    veil.style.opacity = String(.42 + hero * .3);
+    let dim = .42 + hero * .3;
+    if (renderOn) {   // clear while the gap above the calculator is on screen, dim again behind the panels
+      const away = Math.abs(document.getElementById("calcwrap").getBoundingClientRect().top - 70);
+      dim = .1 + .58 * Math.min(1, Math.max(0, away - 60) / 220);
+    }
+    veil.style.opacity = String(dim);
     document.body.style.setProperty("--hp", hero.toFixed(3));
   };
   addEventListener("scroll", shade, { passive: true }); shade();
@@ -35,9 +42,36 @@
     const seg = document.querySelector(`.seg[data-key="project"] button[data-v="${b.dataset.pick}"]`);
     if (seg) seg.click();
     wrap.hidden = isOther; other.hidden = !isOther;
+    pickRender(b.dataset.pick);
     const box = isOther ? other : wrap;
     setTimeout(() => box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 60);
   }));
+
+  /* 3D render behind the calculator: matches the pick. The still shows first; the short loop is only
+     fetched after a pick, and not at all with reduced motion or data saver on. */
+  const clips = { ext: "rear", loft: "loft", garden: "garden" }, saver = !!(navigator.connection && navigator.connection.saveData);
+  let clip = "", inCalc = false;
+  const playRender = () => { if (renderOn && rvid.src && !document.hidden) { const p = rvid.play(); if (p && p.catch) p.catch(() => {}); } };
+  const showRender = () => {
+    renderOn = !!clip && inCalc && !wrap.hidden;
+    rview.classList.toggle("on", renderOn); document.body.classList.toggle("render-on", renderOn);
+    if (renderOn) { v.pause(); playRender(); } else { rvid.pause(); go(); }
+    shade();
+  };
+  const pickRender = pick => {
+    if (!clips[pick]) { clip = ""; return showRender(); }
+    if (clip === clips[pick]) return;
+    clip = clips[pick];
+    const f = `/assets/video/calc-${clip}-${phone ? "phone" : "wide"}`;
+    rview.dataset.clip = clip;
+    rview.style.backgroundImage = `url("${f}.jpg?v=20261229")`;
+    rvid.classList.remove("on"); rvid.removeAttribute("src");
+    if (!reduce && !saver) { rvid.muted = true; rvid.src = f + ".mp4?v=20261229"; }
+    showRender();
+  };
+  rvid.addEventListener("playing", () => rvid.classList.add("on"));
+  document.addEventListener("visibilitychange", playRender);
+  if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => { inCalc = en.isIntersecting; showRender(); }, { rootMargin: "-30% 0px -30% 0px" }).observe(wrap);
 
   /* "Something else": short form for jobs the calculator can't price */
   const of = document.getElementById("oform"), oErr = document.getElementById("oErr");
