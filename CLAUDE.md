@@ -23,16 +23,16 @@ Marketing + lead-generation site for **Cherry Design & Build** (formerly Cherry 
   - Every real page view is counted in our own `visits` table (`worker/visits.js`); stats at `/owner/visitors`. Calculator use (first option changed, details sent) goes to `calc_events` through `POST /api/count`, shown there by platform. Share links with `?utm_source=instagram|facebook|youtube` before `#price` so the platform is right. No Google Analytics, no customer cookies. Bots, `/owner`, files, workers.dev and Russ's own browser (`cdb_me` cookie set at /owner login) are skipped.
   - Crons: `17 6 * * *` keeps Supabase awake; `3 7 * * MON` Monday "leads to chase" email (Cloudflare counts 1 = Sunday, so use MON). Contact-form pitches (SEO, VAs, web design...) get "[Likely spam]" in the email subject and no customer email; still saved.
 - Database: **Supabase** (`supabase/schema.sql`): tables `customers`, `projects`, `enquiries`, `visits`, `calc_events`, `chats`, RLS on, accessed only with the service key from the Worker.
-- Email: **Resend** (free tier). Until the domain is verified it sends from `onboarding@resend.dev`.
-- `server/prices.js` is SERVER ONLY (listed in `.assetsignore`). **Its figures are placeholders, not Russ's real rates** — don't present them as real prices anywhere.
+- Email: **Resend** (free tier). Customer emails come from `hello@cherrydesignandbuild.co.uk` (verified domain); lead alerts to Russ still come from `onboarding@resend.dev`.
+- `server/prices.js` is SERVER ONLY (listed in `.assetsignore`). On 30 Dec 2026 Russ confirmed he could build the basic shell for the extension and loft prices it gives, and the garden room rate is his own. `gardenLed` is still a placeholder.
 - `netlify/`, `netlify.toml` are legacy (site moved off Netlify Dec 2026). Leave them; they are not served.
 
 ## Secrets / config
 Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never commit secrets, never ask for them in chat.**
 - Secrets: `SUPABASE_SERVICE_KEY`, `RESEND_API_KEY`, `OWNER_PASSWORD`, `IP_SALT`
-- Plain vars (wrangler.jsonc): `SUPABASE_URL`, `NOTIFY_TO`, `SITE_URL`
+- Plain vars (wrangler.jsonc): `SUPABASE_URL`, `NOTIFY_TO`, `SITE_URL`, `CUSTOMER_EMAILS`, `CUSTOMER_FROM`
 - Chat (not yet set): secret `CHAT_API_KEY`, vars `CHAT_BASE_URL`, `CHAT_MODEL`
-- Optional (not yet set): `CUSTOMER_EMAILS=on`, `CUSTOMER_FROM`, `BOOKING_URL` (Google Calendar 15-min call link), `NOTIFY_FROM`
+- Optional (not yet set): `BOOKING_URL` (Google Calendar 15-min call link), `NOTIFY_FROM`
 - `.dev.vars` is for local only (gitignored + assetsignored).
 
 ## Deploying — IMPORTANT
@@ -75,10 +75,9 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 
 ## Open to-dos
 - The calculator no longer promises to email a concept drawing (nothing sends one). Add the promise back only if a drawing email is built.
-- Verify cherrydesignandbuild.co.uk in Resend → set `CUSTOMER_EMAILS=on`, `CUSTOMER_FROM`, then `BOOKING_URL`.
+- Set `BOOKING_URL` when Russ has a booking link.
 - Google Workspace alias for info@/leads@ the new domain → update `NOTIFY_TO` and site email addresses.
 - Search Console "Change of address" from cherrycps.com once its forwarding is live.
-- Real prices into `server/prices.js` when Russ supplies them.
 - Loft conversion case study; Metford Place finished photos; 3D logo video for the hero (optional).
 - Remove legacy Netlify files once nothing depends on them.
 
