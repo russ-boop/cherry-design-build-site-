@@ -48,6 +48,7 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - New area, service and guide pages: `tools/page_shell.py` + `build_local_pages.py` / `build_guides.py`; footer links via `tools/patch_footer.py all`.
 - WhatsApp floating button is injected on every page by `assets/glow.js`.
 - Garden room calculator (`/#price-garden`, project `garden`): Russ gave £790 to £950 per m² (29 Dec 2026), which sets the range on the build; `gardenLed` is a placeholder. The planning check (height, boundary, roof, sleeping) lives in both `assets/app.js` and `server/pricing.js`: change both. Drawings, engineer and building control are only added when that job needs them.
+- 3D render behind the homepage calculator: picking extension, loft or garden room fades in `assets/video/calc-<rear|loft|garden>-<wide|phone>.mp4` (still `.jpg` first, fetched only after the pick, stills only with reduced motion or data saver). Code in `assets/home.js` (`pickRender`), gap above the panels is `.home .calcwrap` padding in `style.css`.
 - Calculator logic: `assets/app.js` (client) — prices are always confirmed server-side.
 - Mobile: calculator drawing stays pinned while scrolling options (`@media (max-width:980px)` block).
 
