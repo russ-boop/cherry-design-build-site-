@@ -115,7 +115,7 @@ dict(path="/loft-conversions/hip-to-gable/", parent=("Loft conversions", "/loft-
  calc="/loft-conversions/", work=["falcondale-road", "beverley-gardens", "metford-place"], other=1,
  body="""<h2>Who it suits</h2>
 <p>Hipped roofs are everywhere on 1930s semis in Westbury-on-Trym, Henleaze, Horfield, Southmead and Filton. Converting a hipped loft without changing the roof gives a cramped room. Squaring off the side into a gable, and adding a rear dormer, usually gives a double bedroom, an en-suite and a landing.</p>
-<p>Our most recent loft was a hip-to-gable with a rear dormer at Wades Road, signed off by building control with a completion certificate in November 2026.</p>
+<p>Our most recent loft was a hip-to-gable with a rear dormer at <a href="/projects/wades-road/">Wades Road in Filton</a>, signed off by building control with a final certificate in October 2026.</p>
 <h2>Planning permission</h2>
 <p>A hip-to-gable on a semi or detached house is often permitted development, counted together with any dormer against the 50 m³ roof volume allowance. The new gable must not go above the existing ridge, and materials should match. Homes in conservation areas need planning. A Lawful Development Certificate gives written confirmation before work starts.</p>
 <h2>Structure and building regulations</h2>

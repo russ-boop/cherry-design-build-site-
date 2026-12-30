@@ -47,6 +47,7 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - Site-wide background film: `assets/video/real-wide.mp4` (laptop) and `real-phone.mp4` (phone), 41 s, no sound: five pairs that glide from a 3D render to the real finished photo and back. The still (`real-wide.jpg` / `real-phone.jpg`) shows first and is the film's first frame. Homepage: `assets/home.js`, starts after page load. Every other page: `assets/glow.js` (`.bgfix`), with a dark layer that gets darker on scroll so text stays readable. Still only with reduced motion or data saver. The 3D was drawn from the photos afterwards: never call it the original design. Old `loop`, `flick-m` and `hero-*` files are kept for rollback. Homepage glass CTAs: instant price / book a free call / WhatsApp + 5★ Google badge.
 - Links that open the right tool: `/#price-ext`, `/#price-loft`, `/#price-garden`, `/#price-other` ("Something else" form). `/contact/?project=garage|garden|refurb|newbuild|repairs#cform` pre-picks the job.
 - New area, service and guide pages: `tools/page_shell.py` + `build_local_pages.py` / `build_guides.py`; footer links via `tools/patch_footer.py all`.
+- Loft cost guide and the Wades Road case study: `tools/build_loft_pages.py`. The guide's prices are read from `server/pricing.js`, so re-run it (then `add_media_band.py guides/loft-conversion-cost-bristol`) whenever `server/prices.js` changes.
 - After adding an area or a type page, run `tools/seo_links.py` (areas index, links between type pages, breadcrumbs, sitemap dates). Old cherrycps.com pages are mapped in `_redirects`; they only work while its Squarespace forwarding keeps the page address.
 - WhatsApp floating button is injected on every page by `assets/glow.js`.
 - Garden room calculator (`/#price-garden`, project `garden`): Russ gave £790 to £950 per m² (29 Dec 2026), which sets the range on the build; `gardenLed` is a placeholder. The planning check (height, boundary, roof, sleeping) lives in both `assets/app.js` and `server/pricing.js`: change both. Drawings, engineer and building control are only added when that job needs them.
@@ -60,7 +61,7 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - Jon Cherry is no longer in the business — don't add him to new copy (existing client reviews mentioning him are genuine and stay).
 - Use "formerly Cherry CPS" where continuity helps (about, schema, Google).
 - CTA wording is **"Book a free call"** (a 15-min phone call first, not a site visit).
-- Case studies: one page each at `/projects/<id>/` (falcondale-road, brislington, beverley-gardens, metford-place); `/projects/` is the card index. Metford Place shows "Final stages" until finished photos arrive. Project cards everywhere come from `PROJECTS` in `tools/lib.py`.
+- Case studies: one page each at `/projects/<id>/` (falcondale-road, brislington, beverley-gardens, metford-place, wades-road); `/projects/` is the card index. Metford Place shows "Final stages" until finished photos arrive. Project cards everywhere come from `PROJECTS` in `tools/lib.py`.
 - Don't publish fake reviews/stats; only real Google reviews (23, 5.0 as of 9 Dec 2026 — includes Maric 8 Dec and Sun 9 Dec).
 - Review count appears in several HTML pages AND in `assets/style.css` (`.hrate::after` content, phone hero badge). Update all when it changes.
 
@@ -78,7 +79,7 @@ Set in Cloudflare (dashboard → Worker → Settings → Variables). **Never com
 - Set `BOOKING_URL` when Russ has a booking link.
 - Google Workspace alias for info@/leads@ the new domain → update `NOTIFY_TO` and site email addresses.
 - Search Console "Change of address" from cherrycps.com once its forwarding is live.
-- Loft conversion case study; Metford Place finished photos; 3D logo video for the hero (optional).
+- Wades Road loft photos (slots are described in a comment in `projects/wades-road/index.html`); Metford Place finished photos; 3D logo video for the hero (optional).
 - Remove legacy Netlify files once nothing depends on them.
 
 ## Before you finish any change

@@ -30,6 +30,8 @@ PAGES = {
    "Does two storeys need planning?", "Often, yes. Without it, a two-storey rear extension has to stay within 3 m deep and 7 m from the back boundary, with matching materials. The film runs through the rules.", "/planning-design/", "Planning and drawings"),
  "loft-conversions": ("p021", "/assets/site/loft-3d-concept", "3D concept of a dormer loft conversion with a Juliet balcony", "3D concept: dormer loft with a Juliet balcony",
    "Need another bedroom? Look up", "A semi or detached house can often add up to 50 cubic metres in the roof without a planning application, or 40 on a terrace. The film shows what that looks like.", "/planning-design/", "Planning and drawings"),
+ "guides/loft-conversion-cost-bristol": ("p021", "/assets/site/loft-3d-concept", "3D concept of a dormer loft conversion with a Juliet balcony", "3D concept: dormer loft with a Juliet balcony",
+   "See how much a loft can add", "Up to 50 cubic metres on a semi or detached house, 40 on a terrace, usually without a planning application.", "/loft-conversions/", "Loft conversions"),
  "loft-conversions/dormer": ("p021", "/assets/site/loft-3d-concept", "3D concept of a rear dormer loft conversion with a Juliet balcony", "3D concept: rear dormer with a Juliet balcony",
    "How big can a dormer be?", "Up to 50 cubic metres on a semi or detached house, 40 on a terrace, counting anything added to the roof before. Nothing higher than the ridge, and nothing on the front slope.", "/planning-design/", "Planning and drawings"),
  "loft-conversions/hip-to-gable": ("p021", "/assets/site/loft-3d-concept", "3D concept of a loft conversion on a semi-detached house", "3D concept: loft conversion on a semi",
