@@ -5,3 +5,8 @@
 /favicon.ico  /assets/logo-512.png  301
 /apple-touch-icon.png  /assets/logo-512.png  301
 /apple-touch-icon-precomposed.png  /assets/logo-512.png  301
+
+# Pages from the old cherrycps.com site that Google still lists. Used once its forwarding keeps the page address.
+/additions  /extensions/  301
+/general-8  /real-cost-of-building/  301
+/general-5  /about/  301
