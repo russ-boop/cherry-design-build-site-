@@ -398,6 +398,25 @@ async function keepAlive(env) {
   }
 }
 
+/* iPhones and iPads only play a video if the server can send part of the file (a "206" reply).
+   Cloudflare's website files always come back whole, so cut out the part that was asked for. */
+async function partOf(res, range) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (res.status !== 200 || !m || (!m[1] && !m[2])) return res;
+  const file = await res.arrayBuffer(), size = file.byteLength;   // our biggest film is about 17 MB
+  const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(size - 1, Number(m[2])) : size - 1;
+  const headers = new Headers(res.headers);
+  headers.delete("Content-Length");
+  headers.set("Accept-Ranges", "bytes");
+  if (start > end) {
+    headers.set("Content-Range", `bytes */${size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  return new Response(new Uint8Array(file, start, end - start + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -426,7 +445,9 @@ export default {
     if (path === "/owner" || path.startsWith("/owner/")) return handleOwner(request, env, db);
     if (path.startsWith("/api/")) return json(404, { error: "Not found" });
     // everything else is a website file
-    const res = await env.ASSETS.fetch(request);
+    const range = request.method === "GET" && url.pathname.endsWith(".mp4") && request.headers.get("Range");
+    let res = await env.ASSETS.fetch(request);
+    if (range && [null, res.headers.get("ETag")].includes(request.headers.get("If-Range"))) res = await partOf(res, range);
     if (url.hostname.endsWith(".workers.dev")) {      // the test address stays out of Google
       const r = new Response(res.body, res);
       r.headers.set("X-Robots-Tag", "noindex, nofollow");
