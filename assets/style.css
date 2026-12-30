@@ -1001,3 +1001,16 @@ table.price .total td.sum{text-align:left;font-family:inherit;padding-left:0;whi
 .home .calcwrap{padding-top:42vh;padding-top:42svh}
 .home.render-on .top{background:rgba(5,5,5,.78)}
 @media (max-width:760px){.home .calcwrap{padding-top:26vh;padding-top:26svh}.home .bgfix .rview{top:-6vh}.home .bgfix .rview[data-clip="rear"]{top:-22vh}}
+
+/* ===== Render-to-real film behind the whole site (30 Dec 2026): stills here, film in home.js (home) and glow.js (all other pages) ===== */
+.home .bgfix,.filmbg .bgfix{background:#0b0b0b url("/assets/video/real-wide.jpg?v=20261230") center/cover no-repeat}
+@media (max-width:760px){.home .bgfix,.filmbg .bgfix{background-image:url("/assets/video/real-phone.jpg?v=20261230")}}
+.filmbg .bgfix .bgv{opacity:0;transition:opacity .8s ease}
+.filmbg .bgfix .bgv.on{opacity:1}
+.filmbg .kicker,.filmbg .eyebrow{color:#4fd0c3}
+.filmbg .steps span,.filmbg .steps p,.filmbg .prose p,.filmbg .prose li,.filmbg .small,.filmbg figcaption{color:#cbc9c3}
+.filmbg main,.filmbg .foot{position:relative;z-index:1}
+.filmbg .phero,.filmbg .band,.filmbg .band.alt,.filmbg .cta,.filmbg .foot,.filmbg .proof{background:transparent;border-color:rgba(255,255,255,.06)}
+.filmbg .phero,.filmbg .band,.filmbg .cta{text-shadow:0 1px 14px rgba(0,0,0,.55)}
+.filmbg .phero .sub,.filmbg .crumbs,.filmbg .crumbs a,.filmbg .band .lede{color:#d2d0ca}
+.filmbg .chip,.filmbg .tile,.filmbg .ptile,.filmbg .rcard,.filmbg .badge2,.filmbg .refcard,.filmbg .panel,.filmbg .steps li,.filmbg .opsteps li,.filmbg .skills li,.filmbg details,.filmbg .cform{background:rgba(10,10,10,.6)}

@@ -81,3 +81,20 @@
   }), { threshold: 0.5 });
   vids.forEach(v => io.observe(v));
 })();
+/* Render-to-real film behind every inner page (the homepage has its own copy in home.js).
+   The still shows first; the film is fetched after the page has loaded, and never with reduced motion or data saver on. */
+(() => {
+  if (document.querySelector(".bgfix") || !document.querySelector("header.top")) return;
+  const phone = matchMedia("(max-width: 760px)").matches, bg = document.createElement("div"), v = document.createElement("video");
+  bg.className = "bgfix"; bg.setAttribute("aria-hidden", "true"); v.className = "bgv"; v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.preload = "none"; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+  const veil = document.createElement("div"); veil.className = "veil"; bg.append(v, veil); document.body.prepend(bg); document.body.classList.add("filmbg");
+  const shade = () => { veil.style.opacity = (.62 + .2 * Math.min(1, scrollY / (innerHeight * .6))).toFixed(3); };   // clearer at the top, darker behind the reading
+  addEventListener("scroll", shade, { passive: true }); shade();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData)) return;
+  const go = () => { if (v.src && !document.hidden) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
+  const start = () => { v.src = `/assets/video/real-${phone ? "phone" : "wide"}.mp4?v=20261230`; go(); };
+  v.addEventListener("playing", () => v.classList.add("on"));
+  document.readyState === "complete" ? setTimeout(start, 300) : addEventListener("load", () => setTimeout(start, 300));
+  ["touchstart", "scroll", "pointermove"].forEach(e => addEventListener(e, () => { if (v.paused) go(); }, { passive: true, once: true }));
+  document.addEventListener("visibilitychange", () => document.hidden ? v.pause() : go());
+})();

@@ -5,12 +5,12 @@
   /* Phones get their own fast vertical edit that just plays on a loop (old house → build → finished).
      Laptops get the scroll-driven intro below. */
   /* Every screen: land straight on the hero with the before/after films playing behind it.
-     Phones get a vertical edit, laptops the widescreen loop (Brislington, Beverley Gardens, Falcondale). */
+     Render-to-real film (30 Dec 2026): each 3D sits where the real photo was taken and turns into it. */
   const phone = matchMedia("(max-width: 760px)").matches;
   v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
   document.body.classList.add("phone-film");
   // the still frame (CSS background) shows instantly; the film is fetched once the page has finished loading
-  const startFilm = () => { if (v.src) return; v.preload = "auto"; v.src = phone ? "/assets/video/flick-m.mp4?v=20261207b" : "/assets/video/loop.mp4?v=20261207"; v.loop = true; go(); };
+  const startFilm = () => { if (v.src) return; v.preload = "auto"; v.src = phone ? "/assets/video/real-phone.mp4?v=20261230" : "/assets/video/real-wide.mp4?v=20261230"; v.loop = true; go(); };
   if (document.readyState === "complete") setTimeout(startFilm, 300); else addEventListener("load", () => setTimeout(startFilm, 300));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const go = () => { if (reduce || renderOn) return; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
