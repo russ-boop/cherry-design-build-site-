@@ -64,9 +64,9 @@
     clip = clips[pick];
     const f = `/assets/video/calc-${clip}-${phone ? "phone" : "wide"}`;
     rview.dataset.clip = clip;
-    rview.style.backgroundImage = `url("${f}.jpg?v=20261229")`;
+    rview.style.backgroundImage = `url("${f}.jpg?v=20261230")`;
     rvid.classList.remove("on"); rvid.removeAttribute("src");
-    if (!reduce && !saver) { rvid.muted = true; rvid.src = f + ".mp4?v=20261229"; }
+    if (!reduce && !saver) { rvid.muted = true; rvid.src = f + ".mp4?v=20261230"; }
     showRender();
   };
   rvid.addEventListener("playing", () => rvid.classList.add("on"));

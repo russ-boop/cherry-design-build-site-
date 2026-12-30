@@ -1000,4 +1000,4 @@ table.price .total td.sum{text-align:left;font-family:inherit;padding-left:0;whi
 .home .bgfix .rview video.on{opacity:1}
 .home .calcwrap{padding-top:42vh;padding-top:42svh}
 .home.render-on .top{background:rgba(5,5,5,.78)}
-@media (max-width:760px){.home .calcwrap{padding-top:26vh;padding-top:26svh}.home .bgfix .rview{top:-6vh}.home .bgfix .rview[data-clip="rear"]{top:-9vh}}
+@media (max-width:760px){.home .calcwrap{padding-top:26vh;padding-top:26svh}.home .bgfix .rview{top:-6vh}.home .bgfix .rview[data-clip="rear"]{top:-22vh}}
