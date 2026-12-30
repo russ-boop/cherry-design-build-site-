@@ -24,6 +24,10 @@
     "SUPABASE_URL": "https://wkqblxigwdzuwdrojqtf.supabase.co",
     "NOTIFY_TO": "russ@cherrycps.com",
     "SITE_URL": "https://cherrydesignandbuild.co.uk",
+    // customers get their estimate or enquiry confirmation by email (domain verified in Resend 30 Dec 2026).
+    // To stop them, set CUSTOMER_EMAILS to "off". Replies go to the first NOTIFY_TO address.
+    "CUSTOMER_EMAILS": "on",
+    "CUSTOMER_FROM": "Cherry Design & Build <hello@cherrydesignandbuild.co.uk>",
     // website chat: Groq directly (free, always on). CHAT_API_KEY (Groq key) is a secret set in the dashboard. Backup = Workers AI below.
     "CHAT_BASE_URL": "https://api.groq.com/openai/v1",
     "CHAT_MODEL": "openai/gpt-oss-120b"
