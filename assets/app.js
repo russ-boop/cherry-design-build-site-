@@ -205,7 +205,7 @@ function drawPlan(){
   g += `<text x="${X(W*0.68)}" y="${Y(HD*0.24)}" text-anchor="middle" font-size="12" fill="#62615c" font-family="Manrope,sans-serif" font-weight="600">LIVING ROOM</text>`;
   g += `<text x="${X(W*0.18)}" y="${Y(HD*0.24)+50}" text-anchor="middle" font-size="10" fill="#62615c" font-family="Manrope,sans-serif" font-weight="600">HALL / STAIRS</text>`;
   g += `<text x="${X(W/2)}" y="${Y(HD*0.74)}" text-anchor="middle" font-size="12" fill="#62615c" font-family="Manrope,sans-serif" font-weight="600">EXISTING KITCHEN</text>`;
-  g += `<text x="${X(W/2)}" y="${Y(0)-24}" text-anchor="middle" font-size="11" fill="#62615c" font-family="Manrope,sans-serif" font-weight="700" letter-spacing="2">FRONT · STREET</text>`;
+  g += `<text x="${X(W/2)}" y="${Y(0)-31}" text-anchor="middle" font-size="11" fill="#62615c" font-family="Manrope,sans-serif" font-weight="700" letter-spacing="2">FRONT · STREET</text>`;
   /* house walls: front, left */
   g += `<rect x="${X(0)}" y="${Y(0)}" width="${W*s}" height="${t}" fill="${WALL}"/>`;
   g += `<rect x="${X(0)}" y="${Y(0)}" width="${t}" height="${HD*s}" fill="${WALL}"/>`;
@@ -393,7 +393,7 @@ function drawLoftSection(){
     g += `<rect x="${xm}" y="${roofY-0.25*s}" width="${faceX-xm+0.25*s}" height="${0.25*s}" fill="#5f5a57"/>`;
     g += `<rect x="${faceX}" y="${roofY-0.25*s}" width="${0.25*s}" height="${eaves-roofY+0.25*s}" fill="#5f5a57"/>`;
     g += `<rect x="${faceX}" y="${roofY + (eaves-roofY)*0.25}" width="${0.25*s}" height="${(eaves-roofY)*0.55}" fill="#d4e6f2" stroke="${GLASS}"/>`;
-    g += `<text x="${faceX-8}" y="${roofY-10}" text-anchor="end" font-size="11" font-weight="700" fill="${CHERRY}" font-family="IBM Plex Mono">NEW DORMER</text>`;
+    g += `<text x="${faceX-8}" y="${roofY-0.25*s-6}" text-anchor="end" font-size="11" font-weight="700" fill="${CHERRY}" font-family="IBM Plex Mono">NEW DORMER</text>`;
     g += `<text x="${(xm+xB)/2}" y="${ridge+(eaves-ridge)*0.38}" text-anchor="middle" font-size="10" fill="#9a9892" font-family="IBM Plex Mono">existing roof line</text>`;
   }
   g += `<line x1="${x0+t}" y1="${eaves}" x2="${xB-t}" y2="${eaves}" stroke="${CHERRY}" stroke-width="4"/>`;
@@ -406,7 +406,7 @@ function drawLoftSection(){
   [0.3,0.62].forEach(f=>{ const bx = x0 + D*s*f; g += `<rect x="${bx-5}" y="${eaves-3}" width="10" height="${0.3*s}" fill="${CHERRY}"/><rect x="${bx-9}" y="${eaves-3}" width="18" height="3" fill="${CHERRY}"/><rect x="${bx-9}" y="${eaves+0.3*s-5}" width="18" height="3" fill="${CHERRY}"/>`; });
   g += `<text x="${x0 + D*s*0.46}" y="${eaves+0.3*s+14}" text-anchor="middle" font-size="10" font-weight="700" fill="${CHERRY}" font-family="IBM Plex Mono">STEEL BEAMS · NEW FLOOR</text>`;
   for (let i=0;i<Number(S.frontLights);i++){ const f = 0.35 + i*0.18; const px = x0 + (xm-x0)*f, py = eaves - (eaves-ridge)*f; g += `<line x1="${px}" y1="${py}" x2="${px+0.55*s}" y2="${py-0.55*s*PITCH}" stroke="${GLASS}" stroke-width="5"/>`; }
-  g += `<text x="${x0}" y="${ridge-14}" font-size="11" fill="#62615c" font-family="Manrope,sans-serif" font-weight="700" letter-spacing="2">FRONT</text><text x="${xB}" y="${ridge-14}" text-anchor="end" font-size="11" fill="#62615c" font-family="Manrope,sans-serif" font-weight="700" letter-spacing="2">REAR</text>`;
+  g += `<text x="${x0}" y="${ridge-32}" font-size="11" fill="#62615c" font-family="Manrope,sans-serif" font-weight="700" letter-spacing="2">FRONT</text><text x="${xB}" y="${ridge-32}" text-anchor="end" font-size="11" fill="#62615c" font-family="Manrope,sans-serif" font-weight="700" letter-spacing="2">REAR</text>`;
   g += dimH(x0, xB, gy + 28, "house depth " + m(D));
   g += `<line x1="0" y1="${gy}" x2="${VW}" y2="${gy}" stroke="${line}" stroke-width="1.6"/>`;
   return `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concept section through your loft conversion">${WM("wmP")}${g}${WMRECT("wmP")}</svg>`;
