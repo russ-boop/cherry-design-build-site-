@@ -1014,3 +1014,10 @@ table.price .total td.sum{text-align:left;font-family:inherit;padding-left:0;whi
 .filmbg .phero,.filmbg .band,.filmbg .cta{text-shadow:0 1px 14px rgba(0,0,0,.55)}
 .filmbg .phero .sub,.filmbg .crumbs,.filmbg .crumbs a,.filmbg .band .lede{color:#d2d0ca}
 .filmbg .chip,.filmbg .tile,.filmbg .ptile,.filmbg .rcard,.filmbg .badge2,.filmbg .refcard,.filmbg .panel,.filmbg .steps li,.filmbg .opsteps li,.filmbg .skills li,.filmbg details,.filmbg .cform{background:rgba(10,10,10,.6)}
+
+/* ===== 31 Dec 2026: 3D render view in the calculator drawing. First tab on phones, across the top on computers ===== */
+.view .ren{position:relative;aspect-ratio:16/9;background:#1b1d1c center/cover no-repeat}
+.view .ren video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.view .ren video.on{opacity:1}
+@media (min-width:981px){#v-ren{grid-column:1/-1}.view .ren{aspect-ratio:2.2}}
+@media (max-width:980px){#calc .drawing .view .ren{aspect-ratio:auto;height:min(26vh,230px)}}

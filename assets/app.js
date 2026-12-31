@@ -503,6 +503,7 @@ function render(){
   }[S.existingOpening];
   document.querySelector(".titleblock span").textContent = isGarden() ? "Cherry Design & Build · Concept G-01 · Garden room" : isLoft() ? `Cherry Design & Build · Concept L-01 · ${LOFT_NAME[S.loftType]}` : `Cherry Design & Build · Concept C-01 · ${dbl() ? "Two-storey" : "Single-storey"} ${TYPE_NAME[S.type]}`;
 
+  pickRen();
   $("plan").innerHTML = isGarden() ? drawGardenPlan() : isLoft() ? drawLoftSection() : drawPlan();
   $("elev").innerHTML = isGarden() ? drawGardenElev() : isLoft() ? drawLoftElev() : drawElev();
 
@@ -572,11 +573,42 @@ $("ensuite").addEventListener("change", e=>{ S.ensuite = e.target.checked; rende
 $("fullW").addEventListener("change", e=>{ S.fullW = e.target.checked; render(); });
 $("gLed").addEventListener("change", e=>{ S.gLed = e.target.checked; render(); });
 $("conservation").addEventListener("change", e=>{ S.conservation = e.target.checked; render(); });
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click", ()=>{
-  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed", x === b));
-  $("v-plan").hidden = b.dataset.tab !== "plan"; $("v-elev").hidden = b.dataset.tab !== "elev";
-}));
-if (window.matchMedia("(max-width:980px)").matches) $("v-elev").hidden = true;
+/* phones show one view at a time, 3D render first. Computers show all three (style.css ignores hidden there). */
+const small = window.matchMedia("(max-width:980px)");
+let tabChosen = false;
+function showTab(t){
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed", x.dataset.tab === t));
+  ["ren","plan","elev"].forEach(k => { $("v-" + k).hidden = k !== t; });
+  playRen();
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click", ()=>{ tabChosen = true; showTab(b.dataset.tab); }));
+/* the render doesn't change with the sizes, so the first slider they move brings up the plan, unless they picked a view themselves */
+controls.addEventListener("input", e=>{ if (e.target.type === "range" && small.matches && !tabChosen && !$("v-ren").hidden) showTab("plan"); });
+
+/* 3D render view: a still, then a short loop. The loop is fetched only once the view is on screen, never with reduced motion or data saver. */
+const RENDERS = { rear:"single-storey rear extension", loft:"loft with rear dormer", garden:"garden room" };
+const renv = $("renv"), renStill = calm() || !!(navigator.connection && navigator.connection.saveData);
+let renClip = "", renSeen = false;
+function playRen(){
+  if (!renSeen || document.hidden || ($("v-ren").hidden && small.matches)) return renv.pause();
+  $("ren").style.backgroundImage = `url("/assets/video/tab-${renClip}.jpg?v=20261231")`;
+  if (renStill) return;
+  if (!renv.getAttribute("src")) { renv.muted = true; renv.src = `/assets/video/tab-${renClip}.mp4?v=20261231`; }
+  const p = renv.play(); if (p && p.catch) p.catch(()=>{});
+}
+function pickRen(){
+  const c = isGarden() ? "garden" : isLoft() ? "loft" : "rear";
+  if (c === renClip) return;
+  renClip = c;
+  $("cap0").textContent = `Example: ${RENDERS[c]}`;
+  $("ren").setAttribute("aria-label", `Example 3D render of a ${RENDERS[c]}`);
+  renv.classList.remove("on"); renv.pause(); renv.removeAttribute("src");
+  playRen();
+}
+renv.addEventListener("playing", ()=>renv.classList.add("on"));
+document.addEventListener("visibilitychange", playRen);
+if ("IntersectionObserver" in window) new IntersectionObserver(([en])=>{ renSeen = en.isIntersecting; playRen(); }).observe($("ren")); else renSeen = true;
+showTab("ren");
 
 function backup(fd){
   const o = { form: "estimate" }; fd.forEach((v, k) => { if (typeof v === "string") o[k] = v; });
