@@ -28,6 +28,7 @@
 
 import { estimate } from "../server/pricing.js";
 import PRICES from "../server/prices.js";
+import { sceneOf } from "../server/scene.js";
 import { handleDrawing, drawingUrl, drawingNames } from "./drawing.js";
 import { handleOwner, weeklyDigest } from "./owner.js";
 import { countVisit, countCalc } from "./visits.js";
@@ -176,6 +177,11 @@ ${inner}${book}
   } catch (e) { console.error("Customer email failed:", e.message); return false; }
 }
 
+/* the 3D picture closest to their choices, as in the calculator (assets/scenes/mail) */
+function renderHtml(env, est) {
+  const site = (env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""), o = sceneOf(est.selections);
+  return `<h3 style="margin:24px 0 8px;font-size:16px">Your design in 3D</h3><img src="${esc(`${site}/assets/scenes/mail/${o.file}.jpg?v=20270102`)}" width="516" alt="3D example of a ${esc(o.name)}" style="display:block;width:100%;max-width:516px;height:auto;border-radius:10px;margin:0 0 6px"><p style="margin:0 0 14px;color:#6b6963;font-size:13px">3D example only, closest to what you chose.</p>`;
+}
 /* the customer's own two drawings from the calculator, for the estimate email */
 function drawingsHtml(env, est) {
   const site = (env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""), names = drawingNames(est.selections);
@@ -295,7 +301,7 @@ async function handleEstimate(request, env, ctx) {
 <p style="margin:0;color:#6b6963;font-size:14px">Estimated total</p>
 <p style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700">${gbp(est.low)} to ${gbp(est.high)} <span style="font-size:15px;white-space:nowrap">+ VAT if applicable</span></p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${row("Reference", esc(proj[0].ref))}${est.area ? row("Size", `about ${Number(est.area).toFixed(1)} m²`) : ""}${est.planning ? row("Planning", esc(est.planning)) : ""}</table>
-${drawingsHtml(env, est)}
+${renderHtml(env, est)}${drawingsHtml(env, est)}
 <h3 style="margin:22px 0 6px;font-size:16px">What's in it</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${est.lines.filter(l => l.amount > 0).map(l => row(esc(l.label), gbp(l.amount))).join("")}</table>
 <p style="margin:16px 0 0;padding:12px 14px;background:#f3f2ee;border-radius:10px;font-size:14px"><b>Guide price for the basic build. Full quote after a site survey.</b><br><span style="color:#6b6963">Not included: ${esc(est.notIncluded)}.</span></p>
