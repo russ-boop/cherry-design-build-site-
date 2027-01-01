@@ -503,6 +503,7 @@ function render(){
   }[S.existingOpening];
   document.querySelector(".titleblock span").textContent = isGarden() ? "Cherry Design & Build · Concept G-01 · Garden room" : isLoft() ? `Cherry Design & Build · Concept L-01 · ${LOFT_NAME[S.loftType]}` : `Cherry Design & Build · Concept C-01 · ${dbl() ? "Two-storey" : "Single-storey"} ${TYPE_NAME[S.type]}`;
 
+  playRen();
   $("plan").innerHTML = isGarden() ? drawGardenPlan() : isLoft() ? drawLoftSection() : drawPlan();
   $("elev").innerHTML = isGarden() ? drawGardenElev() : isLoft() ? drawLoftElev() : drawElev();
 
@@ -572,11 +573,87 @@ $("ensuite").addEventListener("change", e=>{ S.ensuite = e.target.checked; rende
 $("fullW").addEventListener("change", e=>{ S.fullW = e.target.checked; render(); });
 $("gLed").addEventListener("change", e=>{ S.gLed = e.target.checked; render(); });
 $("conservation").addEventListener("change", e=>{ S.conservation = e.target.checked; render(); });
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click", ()=>{
-  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed", x === b));
-  $("v-plan").hidden = b.dataset.tab !== "plan"; $("v-elev").hidden = b.dataset.tab !== "elev";
-}));
-if (window.matchMedia("(max-width:980px)").matches) $("v-elev").hidden = true;
+/* phones show one view at a time, 3D render first. Computers show all three (style.css ignores hidden there). */
+const small = window.matchMedia("(max-width:980px)");
+let tabChosen = false;
+function showTab(t){
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed", x.dataset.tab === t));
+  ["ren","plan","elev"].forEach(k => { $("v-" + k).hidden = k !== t; });
+  playRen();
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click", ()=>{ tabChosen = true; showTab(b.dataset.tab); }));
+/* the render doesn't change with the sizes, so the first slider they move brings up the plan, unless they picked a view themselves */
+controls.addEventListener("input", e=>{ if (e.target.type === "range" && small.matches && !tabChosen && !$("v-ren").hidden) showTab("plan"); });
+
+/* 3D render view. One semi-detached house, rendered ahead of time (assets/scenes). It opens on the house as it is, the first choice
+   plays one short camera move, then only the part they change is swapped. Door and roof scenes are joined along the edge of the roof,
+   so every door works with every roof. The nearest size is shown; the price always uses the exact sizes. */
+const SC_V = "20270102", calmRen = calm() || !!(navigator.connection && navigator.connection.saveData);
+/* where the roof part meets the wall part, in % of the picture: [flat roof, pitched roof] */
+const JOIN = /*JOIN*/{"S4.5":[[[46.77,47.81],[61.6,49.95],[62.87,35.4]],[[43.75,49.3],[60,51.3],[62.7,50.3],[61.9,55.6],[61.6,77.8],[61.6,100]]],"W3":[[[32.93,43.85],[66.44,53.69],[71.2,37.92]],[[32.49,43.95],[67.01,54.17],[71.63,37.95]]],"W4.5":[[[29.05,46.51],[65.01,58.4],[71.2,37.92]],[[28.55,46.65],[65.64,59.01],[71.63,37.95]]],"W6":[[[24.46,49.67],[63.23,64.31],[71.2,37.92]],[[23.88,49.84],[63.9,65.1],[71.63,37.95]]],"4.5":[[[34.44,45.3],[34.88,45.12],[61.5,51.59],[64.96,43.37]],[[34.39,45.22],[61.73,51.91],[65.01,43.32]]],"3":[[[38.08,43.18],[38.45,43.04],[62.92,48.23],[64.96,43.37]],[[38.04,43.1],[63.13,48.48],[65.01,43.32]]],"6":[[[29.98,47.91],[30.5,47.68],[59.67,55.95],[64.96,43.37]],[[29.92,47.81],[59.9,56.4],[65.01,43.32]]]}/*JOIN*/;
+function sceneNow(){
+  if (isGarden()){
+    const a = S.gW * S.gD, z = a < 15.5 ? "s" : a < 25 ? "m" : "l";
+    return { set:"G", old:"G_old", pan:"G", base:`G_${z}_${S.gRoof}${S.gLed ? "_led" : ""}`, name:`garden room, ${S.gRoof === "flat" ? "flat" : "pitched"} roof${S.gLed ? ", LEDs" : ""}` };
+  }
+  if (isLoft()){
+    const t = S.loftType, hip = t === "hip";
+    return { set:hip ? "LH" : "L", old:hip ? "L_hipold" : "L_old", pan:hip ? "LH" : "L", base:{ small:"L_small", dormer:"L_dormer", hip:"L_dormer", velux:"L_velux" }[t], name:{ small:"small rear dormer", dormer:"full rear dormer", hip:"hip-to-gable with rear dormer", velux:"rooflights only" }[t] };
+  }
+  const near = v => [3, 4.5, 6].reduce((a, c) => Math.abs(c - v) < Math.abs(a - v) ? c : a), d = { bifold:"b", sliding:"s", french:"f" }[S.doors];
+  if (dbl() && S.type === "rear") return { set:"T", old:"4.5_old", pan:"rear", base:`T${S.extD < 3.75 ? 3 : 4.5}_${d}`, name:"two-storey rear extension" };
+  const K = { rear:"", side:"S", wrap:"W" }[S.type], n = K + (S.type === "side" ? 4.5 : near(S.extD)), lean = S.roof === "leanto";
+  const r = lean ? "p" + S.pitchLights.replace("L", "") : S.flatLights.startsWith("lantern") ? "L" : S.flatLights;
+  const o = { set:S.type, old:{ rear:"4.5_old", side:"S4.5_old", wrap:"W4.5_old" }[S.type], pan:{ rear:"rear", side:"S", wrap:"W" }[S.type], name:{ rear:"rear extension", side:"side extension", wrap:"wrap-around extension" }[S.type] + (dbl() ? ", one storey shown" : "") };
+  if (d === "b" || r === "0") o.base = `${n}_${d}${r}`;
+  else { o.base = `${n}_${d}0`; o.top = `${n}_b${r}`; o.line = JOIN[n][lean ? 1 : 0]; }
+  return o;
+}
+const stage = $("rstage"), renv = $("renv"), srcOf = n => `/assets/scenes/${n}.webp?v=${SC_V}`;
+let renSeen = false, renTouched = false, renSet = "", renKey = "", renTurn = 0;
+function addImg(layer, n, line){
+  const i = new Image(); i.alt = ""; i.decoding = "async"; i.src = srcOf(n); layer.appendChild(i);
+  if (line) i.style.clipPath = `polygon(0 0,100% 0,100% ${line[line.length-1][1]}%,${line.slice().reverse().map(p => p[0] + "% " + p[1] + "%").join(",")},0 ${line[0][1]}%)`;
+  return i.decode().then(()=>true, ()=>false);
+}
+/* the new picture fades in over the old one, once it has fully arrived */
+async function showLayer(base, top, line){
+  const turn = ++renTurn, l = document.createElement("div"); l.className = "rlayer";
+  const ok = await Promise.all([addImg(l, base), top ? addImg(l, top, line) : true]);
+  if (turn !== renTurn) return;
+  if (!ok.every(Boolean)) { renKey = ""; return; }    // a picture didn't arrive: keep what is there
+  stage.insertBefore(l, renv); l.offsetWidth; l.classList.add("on");
+  setTimeout(()=>{ while (stage.firstElementChild !== l && stage.firstElementChild !== renv && l.parentNode) stage.firstElementChild.remove(); }, calmRen ? 0 : 600);
+  return true;
+}
+function playPan(name){
+  return new Promise(done => {
+    let over = false; const end = ()=>{ if (over) return; over = true; clearTimeout(t); done(); }, t = setTimeout(end, 6500);
+    renv.onended = renv.onerror = end; renv.onplaying = ()=>renv.classList.add("on");
+    if (!stage.querySelector(".rlayer")) { renv.poster = srcOf("pan-" + name); renv.classList.add("on"); } else renv.removeAttribute("poster");   // nothing there yet: show the first frame while the clip loads
+    renv.muted = true; renv.src = `/assets/scenes/pan-${name}.mp4?v=${SC_V}`;
+    const p = renv.play(); if (p && p.catch) p.catch(end);
+  });
+}
+async function playRen(){
+  if (!renSeen || document.hidden || ($("v-ren").hidden && small.matches)) return;
+  const o = sceneNow(), key = renTouched ? [o.base, o.top].join() : o.old;
+  if (key === renKey) return;
+  renKey = key;
+  $("cap0").textContent = renTouched ? o.name[0].toUpperCase() + o.name.slice(1) : "The house today";
+  $("ren").setAttribute("aria-label", renTouched ? `3D example of a ${o.name} on a semi-detached house` : "3D example of a semi-detached house before building work");
+  if (renTouched && o.set !== renSet && !calmRen){
+    renSet = o.set; const turn = ++renTurn; [o.base, o.top].forEach(n => { if (n) new Image().src = srcOf(n); });
+    await playPan(o.pan);
+    if (turn !== renTurn) return;
+  }
+  if (renTouched) renSet = o.set;
+  if (await showLayer(renTouched ? o.base : o.old, renTouched && o.top, o.line)) renv.classList.remove("on");
+}
+["click","input"].forEach(e => controls.addEventListener(e, ev=>{ if (ev.target.closest("button,input,select")) renTouched = true; }, true));
+document.addEventListener("visibilitychange", playRen);
+if ("IntersectionObserver" in window) new IntersectionObserver(([en])=>{ renSeen = en.isIntersecting; playRen(); }).observe($("ren")); else renSeen = true;
+showTab("ren");
 
 function backup(fd){
   const o = { form: "estimate" }; fd.forEach((v, k) => { if (typeof v === "string") o[k] = v; });
