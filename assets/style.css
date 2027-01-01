@@ -1015,9 +1015,14 @@ table.price .total td.sum{text-align:left;font-family:inherit;padding-left:0;whi
 .filmbg .phero .sub,.filmbg .crumbs,.filmbg .crumbs a,.filmbg .band .lede{color:#d2d0ca}
 .filmbg .chip,.filmbg .tile,.filmbg .ptile,.filmbg .rcard,.filmbg .badge2,.filmbg .refcard,.filmbg .panel,.filmbg .steps li,.filmbg .opsteps li,.filmbg .skills li,.filmbg details,.filmbg .cform{background:rgba(10,10,10,.6)}
 
-/* ===== 31 Dec 2026: 3D render view in the calculator drawing. First tab on phones, across the top on computers ===== */
-.view .ren{position:relative;aspect-ratio:16/9;background:#1b1d1c center/cover no-repeat}
-.view .ren video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
-.view .ren video.on{opacity:1}
-@media (min-width:981px){#v-ren{grid-column:1/-1}.view .ren{aspect-ratio:2.2}}
-@media (max-width:980px){#calc .drawing .view .ren{aspect-ratio:auto;height:min(26vh,230px)}}
+/* ===== Jan 2027: 3D render view in the calculator drawing. First tab on phones, across the top on computers ===== */
+.view .ren{position:relative;aspect-ratio:16/9;background:#1b1d1c;overflow:hidden}
+.ren .rstage{position:absolute;left:50%;top:50%;width:100%;aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.ren .rlayer,.ren .rlayer img,.ren .rstage video{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ren .rlayer{opacity:0;transition:opacity .45s ease}
+.ren .rlayer.on{opacity:1}
+.ren .rstage video{object-fit:cover;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.ren .rstage video.on{opacity:1}
+@media (min-width:981px){#v-ren{grid-column:1/-1}}
+@media (max-width:980px){#calc .drawing .view .ren{aspect-ratio:auto;height:min(26vh,230px)}.ren .rstage{width:max(100%,calc(min(26vh,230px)*16/9))}}
+@media (prefers-reduced-motion:reduce){.ren .rlayer,.ren .rstage video{transition:none}}
