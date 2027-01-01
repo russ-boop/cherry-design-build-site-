@@ -590,11 +590,11 @@ controls.addEventListener("input", e=>{ if (e.target.type === "range" && small.m
    so every door works with every roof. The nearest size is shown; the price always uses the exact sizes. */
 const SC_V = "20270102", calmRen = calm() || !!(navigator.connection && navigator.connection.saveData);
 /* where the roof part meets the wall part, in % of the picture: [flat roof, pitched roof] */
-const JOIN = /*JOIN*/{"S4.5":[[[46.77,47.81],[61.6,49.95],[62.87,35.4]],[[-17.41,61.31],[60.5,81.38],[63.46,35.38]]],"W3":[[[34.71,42.39],[63.04,51.71],[68.09,37.24]],[[34.33,42.49],[63.51,52.16],[68.47,37.27]]],"W4.5":[[[29.05,46.51],[65.01,58.4],[71.2,37.92]],[[28.55,46.65],[65.64,59.01],[71.63,37.95]]],"W6":[[[24.46,49.67],[63.23,64.31],[71.2,37.92]],[[23.88,49.84],[63.9,65.1],[71.63,37.95]]],"3":[[[38.08,43.18],[38.45,43.04],[62.92,48.23],[64.96,43.37]],[[38.04,43.1],[63.13,48.48],[65.01,43.32]]],"4.5":[[[34.44,45.3],[34.88,45.12],[61.5,51.59],[64.96,43.37]],[[34.39,45.22],[61.73,51.91],[65.01,43.32]]]}/*JOIN*/;
+const JOIN = /*JOIN*/{"S4.5":[[[46.77,47.81],[61.6,49.95],[62.87,35.4]],[[43.75,49.3],[60,51.3],[62.7,50.3],[61.9,55.6],[61.6,77.8],[61.6,100]]],"W3":[[[34.71,42.39],[63.04,51.71],[68.09,37.24]],[[34.33,42.49],[63.51,52.16],[68.47,37.27]]],"W4.5":[[[29.05,46.51],[65.01,58.4],[71.2,37.92]],[[28.55,46.65],[65.64,59.01],[71.63,37.95]]],"W6":[[[24.46,49.67],[63.23,64.31],[71.2,37.92]],[[23.88,49.84],[63.9,65.1],[71.63,37.95]]],"4.5":[[[34.44,45.3],[34.88,45.12],[61.5,51.59],[64.96,43.37]],[[34.39,45.22],[61.73,51.91],[65.01,43.32]]],"3":[[[38.08,43.18],[38.45,43.04],[62.92,48.23],[64.96,43.37]],[[38.04,43.1],[63.13,48.48],[65.01,43.32]]],"6":[[[29.98,47.91],[30.5,47.68],[59.67,55.95],[64.96,43.37]],[[29.92,47.81],[59.9,56.4],[65.01,43.32]]]}/*JOIN*/;
 function sceneNow(){
   if (isGarden()){
     const a = S.gW * S.gD, z = a < 15.5 ? "s" : a < 25 ? "m" : "l";
-    return { set:"G", old:"G_old", pan:"G", base:`G_${z}_${S.gRoof}${S.gLed ? "_led" : ""}`, name:`garden room, ${S.gRoof === "flat" ? "flat" : "pitched"} roof${S.gLed ? ", LED lighting" : ""}` };
+    return { set:"G", old:"G_old", pan:"G", base:`G_${z}_${S.gRoof}${S.gLed ? "_led" : ""}`, name:`garden room, ${S.gRoof === "flat" ? "flat" : "pitched"} roof${S.gLed ? ", LEDs" : ""}` };
   }
   if (isLoft()){
     const t = S.loftType, hip = t === "hip";
@@ -639,7 +639,7 @@ async function playRen(){
   const o = sceneNow(), key = renTouched ? [o.base, o.top].join() : o.old;
   if (key === renKey) return;
   renKey = key;
-  $("cap0").textContent = renTouched ? `3D example: ${o.name}` : "3D example: the house today";
+  $("cap0").textContent = renTouched ? o.name[0].toUpperCase() + o.name.slice(1) : "The house today";
   $("ren").setAttribute("aria-label", renTouched ? `3D example of a ${o.name} on a semi-detached house` : "3D example of a semi-detached house before building work");
   if (renTouched && o.set !== renSet && !calmRen){
     renSet = o.set; const turn = ++renTurn; [o.base, o.top].forEach(n => { if (n) new Image().src = srcOf(n); });
