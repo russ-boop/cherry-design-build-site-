@@ -2,6 +2,7 @@
    Serves the website files (free, unlimited) and handles the few things that need a server:
 
      POST /api/estimate   calculator: works out the price, saves the lead, emails Russ
+     GET  /api/drawing/   the drawings in the estimate email, as pictures (worker/drawing.js)
      POST /api/enquiry    contact form and calculator backup copy: saves it, emails Russ
      POST /api/count      calculator used / details sent: anonymous count (worker/visits.js)
      every page view      counted in our own visits table (worker/visits.js), stats at /owner/visitors
@@ -27,6 +28,7 @@
 
 import { estimate } from "../server/pricing.js";
 import PRICES from "../server/prices.js";
+import { handleDrawing, drawingUrl, drawingNames } from "./drawing.js";
 import { handleOwner, weeklyDigest } from "./owner.js";
 import { countVisit, countCalc } from "./visits.js";
 import { handleChat } from "./chat.js";
@@ -174,6 +176,14 @@ ${inner}${book}
   } catch (e) { console.error("Customer email failed:", e.message); return false; }
 }
 
+/* the customer's own two drawings from the calculator, for the estimate email */
+function drawingsHtml(env, est) {
+  const site = (env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""), names = drawingNames(est.selections);
+  return `<h3 style="margin:24px 0 8px;font-size:16px">Your drawings</h3>` + ["plan", "elev"].map((v, i) =>
+    `<p style="margin:0 0 4px;color:#6b6963;font-size:14px">${names[i]}</p><img src="${esc(drawingUrl(site, v, est.selections))}" width="516" alt="${names[i]} of the ${esc(est.description)} you designed" style="display:block;width:100%;max-width:516px;height:auto;border:1px solid #e4e2db;border-radius:10px;margin:0 0 14px">`).join("") +
+    `<p style="margin:0;color:#6b6963;font-size:13px">Concept only, not to scale.</p>`;
+}
+
 const linesHtml = lines => !Array.isArray(lines) || !lines.length ? "" :
   `<h3 style="margin:18px 0 6px">Breakdown</h3><table>${lines.map(l => `<tr><td style="padding:3px 12px 3px 0">${esc(l.label || l.name || l[0] || "")}</td><td style="padding:3px 0;text-align:right">${esc(l.amount != null ? gbp(l.amount) : l.value != null ? gbp(l.value) : l[1] != null ? gbp(l[1]) : "")}</td></tr>`).join("")}</table>`;
 
@@ -285,6 +295,7 @@ async function handleEstimate(request, env, ctx) {
 <p style="margin:0;color:#6b6963;font-size:14px">Estimated total</p>
 <p style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700">${gbp(est.low)} to ${gbp(est.high)} <span style="font-size:15px;white-space:nowrap">+ VAT if applicable</span></p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${row("Reference", esc(proj[0].ref))}${est.area ? row("Size", `about ${Number(est.area).toFixed(1)} m²`) : ""}${est.planning ? row("Planning", esc(est.planning)) : ""}</table>
+${drawingsHtml(env, est)}
 <h3 style="margin:22px 0 6px;font-size:16px">What's in it</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${est.lines.filter(l => l.amount > 0).map(l => row(esc(l.label), gbp(l.amount))).join("")}</table>
 <p style="margin:16px 0 0;padding:12px 14px;background:#f3f2ee;border-radius:10px;font-size:14px"><b>Guide price for the basic build. Full quote after a site survey.</b><br><span style="color:#6b6963">Not included: ${esc(est.notIncluded)}.</span></p>
@@ -443,6 +454,7 @@ export default {
     }
     if (path === "/api/chat") return handleChat(request, env, ctx, db);   // website chat assistant (worker/chat.js)
     if (path === "/owner" || path.startsWith("/owner/")) return handleOwner(request, env, db);
+    if (path.startsWith("/api/drawing/")) return handleDrawing(request, url, ctx);   // pictures for the estimate email (worker/drawing.js)
     if (path.startsWith("/api/")) return json(404, { error: "Not found" });
     // everything else is a website file
     const range = request.method === "GET" && url.pathname.endsWith(".mp4") && request.headers.get("Range");
