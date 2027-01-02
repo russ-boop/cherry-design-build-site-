@@ -510,6 +510,10 @@ function render(){
   const p = planning();
   $("pd").style.background = p.bg; $("pd").querySelector(".dot").style.background = p.c;
   $("pdText").textContent = p.t; $("pdNote").textContent = p.n + " Indicative only; we confirm at survey.";
+  const checks = jobChecks(S, openMax(), isGarden() && gardenRegs());
+  $("jobChecks").hidden = !checks.length;
+  $("jcNames").textContent = checks.map(c => c.name).join(", ");
+  $("jcList").innerHTML = checks.map(c => `<p><b>${esc(c.title)}</b>${esc(c.why)}</p>`).join("") + `<p class="jcfoot">${esc(jobChecks.foot(checks))}</p>`;
 
   $("tbArea").textContent = `${isLoft() ? "Usable area" : "Footprint"} ${(isLoft() ? L().area : area()).toFixed(1)} m²`;
   const fresh = quote && quotedKey === designKey();
@@ -542,7 +546,7 @@ function summary(){
   return [`Cherry Design & Build: ${isGarden() ? "garden room" : isLoft() ? "loft conversion" : "extension"} estimate${quote.ref ? " · ref " + quote.ref : ""}`,
     isGarden() ? `${m(S.gW)} x ${m(S.gD)}, ${m(S.gHeight)} high` : `${quote.description}, ${S.houseType === "semi" ? "semi-detached" : S.houseType} house`,
     "", ...quote.lines.filter(l=>l.amount > 0).map(l=>`${l.label}: ${fmt(l.amount)}`),
-    `Estimated budget: ${fmt(quote.low)} – ${fmt(quote.high)} + VAT if applicable`, `Planning: ${quote.planning}`, "", "Guide price for the basic build. Full quote after a site survey.", "Cherry Design & Build · 07488 557750"].join("\n");
+    `Estimated budget: ${fmt(quote.low)} – ${fmt(quote.high)} + VAT if applicable`, `Planning: ${quote.planning}`, `Checks for this job: ${jobChecks(S, openMax(), isGarden() && gardenRegs()).map(c => c.name).join(", ") || "none"}`, "", "Guide price for the basic build. Full quote after a site survey.", "Cherry Design & Build · 07488 557750"].join("\n");
 }
 
 /* anonymous count for our own stats: first real change, or asking for the price = "used", details sent = "sent" (see worker/visits.js).

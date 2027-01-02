@@ -1026,3 +1026,12 @@ table.price .total td.sum{text-align:left;font-family:inherit;padding-left:0;whi
 @media (min-width:981px){#v-ren{grid-column:1/-1}}
 @media (max-width:980px){#calc .drawing .view .ren{aspect-ratio:auto;height:min(26vh,230px)}.ren .rstage{width:max(100%,calc(min(26vh,230px)*16/9))}}
 @media (prefers-reduced-motion:reduce){.ren .rlayer,.ren .rstage video{transition:none}}
+
+/* ===== Jan 2027: job checks in the estimate panel (assets/checks.js). One line, opens for the detail ===== */
+.jobchecks{margin-top:14px;padding:12px 14px;border-radius:8px;background:rgba(224,176,74,.12);font-size:14px}
+.jobchecks summary{cursor:pointer}
+.jobchecks summary b{color:var(--warn)}
+.jobchecks summary span::first-letter{text-transform:uppercase}
+.jobchecks summary span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.jobchecks p{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.jobchecks p b{display:block;color:var(--ink,inherit)}

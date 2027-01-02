@@ -28,6 +28,8 @@
 
 import { estimate } from "../server/pricing.js";
 import PRICES from "../server/prices.js";
+import { sceneOf } from "../server/scene.js";
+import jobChecks from "../assets/checks.js";
 import { handleDrawing, drawingUrl, drawingNames } from "./drawing.js";
 import { handleOwner, weeklyDigest } from "./owner.js";
 import { countVisit, countCalc } from "./visits.js";
@@ -176,6 +178,11 @@ ${inner}${book}
   } catch (e) { console.error("Customer email failed:", e.message); return false; }
 }
 
+/* the 3D picture closest to their choices, as in the calculator (assets/scenes/mail) */
+function renderHtml(env, est) {
+  const site = (env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""), o = sceneOf(est.selections);
+  return `<h3 style="margin:24px 0 8px;font-size:16px">Your design in 3D</h3><img src="${esc(`${site}/assets/scenes/mail/${o.file}.jpg?v=20270102`)}" width="516" alt="3D example of a ${esc(o.name)}" style="display:block;width:100%;max-width:516px;height:auto;border-radius:10px;margin:0 0 6px"><p style="margin:0 0 14px;color:#6b6963;font-size:13px">3D example only, closest to what you chose.</p>`;
+}
 /* the customer's own two drawings from the calculator, for the estimate email */
 function drawingsHtml(env, est) {
   const site = (env.SITE_URL || "https://cherrydesignandbuild.co.uk").replace(/\/$/, ""), names = drawingNames(est.selections);
@@ -186,6 +193,10 @@ function drawingsHtml(env, est) {
 
 const linesHtml = lines => !Array.isArray(lines) || !lines.length ? "" :
   `<h3 style="margin:18px 0 6px">Breakdown</h3><table>${lines.map(l => `<tr><td style="padding:3px 12px 3px 0">${esc(l.label || l.name || l[0] || "")}</td><td style="padding:3px 0;text-align:right">${esc(l.amount != null ? gbp(l.amount) : l.value != null ? gbp(l.value) : l[1] != null ? gbp(l[1]) : "")}</td></tr>`).join("")}</table>`;
+
+/* what may need doing on the job (assets/checks.js): in the customer's estimate email and in Russ's lead email */
+const checksHtml = checks => !checks.length ? "" :
+  `<h3 style="margin:24px 0 8px;font-size:16px">Checks for this job</h3><div style="padding:12px 14px;background:#fdf6e6;border-left:4px solid #e0a33a;border-radius:6px;font-size:14px;line-height:1.5">${checks.map(c => `<p style="margin:0 0 10px"><b>${esc(c.title)}</b><br><span style="color:#55534d">${esc(c.why)}</span></p>`).join("")}<p style="margin:0;color:#6b6963;font-size:13px">${esc(jobChecks.foot(checks))}</p></div>`;
 
 /* ---------- POST /api/estimate ---------- */
 async function handleEstimate(request, env, ctx) {
@@ -218,7 +229,7 @@ async function handleEstimate(request, env, ctx) {
   ];
   let check = {};
   const emailNew = (ref, emailed) => ctx.waitUntil(notify(env, `${check.reason ? "[May be fake] " : ""}New calculator lead: ${contact.name || contact.email}, ${est.description} (${gbp(est.low)}–${gbp(est.high)})`,
-    [...leadRows(ref), ["Customer copy", emailed ? "Estimate emailed to them" : "Not emailed to them"], ["Check", check.reason ? `May be fake: ${check.reason}` : ""]], linesHtml(est.lines)));
+    [...leadRows(ref), ["Customer copy", emailed ? "Estimate emailed to them" : "Not emailed to them"], ["Check", check.reason ? `May be fake: ${check.reason}` : ""]], checksHtml(est.checks) + linesHtml(est.lines)));
 
   const store = db(env);
   if (!store) {
@@ -295,10 +306,11 @@ async function handleEstimate(request, env, ctx) {
 <p style="margin:0;color:#6b6963;font-size:14px">Estimated total</p>
 <p style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700">${gbp(est.low)} to ${gbp(est.high)} <span style="font-size:15px;white-space:nowrap">+ VAT if applicable</span></p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${row("Reference", esc(proj[0].ref))}${est.area ? row("Size", `about ${Number(est.area).toFixed(1)} m²`) : ""}${est.planning ? row("Planning", esc(est.planning)) : ""}</table>
-${drawingsHtml(env, est)}
+${renderHtml(env, est)}${drawingsHtml(env, est)}
 <h3 style="margin:22px 0 6px;font-size:16px">What's in it</h3>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">${est.lines.filter(l => l.amount > 0).map(l => row(esc(l.label), gbp(l.amount))).join("")}</table>
 <p style="margin:16px 0 0;padding:12px 14px;background:#f3f2ee;border-radius:10px;font-size:14px"><b>Guide price for the basic build. Full quote after a site survey.</b><br><span style="color:#6b6963">Not included: ${esc(est.notIncluded)}.</span></p>
+${checksHtml(est.checks)}
 <p style="margin:16px 0 0">Want to take it further? Reply to this email with your phone number and postcode, or use the button below. Russ will talk it through with you and arrange the survey.</p>`);
     emailNew(proj[0].ref, emailed);
     if (emailed) ctx.waitUntil(store.call(`projects?ref=eq.${encodeURIComponent(proj[0].ref)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ customer_emailed_at: new Date().toISOString() }) }).catch(() => {}));
