@@ -4,6 +4,7 @@
 
 import { visitStats, VISITORS_PAGE } from "./visits.js";
 import { CHATS_PAGE } from "./chats-page.js";
+import { checksFor } from "../server/pricing.js";
 
 export const STATUSES = ["New enquiry", "Called", "Call booked", "Visit booked", "Quoted", "Won", "Lost", "Not for us"];
 const OPEN = new Set(["New enquiry", "Called", "Call booked", "Visit booked", "Quoted"]);
@@ -43,14 +44,14 @@ const LOGIN = msg => `<!doctype html><html lang="en"><head><meta charset="utf-8"
 /* ---------- data ---------- */
 async function loadLeads(store) {
   const [proj, enq] = await Promise.all([
-    store.call("projects?select=id,ref,created_at,description,estimate_low,estimate_high,status,notes,next_contact,last_contacted_at,page,planning,customers(name,phone,email,postcode)&order=created_at.desc&limit=500"),
+    store.call("projects?select=id,ref,created_at,description,estimate_low,estimate_high,status,notes,next_contact,last_contacted_at,page,planning,selections,customers(name,phone,email,postcode)&order=created_at.desc&limit=500"),
     store.call("enquiries?form=in.(contact,chat)&select=id,created_at,form,name,phone,email,postcode,project,message,status,notes,next_contact,last_contacted_at&order=created_at.desc&limit=500")
   ]);
   const a = (proj || []).map(p => ({
     kind: "projects", id: p.id, ref: p.ref, created_at: p.created_at, source: "Calculator",
     name: p.customers?.name || "", phone: p.customers?.phone || "", email: p.customers?.email || "", postcode: p.customers?.postcode || "",
     what: p.description, price: p.estimate_low ? `£${Number(p.estimate_low).toLocaleString("en-GB")}–£${Number(p.estimate_high).toLocaleString("en-GB")}` : "",
-    message: p.planning || "", status: p.status, notes: p.notes || "", next_contact: p.next_contact, last_contacted_at: p.last_contacted_at
+    message: p.planning || "", checks: checksFor(p.selections), status: p.status, notes: p.notes || "", next_contact: p.next_contact, last_contacted_at: p.last_contacted_at
   }));
   const b = (enq || []).map(e => ({
     kind: "enquiries", id: e.id, ref: "", created_at: e.created_at, source: e.form === "chat" ? "Website chat" : "Contact form",
@@ -216,6 +217,7 @@ a{color:var(--teal)}main{padding:16px 18px 60px;max-width:1200px;margin:0 auto}
 .lead.hot{border-color:rgba(229,72,77,.6);box-shadow:inset 3px 0 0 var(--red)}.lead.closed{opacity:.55}
 .nm{font-weight:700;font-size:16px}.mut{color:var(--mut);font-size:13px}.tag{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid #333;color:var(--mut);margin-right:6px}
 .flag{display:inline-block;font-size:12px;color:var(--red);margin-top:4px}.msg{white-space:pre-wrap;font-size:13px;color:#ccc;margin-top:6px;max-height:7em;overflow:auto}
+.chk{margin-top:8px;font-size:13px}.chk summary{cursor:pointer;color:var(--amber)}.chk p{margin:8px 0 0;color:#ccc}.chk b{color:var(--tx)}
 .ctl{display:grid;gap:8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ctl textarea{min-height:58px;resize:vertical;width:100%}
 .btn{border:1px solid #333;background:#1b1b1b;color:var(--tx);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}.btn.t{background:var(--teal);color:#041;border-color:var(--teal);font-weight:700}
 .saved{font-size:12px;color:var(--teal);opacity:0;transition:opacity .3s}.saved.on{opacity:1}
@@ -240,7 +242,8 @@ if(q)L=L.filter(l=>[l.name,l.phone,l.email,l.postcode,l.ref,l.what,l.notes].join
 if(!L.length){$("#list").innerHTML='<p class="empty">Nothing here.</p>';return}
 $("#list").innerHTML=L.map((l,i)=>'<article class="lead'+(hot(l)?" hot":"")+(OPEN.has(l.status)?"":" closed")+'" data-i="'+ALL.indexOf(l)+'">'
 +'<div><div class="nm">'+esc(l.name||l.email)+(/^May be fake/.test(l.notes)?' <span class="tag">May be fake</span>':'')+'</div><div class="mut"><span class="tag">'+esc(l.source)+'</span>'+esc(l.ref||"")+' '+when(l.created_at)+'</div>'
-+(hot(l)?'<div class="flag">● '+why(l.flags)+'</div>':"")+'<div class="msg">'+esc([l.what,l.price].filter(Boolean).join(" · "))+(l.message?"\\n"+esc(l.message):"")+'</div></div>'
++(hot(l)?'<div class="flag">● '+why(l.flags)+'</div>':"")+'<div class="msg">'+esc([l.what,l.price].filter(Boolean).join(" · "))+(l.message?"\\n"+esc(l.message):"")+'</div>'
++(l.checks&&l.checks.length?'<details class="chk"><summary>Checks: '+esc(l.checks.map(c=>c.name).join(" · "))+'</summary>'+l.checks.map(c=>'<p><b>'+esc(c.title)+'</b><br>'+esc(c.why)+'</p>').join("")+'</details>':"")+'</div>'
 +'<div>'+(l.phone?'<div><a href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a></div>':'')+'<div><a href="mailto:'+esc(l.email)+'">'+esc(l.email)+'</a></div><div class="mut">'+esc(l.postcode)+'</div>'
 +(l.last_contacted_at?'<div class="mut">Last contact: '+when(l.last_contacted_at)+'</div>':"")+'</div>'
 +'<div class="ctl"><div class="row"><select data-k="status">'+ST.map(s=>'<option'+(s===l.status?" selected":"")+'>'+s+'</option>').join("")+'</select>'

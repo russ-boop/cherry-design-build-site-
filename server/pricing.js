@@ -2,6 +2,7 @@
    The formulas are copied unchanged from the original assets/app.js (price, loftPrice, area, L, applyRules, rows).
    Do not change a formula here without Russ's approval. */
 "use strict";
+const jobChecks = require("../assets/checks.js");
 
 const GAP = 0.3;
 const PITCH = 0.84;
@@ -255,16 +256,23 @@ function describe(S) {
   return isLoft(S) ? LOFT_NAME[S.loftType] : `${dbl(S) ? "two-storey" : "single-storey"} ${TYPE_NAME[S.type]}`;
 }
 
+/* job checks for saved or fresh choices (assets/checks.js, also used by the calculator page) */
+function checksFor(selections) {
+  if (!selections) return [];
+  const S = Object.assign({}, DEFAULT_S, selections);
+  return jobChecks(S, openMax(S), isGarden(S) && gardenRegs(S));
+}
+
 /* one call: clean -> apply the same layout rules as the page -> price */
 function estimate(input, P) {
   const { S, errors } = cleanSelections(input);
   applyRules(S);
   const { R, list } = rows(S, P);
   return {
-    errors, selections: S, description: describe(S), planning: planning(S), notIncluded: notIncluded(S),
+    errors, selections: S, description: describe(S), planning: planning(S), checks: checksFor(S), notIncluded: notIncluded(S),
     lines: list.map(([label, amount, badge]) => ({ label, amount: Math.round(amount), badge: badge || null })),
     area: Number(R.area.toFixed(1)), total: Math.round(R.total), low: R.low, high: R.high
   };
 }
 
-module.exports = { estimate, price, rows, applyRules, cleanSelections, planning, DEFAULT_S };
+module.exports = { estimate, price, rows, applyRules, cleanSelections, planning, checksFor, DEFAULT_S };
